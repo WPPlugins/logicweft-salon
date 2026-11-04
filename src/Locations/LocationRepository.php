@@ -51,7 +51,7 @@ final class LocationRepository {
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom table.
 			$table,
 			array(
-				'name'       => '' === $name ? get_bloginfo( 'name' ) : $name,
+				'name'       => '' === $name ? wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) : $name, // Plain text, like a name saved on the Location screen.
 				'address'    => '',
 				'timezone'   => (string) Settings::get( LocationDefaults::TIMEZONE ),
 				'tax_class'  => '',

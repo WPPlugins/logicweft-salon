@@ -102,7 +102,7 @@ final class BookingApp {
 			'payments'  => Payment::methods(),
 			'logoUrl'   => AppearanceStyle::image_url( Appearance::LOGO ),
 			'coverUrl'  => AppearanceStyle::image_url( Appearance::COVER, 'large' ),
-			'salonName' => get_bloginfo( 'name' ),
+			'salonName' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), // WordPress stores the title escaped; the app escapes on render.
 			'labels'    => array(
 				'steps'        => array(
 					__( 'Services', 'logicweft-salon' ),
