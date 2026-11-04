@@ -1,0 +1,159 @@
+/* Tokens compiled by wc-ops-core (ADR-007) from ui/design/tokens.json; scoped to the three roots, never :root. Do not edit. */
+
+.lws-app, .lws-shell, .lws-admin {
+  --lws-surface: #faf7f2;
+  --lws-surface-raised: #ffffff;
+  --lws-surface-sunken: #f1ece3;
+  --lws-line: #e4dccf;
+  --lws-line-strong: #c9bfae;
+  --lws-ink: #1e1a16;
+  --lws-ink-muted: #675d54;
+  --lws-ink-faint: #9a8f85;
+  --lws-brand: #1e6b4f;
+  --lws-brand-strong: #175640;
+  --lws-brand-soft: #e2f0e8;
+  --lws-on-brand: #ffffff;
+  --lws-brand-text: #1e6b4f;
+  --lws-success: var(--lws-brand);
+  --lws-success-soft: var(--lws-brand-soft);
+  --lws-warn: #9a5b00;
+  --lws-warn-soft: #fbefd6;
+  --lws-danger: #b42318;
+  --lws-danger-soft: #fce8e6;
+  --lws-info: #1d4ed8;
+  --lws-info-soft: #e3ebfd;
+  --lws-unpaid: #6d28d9;
+  --lws-unpaid-soft: #ede9fe;
+  --lws-veg: #1e8e3e;
+  --lws-nonveg: #8b2e1e;
+  --lws-focus: #1d4ed8;
+  --lws-overlay: #1e1a16a6;
+  --lws-shadow-sm: 0 1px 2px #1e1a1614;
+  --lws-shadow-md: 0 8px 24px #1e1a1624;
+}
+
+.lws-app[data-theme="dark"], .lws-shell[data-theme="dark"], .lws-admin[data-theme="dark"] {
+  --lws-surface: #151311;
+  --lws-surface-raised: #1f1b18;
+  --lws-surface-sunken: #2a2521;
+  --lws-line: #3a332d;
+  --lws-line-strong: #55493f;
+  --lws-ink: #f2ece4;
+  --lws-ink-muted: #b5aa9e;
+  --lws-ink-faint: #7e736a;
+  --lws-brand: #4cb688;
+  --lws-brand-strong: #6fcaa2;
+  --lws-brand-soft: #163327;
+  --lws-on-brand: #0b1f17;
+  --lws-brand-text: #5fc395;
+  --lws-success: var(--lws-brand);
+  --lws-success-soft: var(--lws-brand-soft);
+  --lws-warn: #f2b65b;
+  --lws-warn-soft: #3a2b10;
+  --lws-danger: #f28b82;
+  --lws-danger-soft: #3d1a17;
+  --lws-info: #8ab4f8;
+  --lws-info-soft: #17244a;
+  --lws-unpaid: #c4b5fd;
+  --lws-unpaid-soft: #2b2250;
+  --lws-veg: #3fbf65;
+  --lws-nonveg: #e07a66;
+  --lws-focus: #8ab4f8;
+  --lws-overlay: #000000b3;
+  --lws-shadow-sm: 0 1px 2px #00000066;
+  --lws-shadow-md: 0 8px 24px #00000099;
+}
+
+.lws-app[data-theme="admin"], .lws-shell[data-theme="admin"], .lws-admin[data-theme="admin"] {
+  --lws-surface: #f0f0f1;
+  --lws-surface-raised: #ffffff;
+  --lws-surface-sunken: #f6f7f7;
+  --lws-line: #c3c4c7;
+  --lws-line-strong: #8c8f94;
+  --lws-ink: #1d2327;
+  --lws-ink-muted: #50575e;
+  --lws-ink-faint: #787c82;
+  --lws-brand: #1e6b4f;
+  --lws-brand-strong: #175640;
+  --lws-brand-soft: #e2f0e8;
+  --lws-on-brand: #ffffff;
+  --lws-brand-text: #1e6b4f;
+  --lws-success: var(--lws-brand);
+  --lws-success-soft: var(--lws-brand-soft);
+  --lws-warn: #9a5b00;
+  --lws-warn-soft: #fbefd6;
+  --lws-danger: #b42318;
+  --lws-danger-soft: #fce8e6;
+  --lws-info: #1d4ed8;
+  --lws-info-soft: #e3ebfd;
+  --lws-unpaid: #6d28d9;
+  --lws-unpaid-soft: #ede9fe;
+  --lws-veg: #1e8e3e;
+  --lws-nonveg: #8b2e1e;
+  --lws-focus: #2271b1;
+  --lws-overlay: #1e1a16a6;
+  --lws-shadow-sm: 0 1px 1px #0000000a;
+  --lws-shadow-md: 0 8px 24px #1d232724;
+}
+
+.lws-app, .lws-shell, .lws-admin {
+  --lws-space-1: 4px;
+  --lws-space-2: 8px;
+  --lws-space-3: 12px;
+  --lws-space-4: 16px;
+  --lws-space-5: 20px;
+  --lws-space-6: 24px;
+  --lws-space-8: 32px;
+  --lws-space-10: 40px;
+  --lws-space-12: 48px;
+  --lws-touch: 44px;
+  --lws-touch-staff: 56px;
+  --lws-row-admin: 32px;
+  --lws-measure: 60ch;
+  --lws-radius-xs: 4px;
+  --lws-radius-sm: 6px;
+  --lws-radius-md: 10px;
+  --lws-radius-lg: 14px;
+  --lws-radius-xl: 20px;
+  --lws-radius-pill: 999px;
+  --lws-radius-ctl: 10px;
+  --lws-z-sticky: 8000;
+  --lws-z-cartbar: 9000;
+  --lws-z-overlay: 9100;
+  --lws-z-sheet: 9200;
+  --lws-z-toast: 9300;
+  --lws-font-display: "Manrope", "Inter", system-ui, sans-serif;
+  --lws-font-sans: "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --lws-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.lws-display-xl { font-family: var(--lws-font-display); font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em; }
+
+.lws-display-l { font-family: var(--lws-font-display); font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em; }
+
+.lws-title { font-family: var(--lws-font-display); font-size: 22px; line-height: 28px; font-weight: 700; }
+
+.lws-heading { font-family: var(--lws-font-display); font-size: 18px; line-height: 24px; font-weight: 600; }
+
+.lws-order-number { font-family: var(--lws-font-display); font-size: 28px; line-height: 32px; font-weight: 800; }
+
+.lws-body { font-family: var(--lws-font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+
+.lws-body-strong { font-family: var(--lws-font-sans); font-size: 15px; line-height: 22px; font-weight: 600; }
+
+.lws-small { font-family: var(--lws-font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+
+.lws-label { font-family: var(--lws-font-sans); font-size: 13px; line-height: 16px; font-weight: 600; }
+
+.lws-caption { font-family: var(--lws-font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+.lws-money { font-family: var(--lws-font-sans); font-size: 16px; line-height: 20px; font-weight: 600; }
+
+.lws-money-l { font-family: var(--lws-font-sans); font-size: 24px; line-height: 28px; font-weight: 700; }
+
+.lws-timer { font-family: var(--lws-font-sans); font-size: 20px; line-height: 24px; font-weight: 700; }
+
+.lws-code { font-family: var(--lws-font-mono); font-size: 13px; line-height: 18px; font-weight: 500; }

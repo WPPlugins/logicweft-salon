@@ -1,0 +1,168 @@
+/*
+ * The shared component class contract (core ADR-007): the generic part of Plattivo's design-system
+ * components/bundle.css (fix/wporg-review-1, 41f16b5), then the additions its React components need.
+ * Source prefix wco-; buildCss() scopes it under the roots and renames the prefix per plugin.
+ * Filled status colours take var(--wco-on-brand) for their text, not white, so dark mode keeps its contrast.
+ */
+
+/* ---------- root + resets (see theme-compatibility.md §2) ---------- */
+.wco-app,.wco-shell,.wco-admin{box-sizing:border-box;color:var(--wco-ink);background:var(--wco-surface);line-height:1.4;letter-spacing:normal;text-transform:none;text-align:left;-webkit-font-smoothing:antialiased;font-family:var(--wco-font-sans,var(--font-sans));font-size:16px}
+.wco-app{container-type:inline-size;container-name:wco}
+.wco-app *,.wco-app *::before,.wco-app *::after,.wco-shell *,.wco-shell *::before,.wco-shell *::after,.wco-admin *,.wco-admin *::before,.wco-admin *::after{box-sizing:inherit}
+:is(.wco-app,.wco-shell,.wco-admin) :where(h1,h2,h3,h4,p,ul,ol,li,figure){margin:0;padding:0;font:inherit;list-style:none}
+:is(.wco-app,.wco-shell,.wco-admin) :where(button,input,select,textarea){font:inherit;color:inherit;margin:0;border:0;background:none;border-radius:0;box-shadow:none;text-shadow:none;letter-spacing:inherit;text-transform:none;appearance:none}
+:is(.wco-app,.wco-shell,.wco-admin) :where(a){color:inherit;text-decoration:none;box-shadow:none;border-bottom:0}
+:is(.wco-app,.wco-shell,.wco-admin) :where(img,svg){display:block;max-width:100%;height:auto;border:0;box-shadow:none}
+:is(.wco-app,.wco-shell,.wco-admin) :where(button){cursor:pointer}
+:is(.wco-app,.wco-shell,.wco-admin) :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--wco-focus);outline-offset:2px}
+.wco-font-wco{--wco-font-display:var(--font-display);--wco-font-sans:var(--font-sans);--wco-font-mono:var(--font-mono)}
+.wco-font-theme{--wco-font-display:inherit;--wco-font-sans:inherit;font-size:inherit}
+.wco-display{font-family:var(--wco-font-display,var(--font-display))}
+.wco-mono{font-family:var(--wco-font-mono,var(--font-mono))}
+.wco-tnum{font-variant-numeric:tabular-nums}
+.wco-muted{color:var(--wco-ink-muted)}
+.wco-faint{color:var(--wco-ink-faint)}
+.wco-link{color:var(--wco-brand-text);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- Button ---------- */
+.wco-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--wco-space-2);min-height:var(--wco-touch);padding:0 var(--wco-space-4);border-radius:var(--wco-radius-ctl);font-weight:600;font-size:15px;line-height:1;white-space:nowrap;border:1px solid transparent;transition:background-color .12s,border-color .12s,color .12s}
+.wco-btn--primary{background:var(--wco-brand);color:var(--wco-on-brand);border-color:var(--wco-brand)}
+.wco-btn--primary:hover,.wco-btn--primary:active{background:var(--wco-brand-strong);border-color:var(--wco-brand-strong)}
+.wco-btn--secondary{background:var(--wco-surface-raised);color:var(--wco-ink);border-color:var(--wco-line-strong)}
+.wco-btn--secondary:hover{background:var(--wco-surface-sunken)}
+.wco-btn--ghost{background:transparent;color:var(--wco-brand-text)}
+.wco-btn--ghost:hover{background:var(--wco-brand-soft)}
+.wco-btn--danger{background:var(--wco-surface-raised);color:var(--wco-danger);border-color:var(--wco-danger)}
+.wco-btn--danger:hover{background:var(--wco-danger-soft)}
+.wco-btn--danger-filled{background:var(--wco-danger);color:var(--wco-on-brand);border-color:var(--wco-danger)}
+.wco-btn--staff{min-height:var(--wco-touch-staff);font-size:17px;padding:0 var(--wco-space-6)}
+.wco-btn--sm{min-height:36px;font-size:13px;padding:0 var(--wco-space-3)}
+.wco-btn--block{display:flex;width:100%}
+.wco-btn--icon{width:var(--wco-touch);padding:0}
+.wco-btn[disabled],.wco-btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.wco-btn__meta{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ---------- Badge ---------- */
+.wco-badge{display:inline-flex;align-items:center;gap:var(--wco-space-1);height:22px;padding:0 var(--wco-space-2);border-radius:var(--wco-radius-pill);font-size:13px;line-height:1;font-weight:600;white-space:nowrap;background:var(--wco-surface-sunken);color:var(--wco-ink-muted);border:1px solid transparent}
+.wco-badge[data-tone=info]{background:var(--wco-info);color:var(--wco-on-brand)}
+.wco-badge[data-tone=info-soft]{background:var(--wco-info-soft);color:var(--wco-info)}
+.wco-badge[data-tone=success]{background:var(--wco-success);color:var(--wco-on-brand)}
+.wco-badge[data-tone=success-soft]{background:var(--wco-success-soft);color:var(--wco-brand-text)}
+.wco-badge[data-tone=warn]{background:var(--wco-warn-soft);color:var(--wco-warn)}
+.wco-badge[data-tone=warn-filled]{background:var(--wco-warn);color:var(--wco-on-brand)}
+.wco-badge[data-tone=danger]{background:var(--wco-danger);color:var(--wco-on-brand)}
+.wco-badge[data-tone=danger-soft]{background:var(--wco-danger-soft);color:var(--wco-danger)}
+.wco-badge[data-tone=unpaid]{background:var(--wco-unpaid-soft);color:var(--wco-unpaid)}
+.wco-badge[data-tone=outline]{background:transparent;border-color:var(--wco-line-strong);color:var(--wco-ink)}
+.wco-badge--type{text-transform:none;font-weight:700}
+
+/* ---------- Chip ---------- */
+.wco-chip{display:inline-flex;align-items:center;gap:var(--wco-space-2);min-height:36px;padding:0 var(--wco-space-3);border-radius:var(--wco-radius-pill);border:1px solid var(--wco-line-strong);background:var(--wco-surface-raised);color:var(--wco-ink);font-size:14px;font-weight:500;white-space:nowrap}
+.wco-chip[aria-pressed=true],.wco-chip--selected{background:var(--wco-brand);color:var(--wco-on-brand);border-color:var(--wco-brand)}
+.wco-chip-row{display:flex;gap:var(--wco-space-2);overflow-x:auto;padding:var(--wco-space-2) 0;scrollbar-width:none}
+.wco-chip-row--sticky{position:sticky;top:0;z-index:var(--wco-z-sticky);background:var(--wco-surface)}
+
+/* ---------- Card ---------- */
+.wco-card{background:var(--wco-surface-raised);border:1px solid var(--wco-line);border-radius:var(--wco-radius-md);padding:var(--wco-space-3)}
+.wco-card--soft{box-shadow:var(--wco-shadow-sm)}
+.wco-card--flat{border-color:transparent;background:var(--wco-surface-sunken)}
+@container wco (min-width:600px){.wco-card{padding:var(--wco-space-6)}}
+
+/* ---------- Stepper ---------- */
+.wco-stepper{display:inline-flex;align-items:center;height:var(--wco-touch);border:1px solid var(--wco-brand);border-radius:var(--wco-radius-pill);background:var(--wco-surface-raised);color:var(--wco-brand-text);overflow:hidden}
+.wco-stepper__btn{width:var(--wco-touch);height:100%;display:grid;place-items:center;font-size:20px;font-weight:600;color:inherit}
+.wco-stepper__btn:hover{background:var(--wco-brand-soft)}
+.wco-stepper__val{min-width:32px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.wco-stepper--sm{height:36px}.wco-stepper--sm .wco-stepper__btn{width:36px;font-size:18px}
+
+/* ---------- CartBar ---------- */
+.wco-cartbar{position:fixed;left:0;right:0;bottom:0;z-index:var(--wco-z-cartbar);padding:var(--wco-space-3) var(--wco-space-4) calc(var(--wco-space-3) + env(safe-area-inset-bottom,0px));background:var(--wco-surface);box-shadow:var(--wco-shadow-md);border-top:1px solid var(--wco-line)}
+.wco-cartbar__btn{display:flex;align-items:center;gap:var(--wco-space-3);width:100%;min-height:var(--wco-touch-staff);padding:0 var(--wco-space-4);border-radius:var(--wco-radius-ctl);background:var(--wco-brand);color:var(--wco-on-brand);font-weight:600;font-size:16px}
+.wco-cartbar__count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:var(--wco-radius-pill);background:var(--wco-on-brand);color:var(--wco-brand);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.wco-cartbar__total{margin-left:auto;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.wco-cartbar--static{position:static}
+@container wco (min-width:900px){.wco-cartbar{position:sticky;bottom:var(--wco-space-4);left:auto;right:auto;max-width:360px;margin-left:auto;border-radius:var(--wco-radius-xl);border:1px solid var(--wco-line)}}
+
+/* ---------- Sheet ---------- */
+.wco-overlay{position:fixed;inset:0;z-index:var(--wco-z-overlay);background:var(--wco-overlay)}
+.wco-sheet{position:fixed;left:0;right:0;bottom:0;z-index:var(--wco-z-sheet);max-height:92dvh;display:flex;flex-direction:column;background:var(--wco-surface-raised);border-radius:var(--wco-radius-lg) var(--wco-radius-lg) 0 0;box-shadow:var(--wco-shadow-md);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wco-sheet__grab{width:36px;height:4px;border-radius:2px;background:var(--wco-line-strong);margin:var(--wco-space-2) auto 0}
+.wco-sheet__head{display:flex;align-items:center;gap:var(--wco-space-3);padding:var(--wco-space-3) var(--wco-space-4);border-bottom:1px solid var(--wco-line)}
+.wco-sheet__title{font-weight:700;font-size:22px;line-height:28px;flex:1}
+.wco-sheet__body{overflow:auto;padding:var(--wco-space-4);display:flex;flex-direction:column;gap:var(--wco-space-4)}
+.wco-sheet__foot{padding:var(--wco-space-3) var(--wco-space-4);border-top:1px solid var(--wco-line);background:var(--wco-surface-raised)}
+.wco-sheet--static{position:static;max-height:none;border-radius:var(--wco-radius-lg);border:1px solid var(--wco-line)}
+@container wco (min-width:600px){.wco-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:88dvh;border-radius:var(--wco-radius-lg)}}
+
+/* ---------- Field ---------- */
+.wco-field{display:flex;flex-direction:column;gap:var(--wco-space-1)}
+.wco-field__label{font-size:13px;line-height:16px;font-weight:600}
+.wco-field__hint{font-size:13px;color:var(--wco-ink-muted)}
+.wco-field__error{font-size:13px;color:var(--wco-danger)}
+.wco-input{min-height:var(--wco-touch);padding:0 var(--wco-space-3);border:1px solid var(--wco-line-strong);border-radius:var(--wco-radius-ctl);background:var(--wco-surface-raised);color:var(--wco-ink);font-size:16px;width:100%}
+textarea.wco-input{min-height:88px;padding:var(--wco-space-3);resize:vertical}
+.wco-input::placeholder{color:var(--wco-ink-faint)}
+.wco-input:focus{border-color:var(--wco-brand)}
+.wco-field--error .wco-input{border-color:var(--wco-danger)}
+.wco-input[disabled]{background:var(--wco-surface-sunken);color:var(--wco-ink-faint)}
+
+/* ---------- SegmentedControl ---------- */
+.wco-segmented{display:inline-flex;padding:3px;border-radius:var(--wco-radius-pill);background:var(--wco-surface-sunken);border:1px solid var(--wco-line)}
+.wco-segmented__btn{min-height:36px;padding:0 var(--wco-space-4);border-radius:var(--wco-radius-pill);font-weight:600;font-size:14px;color:var(--wco-ink-muted);display:inline-flex;align-items:center;gap:var(--wco-space-2)}
+.wco-segmented__btn[aria-selected=true]{background:var(--wco-surface-raised);color:var(--wco-ink);box-shadow:var(--wco-shadow-sm)}
+.wco-segmented__count{font-size:12px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--wco-radius-pill);background:var(--wco-surface-sunken);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.wco-segmented__btn[aria-selected=true] .wco-segmented__count{background:var(--wco-brand);color:var(--wco-on-brand)}
+
+
+/* ---------- Alert / ActionItem / Toast ---------- */
+.wco-alert{display:flex;align-items:flex-start;gap:var(--wco-space-3);padding:var(--wco-space-3);border-radius:var(--wco-radius-md);border:1px solid var(--wco-line);background:var(--wco-surface-raised)}
+.wco-alert[data-tone=warn]{border-color:var(--wco-warn);background:var(--wco-warn-soft)}
+.wco-alert[data-tone=danger]{border-color:var(--wco-danger);background:var(--wco-danger-soft)}
+.wco-alert[data-tone=info]{border-color:var(--wco-info);background:var(--wco-info-soft)}
+.wco-alert__body{flex:1;display:flex;flex-direction:column;gap:2px}
+.wco-alert__title{font-weight:600}
+.wco-alert__desc{font-size:13px;color:var(--wco-ink-muted)}
+.wco-alert__actions{display:flex;gap:var(--wco-space-2);margin-top:var(--wco-space-1)}
+.wco-toast{position:fixed;left:50%;bottom:calc(var(--wco-space-4) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:var(--wco-z-toast);min-width:280px;max-width:calc(100vw - 32px)}
+
+/* ---------- Money / Timer utilities ---------- */
+.wco-money{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wco-money--l{font-size:24px;line-height:28px;font-weight:700}
+.wco-money--neg{color:var(--wco-danger)}
+.wco-bill{display:grid;grid-template-columns:1fr auto;gap:var(--wco-space-1) var(--wco-space-3);font-size:14px}
+.wco-bill__total{grid-column:1/-1;display:flex;justify-content:space-between;padding-top:var(--wco-space-2);margin-top:var(--wco-space-1);border-top:1px solid var(--wco-line);font-weight:700;font-size:16px}
+
+/* ---------- Additions for the React components (Plattivo src/css/components.css) ---------- */
+.wco-bill__row{display:contents}
+/* dl/dt/dd are not in the reset and themes style them: reset box and weight only. */
+.wco-bill,.wco-bill dt,.wco-bill dd{margin:0;padding:0}
+.wco-bill dd{text-align:end}
+.wco-bill dt{font-weight:400}
+.wco-bill__total dt,.wco-bill__total dd{font-weight:700}
+.wco-stepper__btn[disabled],.wco-stepper__btn[aria-disabled='true'],.wco-link[aria-disabled='true']{opacity:.4;cursor:not-allowed}
+.wco-cartbar__label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.wco-cartbar__note{font-size:12px;font-weight:500;opacity:.85}
+/* SegmentedControl is a group of toggle buttons (aria-pressed), styled like the contract's aria-selected. */
+.wco-segmented__btn[aria-pressed='true']{background:var(--wco-surface-raised);color:var(--wco-ink);box-shadow:var(--wco-shadow-sm)}
+.wco-segmented__btn[aria-pressed='true'] .wco-segmented__count{background:var(--wco-brand);color:var(--wco-on-brand)}
+/* A count bubble on a tab or icon. */
+.wco-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--wco-radius-pill);background:var(--wco-danger);color:var(--wco-on-brand);font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+/* Overlay carrier on <body>: an inline-size container as wide as the page, so the sheet's @container rules see the viewport. */
+.wco-app.wco-portal{position:relative;height:0;padding:0;margin:0;border:0;background:transparent;container-type:inline-size;container-name:wco}
+/* A portalled cart bar would sit in the zero-height carrier: keep it fixed, floating at the end on wide screens. */
+@container wco (min-width:900px){.wco-app.wco-portal .wco-cartbar{position:fixed;inset-inline-start:auto;inset-inline-end:var(--wco-space-4);bottom:var(--wco-space-4);width:360px}}
+/* Right to left: logical sides for the contract's physical ones; in left to right they compute the same. */
+:is(.wco-app,.wco-shell,.wco-admin){text-align:start}
+.wco-btn__meta,.wco-cartbar__total{margin-inline:auto 0}
+@container wco (min-width:900px){.wco-cartbar{margin-inline:auto 0}}
+/*
+ * Customer touch targets are 44px (LogicWeft Salon CLAUDE.md, WCAG 2.5.5). The compact controls keep their 36px look
+ * and get a transparent hit area of at least var(--wco-touch): percentages work from the padding box, so the
+ * border is counted. The small stepper does not clip, so its buttons' area reaches past its rounded edge; their
+ * hover fill is rounded instead.
+ */
+.wco-chip,.wco-segmented__btn,.wco-btn--sm,.wco-stepper--sm .wco-stepper__btn{position:relative}
+.wco-chip::after,.wco-segmented__btn::after,.wco-btn--sm::after{content:"";position:absolute;inset:min(0px,calc((100% - var(--wco-touch)) / 2)) 0}
+.wco-stepper--sm .wco-stepper__btn::after{content:"";position:absolute;inset:min(0px,calc((100% - var(--wco-touch)) / 2))}
+.wco-stepper--sm{overflow:visible}
+.wco-stepper--sm .wco-stepper__btn{border-radius:var(--wco-radius-pill)}

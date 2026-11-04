@@ -1,0 +1,65 @@
+{
+	"name": "logicweft/wc-ops-core",
+	"description": "Shared core for Plattivo and LogicWeft Salon: Operator App shell, messaging, day close, setup, assets, input, UI.",
+	"type": "library",
+	"license": "GPL-2.0-or-later",
+	"version": "0.1.0",
+	"homepage": "https://logicweft.com/",
+	"authors": [
+		{
+			"name": "LogicWeft",
+			"email": "developer@logicweft.com",
+			"homepage": "https://logicweft.com/"
+		}
+	],
+	"require": {
+		"php": ">=8.1"
+	},
+	"require-dev": {
+		"brain/monkey": "^2.6",
+		"brianhenryie/strauss": "^0.31.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"php-stubs/woocommerce-stubs": "^10.0",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^10.5",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"woocommerce/woocommerce-sniffs": "^1.0",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"autoload": {
+		"psr-4": {
+			"WcOpsCore\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"WcOpsCore\\Tests\\": "tests/php/"
+		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.1.0"
+		},
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"test": "phpunit",
+		"lint": [
+			"phpcs",
+			"phpcs --standard=phpcs-strict.xml.dist",
+			"phpcs --ignore-annotations templates"
+		],
+		"stan": "phpstan analyse --memory-limit=1G --no-progress",
+		"fix": "phpcbf"
+	},
+	"scripts-descriptions": {
+		"test": "Run the PHPUnit unit suite (no WordPress).",
+		"lint": "Run PHPCS (WordPress-Extra + WooCommerce-Core), then the security sniffs and templates with inline ignores switched off.",
+		"stan": "Run PHPStan level 6.",
+		"fix": "Auto-fix PHPCS violations."
+	}
+}

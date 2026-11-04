@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "types": [],
+    // Workbox's plugin types are not written for exactOptionalPropertyTypes (as in Plattivo's tsconfig.sw.json).
+    "exactOptionalPropertyTypes": false
+  },
+  "include": ["src/sw/worker.ts", "src/sw/worker.test.ts"],
+  "exclude": []
+}

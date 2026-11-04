@@ -1,0 +1,260 @@
+import { useState, type FormEvent } from 'react';
+import { Alert, Button, Field, useClasses } from '@logicweft/wc-ops-core-ui/components';
+import { book, BookingError, fieldOf, type Booked, type Guest } from './book';
+import { format, type ConfirmLabels, type ManageLabels, type PaymentMethod } from './config';
+import { CalendarButtons } from './Manage';
+import type { BasketLine, Menu } from './menu';
+import { formatAmount } from './money';
+import { formatTime } from './slots';
+import type { Choice } from './Time';
+
+
+/**
+ * Step 3 (plan B4): what is being booked, the guest's phone, name and optional email, notes and the policy, then
+ * the booking through the Store API. A refusal lands on its field; a taken time sends the client back to step 2.
+ */
+export function Confirm({
+  storeApi,
+  nonce,
+  locale,
+  payments,
+  payable,
+  labels,
+  menu,
+  basket,
+  choice,
+  total,
+  onBooked,
+  onTaken,
+}: {
+  storeApi: string;
+  nonce: string;
+  locale: string;
+  payments: PaymentMethod[];
+  payable: boolean;
+  labels: ConfirmLabels;
+  menu: Menu;
+  basket: BasketLine[];
+  choice: Choice;
+  total: string;
+  onBooked: (booked: Booked, name: string) => void;
+  onTaken: () => void;
+}) {
+  const cx = useClasses();
+  const [guest, setGuest] = useState<Guest>({ name: '', phone: '', email: '', notes: '', policy: false, payment: payments[0] ?? 'salon' });
+  const [errors, setErrors] = useState<Partial<Record<keyof Guest, string>>>({});
+  const [failure, setFailure] = useState<{ code: string; message: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = <K extends keyof Guest>(key: K, value: Guest[K]) => {
+    setGuest((g) => ({ ...g, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const missing: Partial<Record<keyof Guest, string>> = {};
+    if (!guest.name.trim()) missing.name = labels.required;
+    if (!guest.phone.trim()) missing.phone = labels.required;
+    if (!guest.policy) missing.policy = labels.accept;
+    setErrors(missing);
+    setFailure(null);
+    if (Object.keys(missing).length > 0) return;
+    setBusy(true);
+    book(storeApi, nonce, basket, choice.staff, choice.slot.start, guest, locale)
+      .then((booked) => onBooked(booked, guest.name.trim()))
+      .catch((error: unknown) => {
+        const code = error instanceof BookingError ? error.code : 'logicweft_salon_not_saved';
+        const message = error instanceof BookingError && error.message ? error.message : labels.error;
+        const field = fieldOf(code);
+        if (field) setErrors({ [field]: message });
+        else setFailure({ code, message: code === 'logicweft_salon_slot_taken' ? labels.taken : message });
+      })
+      .finally(() => setBusy(false));
+  };
+
+  const when = `${new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: choice.timezone }).format(
+    new Date(choice.slot.start),
+  )}, ${formatTime(choice.slot.start, locale, choice.timezone)}`;
+  const names = basket.map((line) => menu.services.find((s) => s.id === line.service)?.name ?? '');
+
+  return (
+    <form className={cx('booking__confirm')} onSubmit={submit} noValidate>
+      <dl className={cx('booking__recap')}>
+        <dt>{labels.when}</dt>
+        <dd>{when}</dd>
+        <dt>{labels.stylist}</dt>
+        <dd>{choice.staff > 0 ? choice.staffName : labels.anyone}</dd>
+        <dt>{labels.services}</dt>
+        <dd>{names.join(', ')}</dd>
+        <dt>{labels.total}</dt>
+        <dd className={cx('tnum')}>{total}</dd>
+      </dl>
+      <fieldset className={cx('booking__details')}>
+        <legend className={cx('subtitle')}>{labels.details}</legend>
+        <Field label={labels.phone} hint={labels.phoneHint} error={errors.phone} required>
+          <input
+            className={cx('input')}
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={30}
+            value={guest.phone}
+            onChange={(e) => set('phone', e.target.value)}
+          />
+        </Field>
+        <Field label={labels.name} error={errors.name} required>
+          <input
+            className={cx('input')}
+            type="text"
+            autoComplete="name"
+            maxLength={100}
+            value={guest.name}
+            onChange={(e) => set('name', e.target.value)}
+          />
+        </Field>
+        <Field label={labels.email} hint={labels.emailHint} error={errors.email}>
+          <input
+            className={cx('input')}
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            value={guest.email}
+            onChange={(e) => set('email', e.target.value)}
+          />
+        </Field>
+        <Field label={labels.notes} hint={labels.notesHint} error={errors.notes}>
+          <textarea
+            className={cx('input')}
+            rows={3}
+            maxLength={500}
+            value={guest.notes}
+            onChange={(e) => set('notes', e.target.value)}
+          />
+        </Field>
+      </fieldset>
+      {payable && payments.length > 1 && (
+        <fieldset className={cx('booking__payment')}>
+          <legend className={cx('subtitle')}>{labels.payment}</legend>
+          {payments.map((method) => (
+            <label key={method} className={cx('booking__pay')}>
+              <input
+                type="radio"
+                name="lws-booking-payment"
+                value={method}
+                checked={guest.payment === method}
+                onChange={() => set('payment', method)}
+              />
+              <span>
+                <span className={cx('body')}>{method === 'online' ? labels.payOnline : labels.paySalon}</span>
+                <span className={cx('caption', 'muted')}>{method === 'online' ? labels.payOnlineHint : labels.paySalonHint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <fieldset className={cx('booking__policy')}>
+        <legend className={cx('subtitle')}>{labels.policy}</legend>
+        {labels.policyText.map((line) => (
+          <p key={line} className={cx('body', 'muted')}>
+            {line}
+          </p>
+        ))}
+        <label className={cx('booking__accept')}>
+          <input
+            type="checkbox"
+            checked={guest.policy}
+            aria-invalid={errors.policy ? true : undefined}
+            aria-describedby={errors.policy ? 'lws-booking-policy-error' : undefined}
+            onChange={(e) => set('policy', e.target.checked)}
+          />
+          <span>{labels.accept}</span>
+        </label>
+        {errors.policy && (
+          <span id="lws-booking-policy-error" className={cx('field__error')} role="alert">
+            {errors.policy}
+          </span>
+        )}
+      </fieldset>
+      {failure && (
+        <Alert
+          tone="danger"
+          title={failure.message}
+          actions={
+            failure.code === 'logicweft_salon_slot_taken' ? (
+              <Button variant="secondary" onClick={onTaken}>
+                {labels.chooseAgain}
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
+      <Button type="submit" block disabled={busy}>
+        {busy ? labels.booking : payable && guest.payment === 'online' ? labels.bookAndPay : labels.book}
+      </Button>
+    </form>
+  );
+}
+
+/** The booked screen (the step heading greets the client): when, who, what, and the booking number. */
+export function Done({
+  booked,
+  locale,
+  timezone,
+  labels,
+  manage,
+  menu,
+  onAgain,
+}: {
+  booked: Booked;
+  locale: string;
+  timezone: string;
+  labels: ConfirmLabels;
+  manage: ManageLabels;
+  menu: Menu;
+  onAgain: () => void;
+}) {
+  const cx = useClasses();
+  const date = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: timezone }).format(
+    new Date(booked.start),
+  );
+  return (
+    <div className={cx('booking__done')} role="status">
+      <p className={cx('body', 'muted')}>{format(labels.number, booked.number)}</p>
+      <dl className={cx('booking__recap')}>
+        <dt>{labels.when}</dt>
+        <dd>{`${date}, ${formatTime(booked.start, locale, timezone)}`}</dd>
+        <dt>{labels.stylist}</dt>
+        <dd>{booked.staff}</dd>
+        <dt>{labels.services}</dt>
+        <dd>{booked.services.join(', ')}</dd>
+        <dt>{labels.total}</dt>
+        <dd className={cx('tnum')}>{formatAmount(booked.total, menu.currency)}</dd>
+      </dl>
+      {booked.payUrl ? (
+        <>
+          <p className={cx('body', 'muted')}>{labels.payPending}</p>
+          <a className={cx('btn', 'btn--primary', 'btn--block')} href={booked.payUrl}>
+            {labels.toPayment}
+          </a>
+        </>
+      ) : (
+        <p className={cx('body', 'muted')}>{`${labels.paidAtSalon} ${labels.bookedNote}`}</p>
+      )}
+      {booked.ics && <CalendarButtons ics={booked.ics} googleUrl={booked.googleUrl} number={booked.number} labels={manage} />}
+      {labels.policyText.slice(1).map((line) => (
+        <p key={line} className={cx('caption', 'muted')}>
+          {line}
+        </p>
+      ))}
+      {booked.manageUrl && (
+        <a className={cx('body')} href={booked.manageUrl}>
+          {manage.manage}
+        </a>
+      )}
+      <Button variant="secondary" onClick={onAgain}>
+        {labels.bookAnother}
+      </Button>
+    </div>
+  );
+}

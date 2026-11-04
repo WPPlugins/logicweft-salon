@@ -1,0 +1,618 @@
+<?php
+/**
+ * LogicWeft Salon → Set up: the setup wizard screen.
+ *
+ * @package LogicWeft_Salon
+ */
+
+declare(strict_types=1);
+
+namespace LogicWeft\Salon\Admin;
+
+use LogicWeft\Salon\Requirements;
+use LogicWeft\Salon\Setup\Setup;
+use LogicWeft\Salon\Setup\Steps\ServicesStep;
+use LogicWeft\Salon\Setup\Steps\StaffStep;
+use LogicWeft\Salon\Staff\StaffProfile;
+use Throwable;
+use LogicWeft\Salon\Vendor\WcOpsCore\Assets\Assets;
+use LogicWeft\Salon\Vendor\WcOpsCore\Assets\ViteManifest;
+use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
+use LogicWeft\Salon\Vendor\WcOpsCore\Setup\Readiness;
+use LogicWeft\Salon\Vendor\WcOpsCore\Setup\SetupProgress;
+use LogicWeft\Salon\Vendor\WcOpsCore\Setup\SetupRefusal;
+
+/**
+ * Server-rendered wizard (ADR-042): the step list, one nonced form per step posting to admin-post
+ * `logicweft_salon_setup` (save, skip, load the demo), and the readiness checks on the first step. Saving goes through the
+ * core's Wizard; this class words its refusals.
+ */
+final class SetupPage {
+
+	public const SLUG = 'logicweft-salon-setup';
+
+	public const ACTION = 'logicweft_salon_setup';
+
+	public const DONE = 'finished';
+
+	private const STEP_NONCE = 'logicweft_salon_setup_step';
+
+	private const NOTICE = 'logicweft_salon_setup_notice_';
+
+	/**
+	 * Hooks the page and its handler.
+	 */
+	public static function register(): void {
+		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
+		add_action( 'admin_post_' . self::ACTION, array( self::class, 'save' ) );
+	}
+
+	/**
+	 * LogicWeft Salon → Set up.
+	 */
+	public static function menu(): void {
+		Menu::add();
+		add_submenu_page( Menu::SLUG, __( 'Set up your salon', 'logicweft-salon' ), __( 'Set up', 'logicweft-salon' ), Setup::CAPABILITY, self::SLUG, array( self::class, 'render' ), 0 );
+	}
+
+	/**
+	 * The wizard's link, optionally at a step.
+	 *
+	 * @param string $step Step id, or empty for the first.
+	 */
+	public static function url( string $step = '' ): string {
+		$url = admin_url( 'admin.php?page=' . self::SLUG );
+		return '' === $step ? $url : wp_nonce_url( add_query_arg( 'step', $step, $url ), self::STEP_NONCE );
+	}
+
+	/**
+	 * Admin rows at 32px on this screen.
+	 *
+	 * @param string $hook Screen hook.
+	 */
+	public static function enqueue( string $hook ): void {
+		if ( ! str_ends_with( $hook, '_page_' . self::SLUG ) ) {
+			return;
+		}
+		$assets = new Assets( 'logicweft_salon', LOGICWEFT_SALON_VERSION, new ViteManifest( plugin_dir_path( LOGICWEFT_SALON_FILE ) . 'assets/', plugin_dir_url( LOGICWEFT_SALON_FILE ) . 'assets/' ) );
+		$assets->inline_style( 'setup', '.lws-admin .lws-steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none;counter-reset:step}.lws-admin .lws-steps li{margin:0}.lws-admin .lws-steps a{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid currentColor;border-radius:16px;text-decoration:none}.lws-admin .lws-steps a[aria-current=step]{font-weight:600;border-width:2px}.lws-admin .widefat td,.lws-admin .widefat th{height:32px;padding-top:4px;padding-bottom:4px;vertical-align:middle}.lws-admin .form-table th,.lws-admin .form-table td{padding-top:4px;padding-bottom:4px;vertical-align:middle}.lws-admin .lws-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.lws-admin .lws-card{max-width:880px}' );
+	}
+
+	/**
+	 * The step to show: the nonced `step` query, else the first one still to do.
+	 */
+	public static function current(): string {
+		$ids  = array_keys( Setup::wizard()->steps()->all() );
+		$step = '';
+		if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), self::STEP_NONCE ) ) {
+			$query = Input::fields( array( 'step' => isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : '' ), array( 'step' => 'key' ) );
+			$step  = is_array( $query->value ) && is_string( $query->value['step'] ?? null ) ? $query->value['step'] : '';
+		}
+		if ( self::DONE === $step || in_array( $step, $ids, true ) ) {
+			return $step;
+		}
+		if ( Setup::complete() ) {
+			return self::DONE;
+		}
+		$progress = Setup::progress();
+		foreach ( $ids as $id ) {
+			if ( SetupProgress::TODO === $progress->state( $id ) ) {
+				return $id;
+			}
+		}
+		return Setup::FINAL_STEP;
+	}
+
+	/**
+	 * Step labels; add-on steps show their id until they filter a label in.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function labels(): array {
+		$labels = array(
+			'salon'        => __( 'Salon', 'logicweft-salon' ),
+			'hours'        => __( 'Hours', 'logicweft-salon' ),
+			'staff'        => __( 'Staff', 'logicweft-salon' ),
+			'services'     => __( 'Services', 'logicweft-salon' ),
+			'demo'         => __( 'Demo salon', 'logicweft-salon' ),
+			'booking_page' => __( 'Booking page', 'logicweft-salon' ),
+		);
+		/**
+		 * Labels of the setup steps in the step list.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<string, string> $labels Step id => label.
+		 */
+		$labels = (array) apply_filters( 'logicweft_salon/setup/labels', $labels );
+		$out    = array();
+		foreach ( array_keys( Setup::wizard()->steps()->all() ) as $id ) {
+			$out[ $id ] = (string) ( $labels[ $id ] ?? $id );
+		}
+		return $out;
+	}
+
+	/**
+	 * Verifies the request and runs it; returns the step to go to and the notice. Separate from save() for tests.
+	 *
+	 * @return array{step: string, type: string, message: string}
+	 */
+	public static function handle(): array {
+		check_admin_referer( self::ACTION );
+		if ( ! current_user_can( Setup::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You are not allowed to set up the salon.', 'logicweft-salon' ), 403 );
+		}
+		// The step, the button pressed and the step's fields, each sanitized here; the step's schema then validates them.
+		$post   = array(
+			'step'   => isset( $_POST['step'] ) ? sanitize_key( wp_unslash( $_POST['step'] ) ) : '',
+			'intent' => isset( $_POST['intent'] ) ? sanitize_key( wp_unslash( $_POST['intent'] ) ) : '',
+			'data'   => isset( $_POST['data'] ) && is_array( $_POST['data'] ) ? map_deep( wp_unslash( $_POST['data'] ), 'sanitize_textarea_field' ) : array(),
+		);
+		$head   = Input::fields(
+			$post,
+			array(
+				'step'   => 'key',
+				'intent' => 'key',
+			)
+		);
+		$head   = is_array( $head->value ) ? $head->value : array();
+		$id     = (string) ( $head['step'] ?? '' );
+		$intent = (string) ( $head['intent'] ?? 'save' );
+		$wizard = Setup::wizard();
+		if ( 'demo' === $intent ) {
+			$id   = 'demo';
+			$post = array( 'data' => array( 'load' => '1' ) );
+		}
+		$step = $wizard->steps()->get( $id );
+		if ( null === $step ) {
+			return self::notice( '', 'error', __( 'That step does not exist.', 'logicweft-salon' ) );
+		}
+		$input   = Input::fields(
+			$post,
+			array(
+				'data' => array(
+					'type'       => 'object',
+					'properties' => $step->args(),
+				),
+			)
+		);
+		$data    = is_array( $input->value ) && is_array( $input->value['data'] ?? null ) ? $input->value['data'] : array();
+		$context = Setup::context( get_current_user_id() );
+		try {
+			$result = 'skip' === $intent ? $wizard->skip( $context->scope_id, $id ) : $wizard->save( $context, $id, $data );
+		} catch ( SetupRefusal $refusal ) {
+			return self::notice( $id, 'error', self::refusal( $refusal ) );
+		} catch ( Throwable ) {
+			return self::notice( $id, 'error', 'demo' === $id ? __( 'The demo could not be loaded, and nothing of it was kept. Try again.', 'logicweft-salon' ) : __( 'That could not be saved. Try again.', 'logicweft-salon' ) );
+		}
+		if ( $result['complete'] && Setup::FINAL_STEP === $id ) {
+			return self::notice( self::DONE, 'success', __( 'Your salon is set up.', 'logicweft-salon' ) );
+		}
+		$message = match ( true ) {
+			'skip' === $intent                                 => __( 'Step skipped. You can come back to it any time.', 'logicweft-salon' ),
+			'demo' === $id && true === ( $data['remove'] ?? null ) => __( 'Demo salon removed.', 'logicweft-salon' ),
+			'demo' === $id && true === ( $data['load'] ?? null ) => __( 'Demo salon loaded: Luma Hair & Spa with its staff, services, clients and two weeks of appointments.', 'logicweft-salon' ),
+			default                                            => __( 'Saved.', 'logicweft-salon' ),
+		};
+		return self::notice( self::next( $id ), 'success', $message );
+	}
+
+	/**
+	 * Handles the admin-post request and goes to the next step.
+	 */
+	public static function save(): void {
+		$result = self::handle();
+		set_transient(
+			self::NOTICE . get_current_user_id(),
+			array(
+				'type'    => $result['type'],
+				'message' => $result['message'],
+			),
+			MINUTE_IN_SECONDS
+		);
+		wp_safe_redirect( self::url( $result['step'] ) );
+		exit;
+	}
+
+	/**
+	 * Prints the wizard.
+	 */
+	public static function render(): void {
+		if ( ! current_user_can( Setup::CAPABILITY ) ) {
+			return;
+		}
+		$current = self::current();
+		$state   = Setup::wizard()->get( Setup::context( get_current_user_id() )->scope_id );
+		$values  = array();
+		echo '<div class="wrap lws-admin" data-theme="admin"><div class="lws-card">';
+		echo '<h1>' . esc_html__( 'Set up your salon', 'logicweft-salon' ) . '</h1>';
+		echo '<p>' . esc_html__( 'About 10 minutes. You can change everything later in LogicWeft Salon → Settings.', 'logicweft-salon' ) . '</p>';
+		self::print_notice();
+		echo '<ol class="lws-steps">';
+		$number = 1;
+		foreach ( $state['steps'] as $row ) {
+			$values[ $row['id'] ] = $row['values'];
+			$mark                 = match ( $row['state'] ) {
+				SetupProgress::DONE    => ' ✓',
+				SetupProgress::SKIPPED => ' –',
+				default                => '',
+			};
+			printf(
+				'<li><a href="%1$s" aria-current="%2$s">%3$s</a></li>',
+				esc_url( self::url( $row['id'] ) ),
+				esc_attr( $current === $row['id'] ? 'step' : 'false' ),
+				esc_html( $number . ' ' . ( self::labels()[ $row['id'] ] ?? $row['id'] ) . $mark )
+			);
+			++$number;
+		}
+		echo '</ol>';
+
+		if ( self::DONE === $current ) {
+			self::render_done( $values[ Setup::FINAL_STEP ] ?? array() );
+			echo '</div></div>';
+			return;
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( self::ACTION );
+		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
+		echo '<input type="hidden" name="step" value="' . esc_attr( $current ) . '">';
+		$step_values = $values[ $current ] ?? array();
+		switch ( $current ) {
+			case 'salon':
+				self::render_salon( $step_values );
+				break;
+			case 'hours':
+				self::render_hours( $step_values );
+				break;
+			case 'staff':
+				self::render_staff( $step_values );
+				break;
+			case 'services':
+				self::render_services( $step_values );
+				break;
+			case 'demo':
+				self::render_demo( $step_values );
+				break;
+			case 'booking_page':
+				self::render_booking_page( $step_values );
+				break;
+			default:
+				/**
+				 * Prints an add-on step's fields, named `data[...]`, inside the wizard's form.
+				 *
+				 * @since 1.0.0
+				 *
+				 * @param string               $step   Step id.
+				 * @param array<string, mixed> $values The step's current values.
+				 */
+				do_action( 'logicweft_salon/setup/render_step', $current, $step_values );
+		}
+		self::render_actions( $current, $state );
+		echo '</form></div></div>';
+	}
+
+	/**
+	 * Salon details, with the readiness checks.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 */
+	private static function render_salon( array $values ): void {
+		echo '<h2>' . esc_html__( 'Your salon', 'logicweft-salon' ) . '</h2>';
+		self::render_readiness();
+		echo '<table class="form-table" role="presentation"><tbody>';
+		printf( '<tr><th scope="row"><label for="lws-name">%1$s</label></th><td><input id="lws-name" class="regular-text" name="data[name]" required value="%2$s"></td></tr>', esc_html__( 'Salon name', 'logicweft-salon' ), esc_attr( (string) ( $values['name'] ?? '' ) ) );
+		printf( '<tr><th scope="row"><label for="lws-address">%1$s</label></th><td><textarea id="lws-address" class="large-text" rows="3" name="data[address]">%2$s</textarea></td></tr>', esc_html__( 'Address', 'logicweft-salon' ), esc_textarea( (string) ( $values['address'] ?? '' ) ) );
+		$zone = (string) ( $values['timezone'] ?? '' );
+		echo '<tr><th scope="row"><label for="lws-timezone">' . esc_html__( 'Time zone', 'logicweft-salon' ) . '</label></th><td><select id="lws-timezone" name="data[timezone]">';
+		echo '<option value="">' . esc_html__( 'Same as the site', 'logicweft-salon' ) . '</option>';
+		foreach ( timezone_identifiers_list() as $id ) {
+			echo '<option value="' . esc_attr( $id ) . '"' . selected( $zone, $id, false ) . '>' . esc_html( $id ) . '</option>';
+		}
+		echo '</select></td></tr></tbody></table>';
+	}
+
+	/**
+	 * The core's readiness checks, worded.
+	 */
+	private static function render_readiness(): void {
+		$words = array(
+			'woocommerce' => __( 'WooCommerce version', 'logicweft-salon' ),
+			'wordpress'   => __( 'WordPress version', 'logicweft-salon' ),
+			'php'         => __( 'PHP version', 'logicweft-salon' ),
+			'hpos'        => __( 'Order storage', 'logicweft-salon' ),
+			'checkout'    => __( 'Checkout page', 'logicweft-salon' ),
+			'theme'       => __( 'Theme', 'logicweft-salon' ),
+			'permalinks'  => __( 'Pretty permalinks', 'logicweft-salon' ),
+			'coming_soon' => __( 'Store visible to visitors', 'logicweft-salon' ),
+		);
+		echo '<table class="widefat striped" style="max-width:640px"><caption class="screen-reader-text">' . esc_html__( 'Site checks', 'logicweft-salon' ) . '</caption><tbody>';
+		foreach ( ( new Readiness( Requirements::WC, Requirements::WP, Requirements::PHP ) )->checks() as $check ) {
+			$result = match ( $check['ok'] ) {
+				true    => __( 'Ready', 'logicweft-salon' ),
+				false   => __( 'Needs attention', 'logicweft-salon' ),
+				default => implode( ', ', array_map( 'strval', array_values( $check['data'] ) ) ),
+			};
+			printf( '<tr><th scope="row">%1$s</th><td>%2$s</td></tr>', esc_html( $words[ $check['id'] ] ?? $check['id'] ), esc_html( $result ) );
+		}
+		echo '</tbody></table>';
+	}
+
+	/**
+	 * One opening range a day.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 */
+	private static function render_hours( array $values ): void {
+		$names = array( __( 'Sunday', 'logicweft-salon' ), __( 'Monday', 'logicweft-salon' ), __( 'Tuesday', 'logicweft-salon' ), __( 'Wednesday', 'logicweft-salon' ), __( 'Thursday', 'logicweft-salon' ), __( 'Friday', 'logicweft-salon' ), __( 'Saturday', 'logicweft-salon' ) );
+		echo '<h2>' . esc_html__( 'When are you open?', 'logicweft-salon' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Bookings are offered inside these hours. Split days, closures and holidays are in LogicWeft Salon → Settings.', 'logicweft-salon' ) . '</p>';
+		echo '<table class="widefat striped" style="max-width:640px"><thead><tr><th scope="col">' . esc_html__( 'Day', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'Open', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'From', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'To', 'logicweft-salon' ) . '</th></tr></thead><tbody>';
+		$days = is_array( $values['days'] ?? null ) ? $values['days'] : array();
+		foreach ( LocationPage::DAYS as $index => $day ) {
+			$row = is_array( $days[ $day ] ?? null ) ? $days[ $day ] : array();
+			printf(
+				'<tr><th scope="row">%1$s</th><td><input type="checkbox" name="data[days][%2$s][open]" value="1" aria-label="%3$s"%4$s></td><td><input type="time" name="data[days][%2$s][start]" value="%5$s" aria-label="%6$s"></td><td><input type="time" name="data[days][%2$s][end]" value="%7$s" aria-label="%8$s"></td></tr>',
+				esc_html( $names[ $index ] ),
+				esc_attr( $day ),
+				/* translators: %s: weekday name. */
+				esc_attr( sprintf( __( 'Open on %s', 'logicweft-salon' ), $names[ $index ] ) ),
+				checked( true === ( $row['open'] ?? false ), true, false ),
+				esc_attr( (string) ( $row['start'] ?? '09:00' ) ),
+				/* translators: %s: weekday name. */
+				esc_attr( sprintf( __( 'Opens on %s', 'logicweft-salon' ), $names[ $index ] ) ),
+				esc_attr( (string) ( $row['end'] ?? '18:00' ) ),
+				/* translators: %s: weekday name. */
+				esc_attr( sprintf( __( 'Closes on %s', 'logicweft-salon' ), $names[ $index ] ) )
+			);
+		}
+		echo '</tbody></table>';
+	}
+
+	/**
+	 * The first staff.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 */
+	private static function render_staff( array $values ): void {
+		echo '<h2>' . esc_html__( 'Who works here?', 'logicweft-salon' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Add the people who work here. To let someone open the Operator App, enter the email of their WordPress user (add them first in Users, Add New); without one, they are booked and shown but have no login. You can link a login later on the Staff screen, where skills, photos and hours are too.', 'logicweft-salon' ) . '</p>';
+		self::render_existing( (array) ( $values['existing'] ?? array() ), __( 'Already on the staff:', 'logicweft-salon' ) );
+		$levels = array(
+			''         => __( 'No level', 'logicweft-salon' ),
+			'junior'   => __( 'Junior', 'logicweft-salon' ),
+			'senior'   => __( 'Senior', 'logicweft-salon' ),
+			'director' => __( 'Director', 'logicweft-salon' ),
+		);
+		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Name', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'WordPress user email (optional)', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'Level', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'Bookable online', 'logicweft-salon' ) . '</th></tr></thead><tbody>';
+		for ( $i = 0; $i < StaffStep::ROWS; $i++ ) {
+			/* translators: %d: row number. */
+			$row = sprintf( __( 'Person %d', 'logicweft-salon' ), $i + 1 );
+			echo '<tr>';
+			printf( '<td><input class="regular-text" name="data[people][%1$d][name]" aria-label="%2$s"></td>', (int) $i, esc_attr( $row . ' – ' . __( 'name', 'logicweft-salon' ) ) );
+			printf( '<td><input type="email" class="regular-text" name="data[people][%1$d][email]" aria-label="%2$s"></td>', (int) $i, esc_attr( $row . ' – ' . __( 'email', 'logicweft-salon' ) ) );
+			printf( '<td><select name="data[people][%1$d][level]" aria-label="%2$s">', (int) $i, esc_attr( $row . ' – ' . __( 'level', 'logicweft-salon' ) ) );
+			foreach ( $levels as $key => $label ) {
+				if ( '' !== $key && ! in_array( $key, StaffProfile::LEVELS, true ) ) {
+					continue;
+				}
+				echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
+			}
+			echo '</select></td>';
+			printf( '<td><input type="checkbox" name="data[people][%1$d][bookable]" value="1" checked aria-label="%2$s"></td>', (int) $i, esc_attr( $row . ' – ' . __( 'bookable online', 'logicweft-salon' ) ) );
+			echo '</tr>';
+		}
+		echo '</tbody></table>';
+		printf( '<p><label><input type="checkbox" name="data[salon_hours]" value="1"%1$s> %2$s</label></p>', checked( false !== ( $values['salon_hours'] ?? true ), true, false ), esc_html__( 'Use the salon hours from step 2 as everyone\'s working hours (you can change them per person later)', 'logicweft-salon' ) );
+	}
+
+	/**
+	 * The first services.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 */
+	private static function render_services( array $values ): void {
+		echo '<h2>' . esc_html__( 'What do you offer?', 'logicweft-salon' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Each service becomes a WooCommerce product that everyone on the staff can do. Add descriptions, photos, variants and add-ons in Products.', 'logicweft-salon' ) . '</p>';
+		self::render_existing( (array) ( $values['existing'] ?? array() ), __( 'Services you have:', 'logicweft-salon' ) );
+		$minutes = (int) ( $values['minutes'] ?? 30 );
+		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Service', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html__( 'Minutes', 'logicweft-salon' ) . '</th><th scope="col">' . esc_html( sprintf( /* translators: %s: currency symbol. */ __( 'Price (%s)', 'logicweft-salon' ), html_entity_decode( get_woocommerce_currency_symbol() ) ) ) . '</th></tr></thead><tbody>';
+		for ( $i = 0; $i < ServicesStep::ROWS; $i++ ) {
+			/* translators: %d: row number. */
+			$row = sprintf( __( 'Service %d', 'logicweft-salon' ), $i + 1 );
+			echo '<tr>';
+			printf( '<td><input class="regular-text" name="data[services][%1$d][name]" aria-label="%2$s"></td>', (int) $i, esc_attr( $row . ' – ' . __( 'name', 'logicweft-salon' ) ) );
+			printf( '<td><input type="number" min="1" max="1440" name="data[services][%1$d][minutes]" value="%2$d" aria-label="%3$s"></td>', (int) $i, (int) $minutes, esc_attr( $row . ' – ' . __( 'minutes', 'logicweft-salon' ) ) );
+			printf( '<td><input inputmode="decimal" pattern="\d+(\.\d{1,4})?" name="data[services][%1$d][price]" aria-label="%2$s"></td>', (int) $i, esc_attr( $row . ' – ' . __( 'price', 'logicweft-salon' ) ) );
+			echo '</tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	/**
+	 * The demo salon.
+	 *
+	 * @param array<string, mixed> $values Demo status.
+	 */
+	private static function render_demo( array $values ): void {
+		echo '<h2>' . esc_html__( 'Try it with a demo salon', 'logicweft-salon' ) . '</h2>';
+		if ( true === ( $values['loaded'] ?? false ) ) {
+			echo '<p>' . esc_html__( 'The demo salon is loaded: Luma Hair & Spa\'s staff, services, rooms, clients and appointments are on your site. Remove it before you take real bookings; your own data and orders stay.', 'logicweft-salon' ) . '</p>';
+			printf( '<p><label><input type="checkbox" name="data[remove]" value="1"> %s</label></p>', esc_html__( 'Remove the demo salon, permanently', 'logicweft-salon' ) );
+			return;
+		}
+		echo '<p>' . esc_html__( 'Load Luma Hair & Spa: 6 staff, 40 services, 3 rooms, 60 clients and two weeks of appointments, so you can try the booking page and the Operator App. It sends no email, and you can remove it in one step later; your own data and orders stay.', 'logicweft-salon' ) . '</p>';
+		printf( '<p><label><input type="checkbox" name="data[load]" value="1"> %s</label></p>', esc_html__( 'Load the demo salon', 'logicweft-salon' ) );
+	}
+
+	/**
+	 * The booking page.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 */
+	private static function render_booking_page( array $values ): void {
+		echo '<h2>' . esc_html__( 'Your booking page', 'logicweft-salon' ) . '</h2>';
+		echo '<p>' . ( 0 === (int) ( $values['page_id'] ?? 0 )
+			? esc_html__( 'A page with the booking widget is created and published. You can also add the LogicWeft Salon booking block or the [logicweft_salon_booking] shortcode to any page.', 'logicweft-salon' )
+			: esc_html__( 'Your booking page exists. Saving keeps it published with this title.', 'logicweft-salon' ) ) . '</p>';
+		printf( '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="lws-page-title">%1$s</label></th><td><input id="lws-page-title" class="regular-text" name="data[title]" value="%2$s"></td></tr></tbody></table>', esc_html__( 'Page title', 'logicweft-salon' ), esc_attr( (string) ( $values['title'] ?? '' ) ) );
+	}
+
+	/**
+	 * The finished view.
+	 *
+	 * @param array<string, mixed> $values Booking page values.
+	 */
+	private static function render_done( array $values ): void {
+		echo '<h2>' . esc_html__( 'You are ready to take bookings', 'logicweft-salon' ) . '</h2><ul class="ul-disc">';
+		if ( '' !== (string) ( $values['url'] ?? '' ) ) {
+			printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( (string) $values['url'] ), esc_html__( 'Open your booking page', 'logicweft-salon' ) );
+		}
+		$app = self::operator_app_link();
+		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $app['url'] ), esc_html( $app['label'] ) );
+		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( admin_url( 'admin.php?page=' . StaffScreen::SLUG ) ), esc_html__( 'Fine-tune staff skills and hours', 'logicweft-salon' ) );
+		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( admin_url( 'admin.php?page=' . LocationPage::SLUG ) ), esc_html__( 'Review the settings', 'logicweft-salon' ) );
+		echo '</ul>';
+	}
+
+	/**
+	 * The finished view's Operator App item. The app lives at a pretty path (/salon-app/); with plain permalinks
+	 * that path shows the home page, so the item points to Settings → Permalinks instead.
+	 *
+	 * @return array{url: string, label: string}
+	 */
+	public static function operator_app_link(): array {
+		if ( '' === (string) get_option( 'permalink_structure' ) ) {
+			return array(
+				'url'   => admin_url( 'options-permalink.php' ),
+				'label' => __( 'Turn on pretty permalinks to open the Operator App', 'logicweft-salon' ),
+			);
+		}
+		return array(
+			'url'   => home_url( '/' . (string) \LogicWeft\Salon\Settings\Settings::get( \LogicWeft\Salon\Settings\Settings::OPERATOR_APP_SLUG ) . '/' ),
+			'label' => __( 'Open the Operator App', 'logicweft-salon' ),
+		);
+	}
+
+	/**
+	 * A short list of what exists already.
+	 *
+	 * @param array<int, mixed> $names Names.
+	 * @param string            $label Label.
+	 */
+	private static function render_existing( array $names, string $label ): void {
+		if ( array() === $names ) {
+			return;
+		}
+		$shown = array_slice( array_map( 'strval', $names ), 0, 12 );
+		$more  = count( $names ) - count( $shown );
+		/* translators: %d: how many more. */
+		$tail = $more > 0 ? ' ' . sprintf( _n( 'and %d more', 'and %d more', $more, 'logicweft-salon' ), $more ) : '';
+		echo '<p><strong>' . esc_html( $label ) . '</strong> ' . esc_html( implode( ', ', $shown ) . $tail ) . '</p>';
+	}
+
+	/**
+	 * Back, Skip, Load the demo, Save and continue.
+	 *
+	 * @param string               $current Step id.
+	 * @param array<string, mixed> $state   Wizard state (Wizard::get()).
+	 */
+	private static function render_actions( string $current, array $state ): void {
+		$steps    = is_array( $state['steps'] ?? null ) ? $state['steps'] : array();
+		$ids      = array_column( $steps, 'id' );
+		$required = array_column( $steps, 'required', 'id' );
+		$index    = (int) array_search( $current, $ids, true );
+		echo '<div class="lws-actions">';
+		if ( $index > 0 ) {
+			printf( '<a class="button" href="%1$s">%2$s</a>', esc_url( self::url( $ids[ $index - 1 ] ) ), esc_html__( 'Back', 'logicweft-salon' ) );
+		}
+		if ( empty( $required[ $current ] ) ) {
+			echo '<button type="submit" class="button" name="intent" value="skip" formnovalidate>' . esc_html__( 'Skip for now', 'logicweft-salon' ) . '</button>';
+		}
+		if ( 'staff' === $current && ! Setup::demo()->loaded() ) {
+			echo '<button type="submit" class="button" name="intent" value="demo" formnovalidate>' . esc_html__( 'Load the demo salon instead', 'logicweft-salon' ) . '</button>';
+		}
+		$label = Setup::FINAL_STEP === $current ? __( 'Create the page and finish', 'logicweft-salon' ) : __( 'Save and continue', 'logicweft-salon' );
+		echo '<button type="submit" class="button button-primary" name="intent" value="save">' . esc_html( $label ) . '</button>';
+		echo '</div>';
+	}
+
+	/**
+	 * A refusal in words.
+	 *
+	 * @param SetupRefusal $refusal Refusal.
+	 */
+	public static function refusal( SetupRefusal $refusal ): string {
+		$labels = self::labels();
+		switch ( $refusal->reason ) {
+			case SetupRefusal::INCOMPLETE:
+				$todo = array_map( static fn( mixed $id ): string => $labels[ (string) $id ] ?? (string) $id, (array) ( $refusal->data['todo'] ?? array() ) );
+				/* translators: %s: list of step names. */
+				return sprintf( __( 'Finish these steps first: %s.', 'logicweft-salon' ), implode( ', ', $todo ) );
+			case SetupRefusal::FORBIDDEN:
+				return __( 'You are not allowed to change this step.', 'logicweft-salon' );
+			case SetupRefusal::REQUIRED:
+				return __( 'This step cannot be skipped.', 'logicweft-salon' );
+			case SetupRefusal::UNKNOWN_STEP:
+				return __( 'That step does not exist.', 'logicweft-salon' );
+		}
+		$errors = (array) ( $refusal->data['errors'] ?? array() );
+		$field  = (string) array_key_first( $errors );
+		return match ( true ) {
+			'name' === $field                => __( 'Enter the salon name.', 'logicweft-salon' ),
+			'timezone' === $field            => __( 'Choose a time zone from the list.', 'logicweft-salon' ),
+			str_starts_with( $field, 'days' ) => __( 'Each open day needs a start and an end time, the end after the start.', 'logicweft-salon' ),
+			'people' === $field              => __( 'Add at least one person, or skip this step.', 'logicweft-salon' ),
+			str_starts_with( $field, 'people.' ) => __( 'Someone with that email is already on the staff.', 'logicweft-salon' ),
+			'services' === $field            => __( 'Add at least one service, or skip this step.', 'logicweft-salon' ),
+			str_ends_with( $field, '.price' ) => __( 'Enter each price as a number, like 25 or 25.50.', 'logicweft-salon' ),
+			default                          => __( 'Some fields were not valid. Check them and save again.', 'logicweft-salon' ),
+		};
+	}
+
+	/**
+	 * The step after $id, or the final step.
+	 *
+	 * @param string $id Step id.
+	 */
+	private static function next( string $id ): string {
+		$ids   = array_keys( Setup::wizard()->steps()->all() );
+		$index = array_search( $id, $ids, true );
+		return false === $index ? Setup::FINAL_STEP : ( $ids[ $index + 1 ] ?? Setup::FINAL_STEP );
+	}
+
+	/**
+	 * A handler result.
+	 *
+	 * @param string $step    Step to go to.
+	 * @param string $type    `success` or `error`.
+	 * @param string $message Message.
+	 * @return array{step: string, type: string, message: string}
+	 */
+	private static function notice( string $step, string $type, string $message ): array {
+		return array(
+			'step'    => $step,
+			'type'    => $type,
+			'message' => $message,
+		);
+	}
+
+	/**
+	 * Prints and forgets the stored notice.
+	 */
+	private static function print_notice(): void {
+		$key    = self::NOTICE . get_current_user_id();
+		$notice = get_transient( $key );
+		if ( ! is_array( $notice ) || ! is_string( $notice['message'] ?? null ) ) {
+			return;
+		}
+		delete_transient( $key );
+		wp_admin_notice(
+			esc_html( $notice['message'] ),
+			array(
+				'type'        => 'error' === ( $notice['type'] ?? '' ) ? 'error' : 'success',
+				'dismissible' => true,
+			)
+		);
+	}
+}

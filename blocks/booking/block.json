@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "logicweft-salon/booking",
+  "title": "Salon booking",
+  "category": "widgets",
+  "icon": "calendar-alt",
+  "description": "The LogicWeft Salon booking widget: services, stylist and time, confirm.",
+  "keywords": ["salon", "booking", "appointment"],
+  "textdomain": "logicweft-salon",
+  "attributes": {
+    "service": { "type": "integer", "default": 0 },
+    "category": { "type": "string", "default": "" }
+  },
+  "supports": {
+    "align": ["wide", "full"],
+    "html": false,
+    "reusable": false
+  },
+  "editorScript": "file:./editor.js"
+}

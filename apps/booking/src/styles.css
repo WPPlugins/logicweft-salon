@@ -1,0 +1,482 @@
+/*
+ * Booking widget layout (plan B1). The widget is a size container, so it picks the phone or desktop layout by
+ * its own width (a theme sidebar gets the phone one at any viewport). Colours, type and radii only from tokens.
+ */
+.lws-booking {
+  container-type: inline-size;
+  container-name: lws-booking;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-block: 0;
+  color: var(--lws-ink);
+  background: var(--lws-surface);
+  border-radius: var(--lws-radius-lg);
+}
+.lws-booking *,
+.lws-booking *::before,
+.lws-booking *::after {
+  box-sizing: border-box;
+}
+.lws-booking__frame {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+.lws-booking__header {
+  display: grid;
+  gap: 8px;
+}
+.lws-booking__steps {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lws-booking__step {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: var(--lws-radius-md);
+  background: var(--lws-surface-sunken);
+  color: var(--lws-ink-muted);
+  text-align: center;
+}
+.lws-booking__step--current {
+  background: var(--lws-brand);
+  color: var(--lws-on-brand);
+}
+.lws-booking__step--done {
+  background: var(--lws-brand-soft);
+  color: var(--lws-brand-text);
+}
+.lws-booking__body,
+.lws-booking__summary {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.lws-booking__body > * {
+  margin: 0;
+}
+.lws-booking__loading {
+  margin: 0;
+  padding: 16px;
+  color: var(--lws-ink-muted);
+}
+
+/* Step 1: services (plan B2, design Booking · Services). */
+.lws-booking__services,
+.lws-booking__group,
+.lws-booking__list {
+  display: grid;
+  gap: 12px;
+}
+.lws-booking__group > h3,
+.lws-booking__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lws-booking__chips,
+.lws-booking__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lws-booking__service {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--lws-line);
+  border-radius: var(--lws-radius-lg);
+  background: var(--lws-surface-raised);
+}
+.lws-booking__service--added {
+  border-color: var(--lws-brand);
+}
+.lws-booking__service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+.lws-booking__service-text > p {
+  margin: 0;
+}
+.lws-booking__service-name {
+  font-weight: 600;
+}
+.lws-booking__price {
+  font-weight: 600;
+}
+body .lws-booking .lws-booking__added {
+  min-width: 44px;
+  background: var(--lws-brand-soft);
+  color: var(--lws-brand-text);
+}
+.lws-booking__addons {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--lws-line);
+}
+.lws-booking__addons > legend {
+  float: inline-start;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+}
+.lws-booking__addon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+body .lws-booking .lws-booking__addon input {
+  /* Themes and the component reset set appearance: none on inputs; the add-on tick is the native one. */
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--lws-brand);
+}
+.lws-booking__state {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* Desktop (design: Booking page above 900 px): body centre, sticky summary right. */
+@container lws-booking (min-width: 900px) {
+  .lws-booking__frame {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    padding: 24px;
+  }
+  .lws-booking__header {
+    grid-column: 1 / -1;
+  }
+  .lws-booking__summary {
+    position: sticky;
+    top: 24px;
+    padding: 16px;
+    border: 1px solid var(--lws-line);
+    border-radius: var(--lws-radius-lg);
+    background: var(--lws-surface-raised);
+  }
+}
+
+/* The basket note is long on a phone: let the label wrap so the total never clips. */
+body .lws-booking .lws-cartbar__label {
+  flex: 1;
+  min-width: 0;
+}
+body .lws-booking .lws-cartbar__total {
+  flex: none;
+}
+
+/* Core component rules are `body :is(.lws-app, …) .lws-x`, so overrides start with `body` too. Desktop: the basket bar sits in the sticky summary column, not fixed to the viewport. */
+@container lws-booking (min-width: 900px) {
+  body .lws-booking .lws-cartbar {
+    position: static;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+}
+
+/* Step 2: stylist and time (plan B3, design Booking · Stylist and time). */
+.lws-booking__time {
+  display: grid;
+  gap: 20px;
+}
+.lws-booking__group > p,
+.lws-booking__week-head > * {
+  margin: 0;
+}
+.lws-booking__stylists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.lws-booking__stylist,
+.lws-booking__day,
+.lws-booking__slot {
+  min-height: 44px;
+  border: 1px solid var(--lws-line-strong);
+  border-radius: var(--lws-radius-md);
+  background: var(--lws-surface-raised);
+  color: var(--lws-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.lws-booking__stylist {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  font-weight: 600;
+}
+.lws-booking__avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lws-surface-sunken);
+  color: var(--lws-ink-muted);
+  font-size: 0.875rem;
+}
+.lws-booking__stylist[aria-pressed='true'],
+.lws-booking__slot[aria-pressed='true'] {
+  border: 2px solid var(--lws-brand);
+  background: var(--lws-brand-soft);
+  color: var(--lws-brand-text);
+}
+.lws-booking__stylist[aria-pressed='true'] .lws-booking__avatar {
+  background: var(--lws-brand);
+  color: var(--lws-on-brand);
+}
+.lws-booking__week-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.lws-booking__next {
+  color: var(--lws-brand-text);
+  font-weight: 600;
+}
+.lws-booking__week-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lws-booking__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.lws-booking__day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  font-size: 0.8125rem;
+}
+.lws-booking__day-num {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.lws-booking__day[aria-pressed='true'] {
+  border-color: var(--lws-brand);
+  background: var(--lws-brand);
+  color: var(--lws-on-brand);
+}
+.lws-booking__day:disabled,
+.lws-booking__slot:disabled {
+  border-color: var(--lws-line);
+  background: var(--lws-surface-sunken);
+  color: var(--lws-ink-faint);
+  cursor: default;
+}
+.lws-booking__slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.lws-booking__slot {
+  padding: 10px 4px;
+  font-weight: 600;
+}
+.lws-booking__stylist:focus-visible,
+.lws-booking__day:focus-visible,
+.lws-booking__slot:focus-visible {
+  outline: 2px solid var(--lws-focus);
+  outline-offset: 2px;
+}
+.lws-booking__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 600;
+}
+.lws-booking__total > dd {
+  margin: 0;
+}
+@container lws-booking (min-width: 600px) {
+  .lws-booking__slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Step 3 (plan B4): recap, details form and policy. */
+.lws-booking__confirm,
+.lws-booking__done,
+.lws-booking__details,
+.lws-booking__policy {
+  display: grid;
+  gap: var(--lws-space-4);
+}
+
+.lws-booking__details,
+.lws-booking__policy {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.lws-booking__recap {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--lws-space-2) var(--lws-space-4);
+  margin: 0;
+  padding: var(--lws-space-4);
+  border-radius: var(--lws-radius-md);
+  background: var(--lws-surface-sunken);
+}
+
+.lws-booking__recap dt {
+  color: var(--lws-ink-muted);
+}
+
+.lws-booking__recap dd {
+  margin: 0;
+}
+
+body .lws-booking .lws-booking__details .lws-input {
+  min-block-size: 44px;
+  inline-size: 100%;
+}
+
+.lws-booking__accept {
+  display: flex;
+  align-items: center;
+  gap: var(--lws-space-3);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+body .lws-booking .lws-booking__accept input {
+  /* Same as the add-on tick: the native checkbox, which themes and the reset hide. */
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  accent-color: var(--lws-brand);
+}
+
+.lws-booking__payment {
+  display: grid;
+  gap: var(--lws-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lws-booking__pay {
+  display: flex;
+  align-items: center;
+  gap: var(--lws-space-3);
+  min-block-size: 44px;
+  padding: var(--lws-space-2) var(--lws-space-3);
+  border: 1px solid var(--lws-line);
+  border-radius: var(--lws-radius-md);
+  cursor: pointer;
+}
+
+.lws-booking__pay:has(input:checked) {
+  border-color: var(--lws-brand);
+}
+
+.lws-booking__pay > span {
+  display: grid;
+}
+
+body .lws-booking .lws-booking__pay input {
+  appearance: auto;
+  -webkit-appearance: radio;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  accent-color: var(--lws-brand);
+}
+
+/* Plan B6: add to calendar and the manage screen behind the signed link. */
+.lws-booking__manage,
+.lws-booking__calendar,
+.lws-booking__move,
+.lws-booking__confirm-cancel {
+  display: grid;
+  gap: var(--lws-space-4);
+}
+
+.lws-booking__calendar .lws-subtitle,
+.lws-booking__confirm-cancel .lws-body {
+  margin: 0;
+}
+
+.lws-booking__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lws-space-3);
+}
+
+body .lws-booking .lws-booking__actions .lws-btn {
+  min-block-size: 44px;
+}
+
+@container lws-booking (min-width: 900px) {
+  .lws-booking__frame--manage {
+    grid-template-columns: minmax(0, 720px);
+    justify-content: center;
+  }
+}
+
+body .lws-booking .lws-booking__actions a.lws-btn {
+  text-decoration: none;
+}
+/* Brand assets (ADR-043): cover across the top, logo over its lower edge. */
+.lws-booking__brand {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+.lws-booking__cover {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--lws-radius-md);
+}
+.lws-booking__logo {
+  display: block;
+  max-height: 48px;
+  max-width: 160px;
+  object-fit: contain;
+}
+.lws-booking__cover + .lws-booking__logo {
+  margin-top: -24px;
+  margin-inline-start: 16px;
+  padding: 4px;
+  background: var(--lws-surface-raised);
+  border-radius: var(--lws-radius-sm);
+  box-shadow: var(--lws-shadow-sm);
+}

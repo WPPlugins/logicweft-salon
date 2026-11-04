@@ -1,0 +1,13 @@
+{
+    "name": "logicweft-salon",
+    "private": true,
+    "version": "1.0.0",
+    "scripts": {
+        "dev": "pnpm -r --parallel dev",
+        "build": "pnpm -r build"
+    },
+    "devDependencies": {
+        "typescript": "^5.5",
+        "vite": "^5.4"
+    }
+}

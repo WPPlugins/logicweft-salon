@@ -1,0 +1,189 @@
+<?php
+/**
+ * The client's own cancel and reschedule (plan B6, ADR-028).
+ *
+ * @package LogicWeft_Salon
+ */
+
+declare(strict_types=1);
+
+namespace LogicWeft\Salon\Booking;
+
+use DateTimeImmutable;
+use LogicWeft\Salon\Appointments\Appointment;
+use LogicWeft\Salon\Appointments\AppointmentRepository;
+use LogicWeft\Salon\Appointments\StatusMachine;
+use LogicWeft\Salon\Locations\LocationRepository;
+use LogicWeft\Salon\Settings\PaymentSettings;
+use WC_Order;
+
+/**
+ * Reads, cancels and reschedules the live appointment of a booking order, honouring the cancellation window.
+ * Status changes go through AppointmentRepository (the status machine), so `logicweft_salon/appointment/<status>` fires.
+ */
+final class Manager {
+
+	/**
+	 * Creates the manager.
+	 *
+	 * @param SlotFinder            $slots        Slot search.
+	 * @param AppointmentRepository $appointments Appointments.
+	 * @param Booker                $booker       Summary builder.
+	 */
+	public function __construct(
+		private readonly SlotFinder $slots = new SlotFinder(),
+		private readonly AppointmentRepository $appointments = new AppointmentRepository(),
+		private readonly Booker $booker = new Booker()
+	) {
+	}
+
+	/**
+	 * The live appointment, or a 404 refusal.
+	 *
+	 * @param WC_Order $order Order.
+	 * @throws BookingRefused When the order has no appointment.
+	 */
+	public function appointment( WC_Order $order ): Appointment {
+		$appointment = ManageLink::appointment( $order->get_id(), $this->appointments );
+		if ( null === $appointment ) {
+			$error = new BookingRefused( 'logicweft_salon_not_found', __( 'This booking could not be found.', 'logicweft-salon' ), 404 );
+			throw $error;
+		}
+		return $appointment;
+	}
+
+	/**
+	 * What the manage screen shows.
+	 *
+	 * @param WC_Order    $order       Order.
+	 * @param Appointment $appointment Live appointment.
+	 * @param int|null    $now         Current instant, for tests.
+	 * @return array<string, mixed>
+	 */
+	public function view( WC_Order $order, Appointment $appointment, ?int $now = null ): array {
+		$event  = $this->event( $order, $appointment );
+		$basket = ManageLink::basket( $order, $appointment );
+		return $this->booker->summary( $appointment ) + array(
+			'staffId'   => (int) $appointment->staff_id,
+			'timezone'  => LocationRepository::primary()->zone( wp_timezone() )->getName(),
+			'canChange' => ManageLink::can_change( $appointment, $now ),
+			'deadline'  => gmdate( 'c', ManageLink::deadline( $appointment ) ),
+			'window'    => PaymentSettings::cancel_window(),
+			'basket'    => $basket,
+			'manageUrl' => esc_url_raw( ManageLink::url( $order ) ),
+			'ics'       => $this->ics( $order, $appointment ),
+			// Built by http_build_query on a fixed https host; esc_url_raw would drop the encoded line breaks.
+			'googleUrl' => CalendarLinks::google( $appointment->start_at->getTimestamp(), $appointment->end_at->getTimestamp(), $event['title'], $event['location'], $event['description'] ),
+		);
+	}
+
+	/**
+	 * The appointment as a calendar file.
+	 *
+	 * @param WC_Order    $order       Order.
+	 * @param Appointment $appointment Live appointment.
+	 */
+	public function ics( WC_Order $order, Appointment $appointment ): string {
+		$event = $this->event( $order, $appointment );
+		$host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		return CalendarLinks::ics( 'logicweft-salon-' . $order->get_id() . '@' . $host, $appointment->start_at->getTimestamp(), $appointment->end_at->getTimestamp(), $event['title'], $event['location'], $event['description'], time() );
+	}
+
+	/**
+	 * Cancels for the client: the appointment through the status machine, then an unpaid order.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param int|null $now   Current instant, for tests.
+	 * @throws BookingRefused When the window has closed.
+	 */
+	public function cancel( WC_Order $order, ?int $now = null ): Appointment {
+		$appointment = $this->appointment( $order );
+		$this->assert_open( $appointment, $now );
+		$cancelled = $this->appointments->transition( $appointment, StatusMachine::CANCELLED, array( 'by' => StatusMachine::BY_CLIENT ) );
+		$order     = wc_get_order( $order->get_id() );
+		if ( $order instanceof WC_Order && $order->has_status( array( 'pending', 'on-hold' ) ) ) {
+			$order->update_status( 'cancelled', __( 'Cancelled by the client from the booking link.', 'logicweft-salon' ) );
+		}
+		return $cancelled;
+	}
+
+	/**
+	 * Moves the booking to a new start after re-checking it under the booking lock.
+	 *
+	 * @param WC_Order $order    Order.
+	 * @param int      $start    New start, UTC seconds.
+	 * @param int      $staff_id Stylist asked for (one service), 0 for anyone.
+	 * @param int|null $now      Current instant, for tests.
+	 * @throws BookingRefused When the window has closed or the time is not free.
+	 */
+	public function reschedule( WC_Order $order, int $start, int $staff_id = 0, ?int $now = null ): Appointment {
+		$appointment = $this->appointment( $order );
+		$this->assert_open( $appointment, $now );
+		if ( ! $this->appointments->lock() ) {
+			$error = new BookingRefused( 'logicweft_salon_busy', __( 'Many people are booking right now. Try again in a moment.', 'logicweft-salon' ), 503 );
+			throw $error;
+		}
+		try {
+			$basket = ManageLink::basket( $order, $appointment );
+			$single = count( $basket ) === 1;
+			$slot   = $this->slots->match( $basket, $single ? $staff_id : 0, $start, $now );
+			$lead   = null;
+			if ( null !== $slot && $single ) {
+				$lead = $staff_id > 0 ? $staff_id : ( in_array( (int) $appointment->staff_id, $slot['staff'], true ) ? (int) $appointment->staff_id : (int) $slot['staff'][0] );
+			} elseif ( null !== $slot && array_map( 'intval', $slot['staff'] ) === array_map( static fn( $item ): int => (int) $item->staff_id, $appointment->items ) ) {
+				$lead = $appointment->staff_id;
+			}
+			if ( null === $lead ) {
+				$error = new BookingRefused( 'logicweft_salon_slot_taken', __( 'Sorry, that time was just taken. Choose another time.', 'logicweft-salon' ), 409 );
+				throw $error;
+			}
+			return $this->appointments->reschedule( $appointment, new DateTimeImmutable( '@' . $start ), $lead );
+		} finally {
+			$this->appointments->unlock();
+		}
+	}
+
+	/**
+	 * Refuses a change once the window has closed or the appointment is no longer open.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @param int|null    $now         Current instant.
+	 * @throws BookingRefused When it may not change.
+	 */
+	private function assert_open( Appointment $appointment, ?int $now ): void {
+		if ( ! ManageLink::can_change( $appointment, $now ) ) {
+			$error = new BookingRefused( 'logicweft_salon_window_closed', __( 'This booking can no longer be changed online. Please call the salon.', 'logicweft-salon' ), 403 );
+			throw $error;
+		}
+	}
+
+	/**
+	 * Title, place and description of the calendar event.
+	 *
+	 * @param WC_Order    $order       Order.
+	 * @param Appointment $appointment Appointment.
+	 * @return array{title: string, location: string, description: string}
+	 */
+	private function event( WC_Order $order, Appointment $appointment ): array {
+		$summary  = $this->booker->summary( $appointment );
+		$location = LocationRepository::primary();
+		// Calendar text is plain: names and addresses come stored for HTML.
+		$salon = html_entity_decode( '' !== $location->name ? $location->name : (string) get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		/* translators: 1: services, 2: salon name. */
+		$title = sprintf( __( '%1$s at %2$s', 'logicweft-salon' ), implode( ', ', $summary['services'] ), $salon );
+		$lines = array();
+		if ( '' !== $summary['staff'] ) {
+			/* translators: %s: stylist name. */
+			$lines[] = sprintf( __( 'With %s', 'logicweft-salon' ), $summary['staff'] );
+		}
+		/* translators: %s: booking (order) number. */
+		$lines[] = sprintf( __( 'Booking #%s', 'logicweft-salon' ), $summary['number'] );
+		/* translators: %s: link to manage the booking. */
+		$lines[] = sprintf( __( 'Reschedule or cancel: %s', 'logicweft-salon' ), ManageLink::url( $order ) );
+		return array(
+			'title'       => $title,
+			'location'    => html_entity_decode( $location->address, ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+			'description' => implode( "\n", $lines ),
+		);
+	}
+}

@@ -1,0 +1,19 @@
+{
+    "name": "logicweft/logicweft-salon",
+    "description": "Salon & Spa booking, front desk and day close for WooCommerce (Free).",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "LogicWeft\\Salon\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

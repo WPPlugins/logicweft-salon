@@ -1,0 +1,14 @@
+{
+  "name": "@logicweft-salon/ui",
+  "private": true,
+  "description": "LogicWeft Salon's stylesheets, compiled from wc-ops-core's design tokens and component CSS with the lws- prefix (core ADR-007). Generated files: do not edit.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "wc-ops-ui --prefix lws --out .",
+    "test": "wc-ops-ui --prefix lws --out . --check"
+  },
+  "dependencies": {
+    "@logicweft/wc-ops-core-ui": "workspace:*"
+  }
+}
