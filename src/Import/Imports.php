@@ -29,11 +29,11 @@ final class Imports {
 	 */
 	public static function types(): array {
 		/**
-		 * Registers CSV importers: id => Importer. Free registers `services`.
+		 * Filters the CSV importers: id => Importer. Free registers `services`.
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param mixed $types Importers, id => Importer.
+		 * @param mixed $types Importers: an array of id => Importer.
 		 */
 		$types = apply_filters( 'logicweft_salon/import/types', array( 'services' => new ServiceImporter() ) );
 		return array_filter( is_array( $types ) ? $types : array(), static fn ( mixed $type, mixed $id ): bool => $type instanceof Importer && is_string( $id ) && sanitize_key( $id ) === $id, ARRAY_FILTER_USE_BOTH );

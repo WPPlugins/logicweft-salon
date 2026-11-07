@@ -66,8 +66,8 @@ final class DayCloser {
 				$sources->register( $appointments );
 				$sources->register( new MoneySource( $appointments ) );
 				/**
-				 * Registers day close ledger sources (`LogicWeft\Salon\Vendor\WcOpsCore\DayClose\LedgerSource`): checks, summary
-				 * sections and what a close marks.
+				 * Fires when the day close ledger sources are registered (`LogicWeft\Salon\Vendor\WcOpsCore\DayClose\LedgerSource`):
+				 * checks, summary sections and what a close marks.
 				 *
 				 * @since 1.0.0
 				 *

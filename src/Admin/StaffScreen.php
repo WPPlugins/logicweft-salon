@@ -857,7 +857,7 @@ final class StaffScreen {
 			60
 		);
 		/**
-		 * Lets tests stop before the redirect.
+		 * Fires before the staff screen redirects with its result (tests stop here instead of redirecting).
 		 *
 		 * @since 1.0.0
 		 *

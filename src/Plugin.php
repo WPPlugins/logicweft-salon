@@ -77,5 +77,16 @@ final class Plugin {
 			SetupPage::register();
 			QrScreen::register();
 		}
+
+		/**
+		 * Fires after LogicWeft Salon has booted: its requirements are met and its hooks are registered. Add-ons such
+		 * as LogicWeft Salon Pro register everything from here, so they never run on a site where it refused to start
+		 * (ADR-054).
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param string $version The plugin's version (LOGICWEFT_SALON_VERSION).
+		 */
+		do_action( 'logicweft_salon/loaded', LOGICWEFT_SALON_VERSION );
 	}
 }

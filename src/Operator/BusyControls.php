@@ -159,7 +159,7 @@ final class BusyControls {
 		$state = self::state();
 		self::save( $state['holds'], BusyRules::set_late( $state['late'], self::today( $now ), $staff, $now, $minutes ) );
 		/**
-		 * Staff started (or, with 0 minutes, stopped) running late.
+		 * Fires when staff start (or, with 0 minutes, stop) running late.
 		 *
 		 * @since 1.0.0
 		 *
@@ -218,8 +218,8 @@ final class BusyControls {
 					continue;
 				}
 				/**
-				 * A client should be told their stylist is running late (spec "Notifications": running late); the
-				 * email goes out from here (Notifications, ADR-034).
+				 * Fires when a client should be told their stylist is running late (spec "Notifications": running
+				 * late); the email goes out from here (Notifications, ADR-034).
 				 *
 				 * @since 1.0.0
 				 *

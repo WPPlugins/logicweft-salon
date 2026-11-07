@@ -110,7 +110,8 @@ final class Settings {
 	public static function schema(): array {
 		$base = Schema::fields();
 		/**
-		 * Registers settings: key => field (see Settings::schema()). A bare value for a key is read as its default.
+		 * Filters the registered settings: key => field (see Settings::schema()). A bare value for a key is read as
+		 * its default.
 		 *
 		 * @since 1.0.0
 		 *

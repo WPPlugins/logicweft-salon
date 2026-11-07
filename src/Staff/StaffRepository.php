@@ -128,7 +128,7 @@ final class StaffRepository {
 			throw $error;
 		}
 		/**
-		 * A staff profile was created or changed.
+		 * Fires after a staff profile is created or changed.
 		 *
 		 * @since 1.0.0
 		 *
@@ -374,7 +374,7 @@ final class StaffRepository {
 		$wpdb->query( 'COMMIT' );
 		SlotCacheStore::bump();
 		/**
-		 * A stylist's hours changed (after the commit); slot caches for them are stale.
+		 * Fires after a stylist's hours change (after the commit); slot caches for them are stale.
 		 *
 		 * @since 1.0.0
 		 *
@@ -391,7 +391,7 @@ final class StaffRepository {
 	 */
 	private static function approved( int $id, StaffProfile $staff ): void {
 		/**
-		 * Leave or blocked time was approved (spec "Notifications": staff leave approved).
+		 * Fires after leave or blocked time is approved (spec "Notifications": staff leave approved).
 		 *
 		 * @since 1.0.0
 		 *

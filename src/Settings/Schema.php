@@ -55,7 +55,7 @@ final class Schema {
 			self::TAB_ADVANCED      => __( 'Advanced', 'logicweft-salon' ),
 		);
 		/**
-		 * Adds settings tabs (LogicWeft Salon Pro adds its own).
+		 * Filters the settings tabs (LogicWeft Salon Pro adds its own).
 		 *
 		 * @since 1.0.0
 		 *

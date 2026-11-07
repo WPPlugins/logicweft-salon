@@ -4,7 +4,7 @@
     'name' => 'logicweft/logicweft-salon',
     'pretty_version' => 'dev-main',
     'version' => 'dev-main',
-    'reference' => '4caf703c0985c65d07934bed26874862d385df53',
+    'reference' => '275607d59da4656fb1f1730df8aafa0f57f778aa',
     'type' => 'wordpress-plugin',
     'install_path' => __DIR__ . '/../',
     'aliases' => 

@@ -342,7 +342,7 @@ final class ImportScreen {
 	 */
 	private static function redirect( string $url, string $type = 'preview', string $message = '' ): never {
 		/**
-		 * Lets tests stop before the redirect.
+		 * Fires before the import screen redirects with its result (tests stop here instead of redirecting).
 		 *
 		 * @since 1.0.0
 		 *

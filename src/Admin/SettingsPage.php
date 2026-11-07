@@ -206,12 +206,13 @@ final class SettingsPage {
 		}
 		Settings::save( $result['values'] );
 		/**
-		 * Fires after a settings tab is saved.
+		 * Fires after settings are saved: on a settings tab, by an import or a reset (tab `advanced`, no values
+		 * after a reset), or through the REST endpoint (tab `rest`).
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param string               $tab    Tab.
-		 * @param array<string, mixed> $values Saved values.
+		 * @param string               $tab    The tab's id, `advanced` for an import or reset, or `rest`.
+		 * @param array<string, mixed> $values The saved values (none after a reset).
 		 */
 		do_action( 'logicweft_salon/settings/saved', $tab, $result['values'] );
 		return self::notice( 'success', __( 'Settings saved.', 'logicweft-salon' ), $tab );
@@ -245,12 +246,9 @@ final class SettingsPage {
 		}
 		Settings::save( $result['values'] );
 		/**
-		 * Fires after settings are imported or reset.
+		 * This action is documented in src/Admin/SettingsPage.php
 		 *
 		 * @since 1.0.0
-		 *
-		 * @param string               $tab    Tab.
-		 * @param array<string, mixed> $values Saved values.
 		 */
 		do_action( 'logicweft_salon/settings/saved', Schema::TAB_ADVANCED, $result['values'] );
 		$message = array() === $result['errors']
@@ -274,12 +272,9 @@ final class SettingsPage {
 		}
 		Settings::reset();
 		/**
-		 * Fires after settings are imported or reset.
+		 * This action is documented in src/Admin/SettingsPage.php
 		 *
 		 * @since 1.0.0
-		 *
-		 * @param string               $tab    Tab.
-		 * @param array<string, mixed> $values Saved values.
 		 */
 		do_action( 'logicweft_salon/settings/saved', Schema::TAB_ADVANCED, array() );
 		return self::notice( 'success', __( 'Settings reset to their defaults.', 'logicweft-salon' ), Schema::TAB_ADVANCED );
@@ -358,7 +353,7 @@ final class SettingsPage {
 			self::render_tools();
 		}
 		/**
-		 * Prints more content on a settings tab.
+		 * Fires at the end of a settings tab, to print more content on it.
 		 *
 		 * @since 1.0.0
 		 *

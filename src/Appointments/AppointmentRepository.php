@@ -485,7 +485,7 @@ final class AppointmentRepository {
 	 */
 	private static function fire( Appointment $appointment, string $from, array $context ): void {
 		/**
-		 * An appointment entered a status (after the commit). The hook name ends in the status, e.g.
+		 * Fires after an appointment enters a status (after the commit). The hook name ends in the status, e.g.
 		 * `logicweft_salon/appointment/in_chair` (ADR-010).
 		 *
 		 * @since 1.0.0

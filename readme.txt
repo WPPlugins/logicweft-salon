@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.0.2 =
+* Developers: a `logicweft_salon/loaded` action, and a documented list of hooks.
+
 = 1.0.1 =
 * Fix: in a salon name such as "Hair & Spa", the ampersand showed as an HTML code in the booking widget's logo text and in test emails.
 * A new salon now takes its name from the site title as plain text.
@@ -106,6 +109,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Adds a `logicweft_salon/loaded` action for add-ons. Nothing changes for salons.
 
 = 1.0.1 =
 Shows salon names with an ampersand correctly.

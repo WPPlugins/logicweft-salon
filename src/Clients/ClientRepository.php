@@ -157,7 +157,7 @@ final class ClientRepository {
 			throw $error;
 		}
 		/**
-		 * A client was created or changed.
+		 * Fires after a client is created or changed, or a note is added to their card.
 		 *
 		 * @since 1.0.0
 		 *
@@ -228,11 +228,9 @@ final class ClientRepository {
 		}
 		$id = (int) $wpdb->insert_id;
 		/**
-		 * A note was added to the client's card.
+		 * This action is documented in src/Clients/ClientRepository.php
 		 *
 		 * @since 1.0.0
-		 *
-		 * @param Client $client The client.
 		 */
 		do_action( 'logicweft_salon/client/updated', $client );
 		foreach ( $this->notes( $note->client_id ) as $stored ) {

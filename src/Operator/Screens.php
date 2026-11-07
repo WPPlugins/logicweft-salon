@@ -77,8 +77,9 @@ final class Screens {
 			}
 		}
 		/**
-		 * Registers Operator App screens: `$registry->register( $id, array( 'path', 'label', 'capability',
-		 * 'placement', 'priority', 'module' ) )`, `module` being the script module that provides the component.
+		 * Fires when the Operator App screens are registered: `$registry->register( $id, array( 'path', 'label',
+		 * 'capability', 'placement', 'priority', 'module' ) )`, `module` being the script module that provides the
+		 * component.
 		 *
 		 * @since 1.0.0
 		 *

@@ -139,7 +139,7 @@ final class ProductPanels {
 		);
 		echo '</div><div class="options_group">';
 		/**
-		 * Prints more service fields at the end of the Service panel (ADR-005).
+		 * Fires at the end of the Service panel, to print more service fields (ADR-005).
 		 *
 		 * @since 1.0.0
 		 *

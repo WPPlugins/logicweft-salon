@@ -89,8 +89,8 @@ final class ClientCard {
 		$preferred = null === $client->preferred_staff_id ? null : $this->staff->find( $client->preferred_staff_id );
 		$formulas  = array_values( array_filter( $notes, static fn ( ClientNote $n ): bool => 'formula' === $n->kind ) );
 		/**
-		 * Forms on file for the client card: add-ons append `array( 'name' => string, 'status' => string,
-		 * 'signed' => bool )`. Free registers none, so the card shows no forms section until one exists.
+		 * Filters the forms on file shown on the client card. Add-ons append `array( 'name' => string, 'status' =>
+		 * string, 'signed' => bool )`; Free registers none, so the card shows no forms section until one exists.
 		 *
 		 * @since 1.0.0
 		 *

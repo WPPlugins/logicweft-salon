@@ -47,7 +47,7 @@ final class Push {
 	public static function transport(): PushTransport {
 		$default = self::enabled() ? new SseTransport() : new NullTransport();
 		/**
-		 * The Operator App push transport (ADR-041); Pro may return Pusher or Ably.
+		 * Filters the Operator App push transport (ADR-041); Pro may return Pusher or Ably.
 		 *
 		 * @since 1.0.0
 		 *

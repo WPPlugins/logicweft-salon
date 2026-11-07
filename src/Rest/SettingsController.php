@@ -123,12 +123,9 @@ final class SettingsController {
 		}
 		Settings::save( $result['values'] );
 		/**
-		 * Fires after settings are saved through the REST endpoint.
+		 * This action is documented in src/Admin/SettingsPage.php
 		 *
 		 * @since 1.0.0
-		 *
-		 * @param string               $tab    Always `rest`.
-		 * @param array<string, mixed> $values Saved values.
 		 */
 		do_action( 'logicweft_salon/settings/saved', 'rest', $result['values'] );
 		return new WP_REST_Response( array( 'values' => Settings::all() ) );

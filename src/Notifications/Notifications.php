@@ -280,7 +280,8 @@ final class Notifications {
 			static function ( ChannelRegistry $channels ) use ( $events ): void {
 				$channels->register( new EmailChannel( self::PREFIX, $events, self::messenger()->fields(), 'logicweft-salon/', null, static fn() => null ) );
 				/**
-				 * Registers more message channels (SMS and WhatsApp in LogicWeft Salon Pro).
+				 * Fires when message channels are registered, so add-ons can add more (SMS and WhatsApp in
+				 * LogicWeft Salon Pro).
 				 *
 				 * @since 1.0.0
 				 *

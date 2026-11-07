@@ -275,7 +275,7 @@ final class WalkInQueue {
 		$this->queue->update( $entry['id'], array( 'appointment_id' => $appointment->id ) );
 		$called = $this->queue->find( $entry['id'] ) ?? $entry;
 		/**
-		 * A walk-in's chair is ready: their appointment is booked with the stylist, starting now. The
+		 * Fires when a walk-in's chair is ready: their appointment is booked with the stylist, starting now. The
 		 * "chair ready" email goes out from here (Notifications, ADR-034).
 		 *
 		 * @since 1.0.0

@@ -92,7 +92,8 @@ final class Setup {
 				$steps->register( new ServicesStep() );
 				$steps->register( new DemoStep() );
 				/**
-				 * Lets add-ons add setup steps (ADR-042); the booking page step stays last.
+				 * Fires when the setup steps are registered, so add-ons can add theirs (ADR-042); the booking page
+				 * step stays last.
 				 *
 				 * @since 1.0.0
 				 *
@@ -116,7 +117,7 @@ final class Setup {
 			static function (): array {
 				$parts = array( new ServicesPart(), new StaffPart(), new ClientsPart(), new AppointmentsPart() );
 				/**
-				 * Lets add-ons add demo parts after the Free ones (ADR-042).
+				 * Filters the demo parts, so add-ons can add theirs after the Free ones (ADR-042).
 				 *
 				 * @since 1.0.0
 				 *

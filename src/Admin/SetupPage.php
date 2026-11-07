@@ -119,7 +119,7 @@ final class SetupPage {
 			'booking_page' => __( 'Booking page', 'logicweft-salon' ),
 		);
 		/**
-		 * Labels of the setup steps in the step list.
+		 * Filters the labels of the setup steps in the step list.
 		 *
 		 * @since 1.0.0
 		 *
@@ -279,7 +279,7 @@ final class SetupPage {
 				break;
 			default:
 				/**
-				 * Prints an add-on step's fields, named `data[...]`, inside the wizard's form.
+				 * Fires inside the wizard's form on an add-on's step, to print its fields, named `data[...]`.
 				 *
 				 * @since 1.0.0
 				 *
