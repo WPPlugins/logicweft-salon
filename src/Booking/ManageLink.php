@@ -39,7 +39,7 @@ final class ManageLink {
 	/**
 	 * Statuses a client may still change.
 	 */
-	private const CHANGEABLE = array( StatusMachine::REQUESTED, StatusMachine::CONFIRMED, StatusMachine::REMINDED );
+	public const CHANGEABLE = array( StatusMachine::REQUESTED, StatusMachine::CONFIRMED, StatusMachine::REMINDED );
 
 	/**
 	 * The order's token.

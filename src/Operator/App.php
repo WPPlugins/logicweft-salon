@@ -351,6 +351,12 @@ final class App {
 			'koTax'            => __( 'Tax', 'logicweft-salon' ),
 			'koTotal'          => __( 'Total', 'logicweft-salon' ),
 			'koDue'            => __( 'Balance due', 'logicweft-salon' ),
+			// Add-on data on cards, tickets and the day close (ADR-056).
+			'exDue'            => __( 'Due', 'logicweft-salon' ),
+			'exReason'         => __( 'Reason', 'logicweft-salon' ),
+			'exReasonHint'     => __( 'Saved with the change, with your name.', 'logicweft-salon' ),
+			'exNeedReason'     => __( 'Enter a reason.', 'logicweft-salon' ),
+			'exFailed'         => __( 'Could not save', 'logicweft-salon' ),
 			'koMethod'         => __( 'Payment method', 'logicweft-salon' ),
 			/* translators: %s: amount due. */
 			'koTakePayment'    => __( 'Take payment · %s', 'logicweft-salon' ),

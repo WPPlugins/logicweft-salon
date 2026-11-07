@@ -1,4 +1,5 @@
 import { FeedPoller, type FeedPage } from '@logicweft/wc-ops-core-ui';
+import { MoneyNote, type Money } from '../extensions';
 import { Alert, Button, Field, SegmentedControl, Sheet, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { api } from '../api';
@@ -34,6 +35,8 @@ export interface Block {
   client: string;
   services: string[];
   movable: boolean;
+  /** Only when an add-on describes payments (Payment::summary). */
+  money?: Money | null;
 }
 
 export interface CalendarData {
@@ -671,6 +674,7 @@ function MoveSheet({
       }
     >
       <p className="lws-cal-sheet-lead">{block.services.join(', ')}</p>
+      <MoneyNote config={config} money={block.money} />
       {canMove && (
         <>
           <Field label={t(config, 'calStylist')}>

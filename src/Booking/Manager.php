@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Locations\LocationRepository;
 use LogicWeft\Salon\Settings\PaymentSettings;
 use WC_Order;
@@ -67,6 +68,8 @@ final class Manager {
 			'staffId'   => (int) $appointment->staff_id,
 			'timezone'  => LocationRepository::primary()->zone( wp_timezone() )->getName(),
 			'canChange' => ManageLink::can_change( $appointment, $now ),
+			'late'      => $this->late_cancel( $appointment, $now ),
+			'money'     => Payment::summary( $appointment ),
 			'deadline'  => gmdate( 'c', ManageLink::deadline( $appointment ) ),
 			'window'    => PaymentSettings::cancel_window(),
 			'basket'    => $basket,
@@ -90,16 +93,58 @@ final class Manager {
 	}
 
 	/**
+	 * Whether the client may still cancel online after the window has closed, and at what fee: only when an
+	 * add-on allows it (`logicweft_salon/manage/late_cancel`), and never once the appointment has started.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @param int|null    $now         Current instant, for tests.
+	 * @return array{allowed: bool, feeText: string, note: string}
+	 */
+	public function late_cancel( Appointment $appointment, ?int $now = null ): array {
+		$closed = array(
+			'allowed' => false,
+			'feeText' => '',
+			'note'    => '',
+		);
+		$now    = $now ?? time();
+		if ( ManageLink::can_change( $appointment, $now ) || ! in_array( $appointment->status, ManageLink::CHANGEABLE, true ) || $now >= $appointment->start_at->getTimestamp() ) {
+			return $closed;
+		}
+		/**
+		 * Filters whether a client may cancel online after the free cancellation window, and what it costs:
+		 * `allowed`, `feeText` (shown before the client confirms, e.g. "$25") and a plain-text `note`. By default a
+		 * late cancellation is refused online ("call the salon"). The cancellation then fires
+		 * `logicweft_salon/appointment/cancelled` with `late` in its context.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<string, mixed> $quote       The quote: not allowed by default.
+		 * @param Appointment          $appointment The appointment.
+		 */
+		return ExtensionData::late_cancel( apply_filters( 'logicweft_salon/manage/late_cancel', $closed, $appointment ) );
+	}
+
+	/**
 	 * Cancels for the client: the appointment through the status machine, then an unpaid order.
 	 *
-	 * @param WC_Order $order Order.
-	 * @param int|null $now   Current instant, for tests.
-	 * @throws BookingRefused When the window has closed.
+	 * @param WC_Order $order      Order.
+	 * @param int|null $now        Current instant, for tests.
+	 * @param bool     $accept_fee The client accepted a late cancellation's fee.
+	 * @throws BookingRefused When the window has closed, or a late fee was not accepted.
 	 */
-	public function cancel( WC_Order $order, ?int $now = null ): Appointment {
+	public function cancel( WC_Order $order, ?int $now = null, bool $accept_fee = false ): Appointment {
 		$appointment = $this->appointment( $order );
-		$this->assert_open( $appointment, $now );
-		$cancelled = $this->appointments->transition( $appointment, StatusMachine::CANCELLED, array( 'by' => StatusMachine::BY_CLIENT ) );
+		$context     = array( 'by' => StatusMachine::BY_CLIENT );
+		if ( ! ManageLink::can_change( $appointment, $now ) && $this->late_cancel( $appointment, $now )['allowed'] ) {
+			if ( ! $accept_fee ) {
+				$error = new BookingRefused( 'logicweft_salon_fee_not_accepted', __( 'Accept the late cancellation fee to cancel.', 'logicweft-salon' ), 409 );
+				throw $error;
+			}
+			$context['late'] = true;
+		} else {
+			$this->assert_open( $appointment, $now );
+		}
+		$cancelled = $this->appointments->transition( $appointment, StatusMachine::CANCELLED, $context );
 		$order     = wc_get_order( $order->get_id() );
 		if ( $order instanceof WC_Order && $order->has_status( array( 'pending', 'on-hold' ) ) ) {
 			$order->update_status( 'cancelled', __( 'Cancelled by the client from the booking link.', 'logicweft-salon' ) );

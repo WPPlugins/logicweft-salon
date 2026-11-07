@@ -11,6 +11,9 @@ namespace LogicWeft\Salon\Operator;
 
 use DateTimeImmutable;
 use LogicWeft\Salon\Appointments\Appointment;
+use LogicWeft\Salon\Booking\Payment;
+use LogicWeft\Salon\Clients\ClientFlags;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine as M;
 use LogicWeft\Salon\Clients\ClientRepository;
@@ -145,7 +148,31 @@ final class TodayBoard {
 			'total'     => $total,
 			'totalText' => self::price( $total ),
 			'actions'   => TodayRules::actions( $appointment->status, $appointment->start_at, $now ),
+			'money'     => Payment::summary( $appointment ),
+			'extra'     => self::extra_actions( $appointment ),
+			'flags'     => null === $client ? array() : ClientFlags::for_client( $client ),
 		);
+	}
+
+	/**
+	 * Actions an add-on puts on a card, sent by the app to the add-on's REST route.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @return array<int, array{id: string, label: string, path: string, confirm: string, reason: bool, tone: string}>
+	 */
+	public static function extra_actions( Appointment $appointment ): array {
+		/**
+		 * Filters the extra actions on an appointment's Today card. Each is `{id, label, path, confirm, reason,
+		 * tone}`: `path` is a REST route relative to the REST root (`my-addon/v1/things/5/do`), which the app POSTs
+		 * to with the `wp_rest` nonce and, when `reason` is true, a `reason` the user typed; `confirm` is a question
+		 * asked first, or ''. The route checks its own capability.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<int, array<string, mixed>> $actions     Actions.
+		 * @param Appointment                      $appointment The appointment.
+		 */
+		return ExtensionData::actions( apply_filters( 'logicweft_salon/today/actions', array(), $appointment ) );
 	}
 
 	/**

@@ -57,7 +57,7 @@ final class ManageController {
 				'methods'             => 'POST',
 				'callback'            => array( self::class, 'cancel' ),
 				'permission_callback' => array( self::class, 'can_change' ),
-				'args'                => self::args(),
+				'args'                => self::args( false, true ),
 			)
 		);
 		register_rest_route(
@@ -75,10 +75,11 @@ final class ManageController {
 	/**
 	 * Route args: the order and its token, and for a reschedule the new start and stylist.
 	 *
-	 * @param bool $move Whether the route moves the booking.
+	 * @param bool $move   Whether the route moves the booking.
+	 * @param bool $cancel Whether the route cancels it (a late cancellation's fee must be accepted).
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function args( bool $move = false ): array {
+	public static function args( bool $move = false, bool $cancel = false ): array {
 		$schema = array(
 			'order' => array(
 				'type'     => 'int',
@@ -102,7 +103,13 @@ final class ManageController {
 				'min'  => 0,
 			);
 		}
+		if ( $cancel ) {
+			$schema['acceptFee'] = array( 'type' => 'bool' );
+		}
 		$args = Input::rest_args( $schema );
+		if ( $cancel ) {
+			$args['acceptFee']['default'] = false;
+		}
 		if ( $move ) {
 			$args['staff']['default'] = 0;
 		}
@@ -163,10 +170,11 @@ final class ManageController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function cancel( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$accept = true === $request->get_param( 'acceptFee' );
 		return self::run(
 			$request,
-			static function ( Manager $manager, WC_Order $order ): array {
-				$manager->cancel( $order );
+			static function ( Manager $manager, WC_Order $order ) use ( $accept ): array {
+				$manager->cancel( $order, null, $accept );
 				return $manager->view( $order, $manager->appointment( $order ) );
 			}
 		);

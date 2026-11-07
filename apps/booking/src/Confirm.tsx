@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, Field, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { book, BookingError, fieldOf, type Booked, type Guest } from './book';
 import { format, type ConfirmLabels, type ManageLabels, type PaymentMethod } from './config';
 import { CalendarButtons } from './Manage';
 import type { BasketLine, Menu } from './menu';
 import { formatAmount } from './money';
+import { fetchQuote, mustChoose, OWN, type PayOption } from './quote';
 import { formatTime } from './slots';
 import type { Choice } from './Time';
 
@@ -14,6 +15,7 @@ import type { Choice } from './Time';
  * the booking through the Store API. A refusal lands on its field; a taken time sends the client back to step 2.
  */
 export function Confirm({
+  restRoot,
   storeApi,
   nonce,
   locale,
@@ -27,6 +29,7 @@ export function Confirm({
   onBooked,
   onTaken,
 }: {
+  restRoot: string;
   storeApi: string;
   nonce: string;
   locale: string;
@@ -45,6 +48,29 @@ export function Confirm({
   const [errors, setErrors] = useState<Partial<Record<keyof Guest, string>>>({});
   const [failure, setFailure] = useState<{ code: string; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The payment options with amounts (ADR-056); until they arrive, or if they cannot, the salon's own methods.
+  const [options, setOptions] = useState<PayOption[] | null>(null);
+  const [policy, setPolicy] = useState<string[]>(labels.policyText);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchQuote(restRoot, basket, choice.staff, choice.slot.start, controller.signal)
+      .then((quote) => {
+        if (!Array.isArray(quote.options) || quote.options.length === 0) return;
+        setOptions(quote.options);
+        setPolicy(quote.policy);
+        setGuest((g) => (quote.options.some((o) => o.id === g.payment) ? g : { ...g, payment: quote.options[0]?.id ?? g.payment }));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+    // The basket by value, not by reference.
+  }, [restRoot, JSON.stringify(basket), choice.staff, choice.slot.start]);
+
+  const offered: PayOption[] =
+    options ??
+    payments.map((id) => ({ id, label: '', amount: '0', amountText: '', balance: '0', balanceText: '', notes: [] }));
+  const chosen = offered.find((o) => o.id === guest.payment);
+  const paysNow = guest.payment === 'online' || (!!chosen && !OWN.includes(chosen.id) && /[1-9]/.test(chosen.amount));
 
   const set = <K extends keyof Guest>(key: K, value: Guest[K]) => {
     setGuest((g) => ({ ...g, [key]: value }));
@@ -133,21 +159,34 @@ export function Confirm({
           />
         </Field>
       </fieldset>
-      {payable && payments.length > 1 && (
+      {payable && mustChoose(offered) && (
         <fieldset className={cx('booking__payment')}>
           <legend className={cx('subtitle')}>{labels.payment}</legend>
-          {payments.map((method) => (
-            <label key={method} className={cx('booking__pay')}>
+          {offered.map((option) => (
+            <label key={option.id} className={cx('booking__pay')}>
               <input
                 type="radio"
                 name="lws-booking-payment"
-                value={method}
-                checked={guest.payment === method}
-                onChange={() => set('payment', method)}
+                value={option.id}
+                checked={guest.payment === option.id}
+                onChange={() => set('payment', option.id)}
               />
               <span>
-                <span className={cx('body')}>{method === 'online' ? labels.payOnline : labels.paySalon}</span>
-                <span className={cx('caption', 'muted')}>{method === 'online' ? labels.payOnlineHint : labels.paySalonHint}</span>
+                <span className={cx('body')}>
+                  {option.id === 'online' ? labels.payOnline : option.id === 'salon' ? labels.paySalon : option.label}
+                </span>
+                <span className={cx('caption', 'muted')}>
+                  {option.id === 'online'
+                    ? labels.payOnlineHint
+                    : option.id === 'salon'
+                      ? labels.paySalonHint
+                      : format(labels.payNowLater, option.amountText, option.balanceText)}
+                </span>
+                {option.notes.map((note) => (
+                  <span key={note} className={cx('caption', 'muted')}>
+                    {note}
+                  </span>
+                ))}
               </span>
             </label>
           ))}
@@ -155,7 +194,7 @@ export function Confirm({
       )}
       <fieldset className={cx('booking__policy')}>
         <legend className={cx('subtitle')}>{labels.policy}</legend>
-        {labels.policyText.map((line) => (
+        {policy.map((line) => (
           <p key={line} className={cx('body', 'muted')}>
             {line}
           </p>
@@ -190,7 +229,7 @@ export function Confirm({
         />
       )}
       <Button type="submit" block disabled={busy}>
-        {busy ? labels.booking : payable && guest.payment === 'online' ? labels.bookAndPay : labels.book}
+        {busy ? labels.booking : payable && paysNow ? labels.bookAndPay : labels.book}
       </Button>
     </form>
   );

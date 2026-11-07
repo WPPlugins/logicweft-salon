@@ -37,6 +37,10 @@
 .lws-today-client { font-weight: 600; font-size: 17px; }
 .lws-today-allergy { color: var(--lws-danger); font-weight: 600; }
 .lws-today-actions { display: flex; flex-direction: column; gap: var(--lws-space-2); margin-top: var(--lws-space-2); }
+/* Add-on data (ADR-056): flags, money detail, extra actions, day-close sections. */
+.lws-ext-flags { display: flex; flex-wrap: wrap; gap: var(--lws-space-1); margin: var(--lws-space-1) 0; }
+.lws-ext-money p { margin: 0; }
+.lws-ext-section { margin-top: var(--lws-space-4); }
 @media (max-width: 900px) { .lws-today-board { grid-template-columns: repeat(4, minmax(240px, 80vw)); } }
 
 /* Calendar (plan C3, ADR-020, design Operator-Calendar). 1.6px per minute, matching PX in Calendar.tsx. */

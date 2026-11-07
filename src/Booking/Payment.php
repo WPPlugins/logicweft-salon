@@ -9,13 +9,20 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Booking;
 
+use LogicWeft\Salon\Appointments\Appointment;
+use LogicWeft\Salon\Extensions\ExtensionData;
+use LogicWeft\Salon\Products\AddonProduct;
+use LogicWeft\Salon\Products\ServiceProduct;
 use LogicWeft\Salon\Settings\PaymentSettings;
 use LogicWeft\Salon\Settings\Settings;
 use WC_Order;
+use WC_Product;
+use WC_Product_Variation;
 
 /**
  * Free offers full prepayment through the WooCommerce order pay page (any checkout, block or classic) or pay at the
- * salon, as the salon's settings allow, and shows the cancellation policy. Deposits and fees are Pro.
+ * salon, as the salon's settings allow, and shows the cancellation policy. Add-ons may offer other options, apply
+ * them to the order and describe what is paid and due, through data-only filters (ADR-056).
  */
 final class Payment {
 
@@ -70,35 +77,204 @@ final class Payment {
 	}
 
 	/**
-	 * The method a booking gets: the one asked for when allowed, else the first allowed. A free booking is never
-	 * sent to pay.
+	 * What a basket would cost, for the payment options: each line at its list price, as the order will add it
+	 * (before tax and coupons), the stylist, the start and, at booking, the client and the order's total.
 	 *
-	 * @param string $requested Method asked for ('' for none).
-	 * @param string $total     Order total, decimal string.
+	 * @param array<int, array{service: int, variant: int, addons: int[]}> $basket    Lines.
+	 * @param int                                                          $staff     Stylist asked for, 0 for anyone.
+	 * @param int                                                          $start     Start, UTC seconds; 0 when not chosen.
+	 * @param int                                                          $client_id Client, at booking; 0 in public.
+	 * @param string|null                                                  $total     The order's total, at booking.
+	 * @return array{basket: array<int, array{service: int, variant: int, addons: int[], price: string, addonsPrice: string}>, staff: int, start: int, clientId: int, subtotal: string, total: string}
 	 */
-	public static function resolve( string $requested, string $total ): string {
-		$methods = self::methods();
+	public static function quote( array $basket, int $staff, int $start, int $client_id = 0, ?string $total = null ): array {
+		$lines = array();
+		$sum   = array();
+		foreach ( $basket as $line ) {
+			$product = self::priced( $line['service'], $line['variant'] );
+			$price   = null === $product ? ExtensionData::money( '0' ) : ExtensionData::money( (string) $product->get_price() );
+			$extras  = array();
+			foreach ( null === $product ? array() : $line['addons'] as $addon_id ) {
+				$addon = wc_get_product( $addon_id );
+				if ( $addon instanceof AddonProduct && 'publish' === $addon->get_status() && $addon->allowed_on( $line['service'] ) ) {
+					$extras[] = ExtensionData::money( (string) $addon->get_price() );
+				}
+			}
+			$addons  = ExtensionData::sum( ...$extras );
+			$sum[]   = $price;
+			$sum[]   = $addons;
+			$lines[] = $line + array(
+				'price'       => $price,
+				'addonsPrice' => $addons,
+			);
+		}
+		$subtotal = ExtensionData::sum( ...$sum );
+		return array(
+			'basket'   => $lines,
+			'staff'    => $staff,
+			'start'    => $start,
+			'clientId' => $client_id,
+			'subtotal' => $subtotal,
+			'total'    => null === $total ? $subtotal : ExtensionData::money( $total ),
+		);
+	}
+
+	/**
+	 * The product a basket line is priced from: a published service, or a variation of that service. Anything
+	 * else (another product type, a draft, a variation of something else) is not priced: the quote is public.
+	 *
+	 * @param int $service_id Service.
+	 * @param int $variant_id Variation, 0 for none.
+	 */
+	private static function priced( int $service_id, int $variant_id ): ?WC_Product {
+		$service = wc_get_product( $service_id );
+		if ( ! $service instanceof ServiceProduct || 'publish' !== $service->get_status() ) {
+			return null;
+		}
+		if ( $variant_id <= 0 ) {
+			return $service;
+		}
+		$variant = wc_get_product( $variant_id );
+		return $variant instanceof WC_Product_Variation && $variant->get_parent_id() === $service_id && $variant->is_purchasable() ? $variant : null;
+	}
+
+	/**
+	 * The payment options for a quote: the salon's own (pay now, pay at the salon) and any an add-on offers,
+	 * each with what is paid now and what is left. Never empty: pay at the salon when nothing else is left.
+	 *
+	 * @param array<string, mixed> $quote Payment::quote().
+	 * @return array<int, array{id: string, label: string, amount: string, amountText: string, balance: string, balanceText: string, notes: string[]}>
+	 */
+	public static function options( array $quote ): array {
+		$total    = ExtensionData::money( $quote['total'] ?? '0' );
+		$free     = 1 !== preg_match( '/[1-9]/', $total );
+		$defaults = array();
+		foreach ( self::methods() as $method ) {
+			if ( self::ONLINE === $method && ! $free ) {
+				$defaults[] = array(
+					'id'      => self::ONLINE,
+					'label'   => __( 'Pay now', 'logicweft-salon' ),
+					'amount'  => $total,
+					'balance' => '0',
+				);
+			} elseif ( self::SALON === $method ) {
+				$defaults[] = array(
+					'id'      => self::SALON,
+					'label'   => __( 'Pay at the salon', 'logicweft-salon' ),
+					'amount'  => '0',
+					'balance' => $total,
+				);
+			}
+		}
+		/**
+		 * Filters the payment options a booking offers. Each option is an array with `id` (a key, at most 32
+		 * characters), `label`, `amount` (paid now) and `balance` (left to pay), both decimal strings, and optional
+		 * `notes` (plain-text lines). The salon's own options are `online` and `salon`; an add-on may add others,
+		 * such as a deposit, or remove them. The quote's prices are list prices before tax; at booking it also has
+		 * the client and the order's total.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<int, array<string, mixed>> $options Options, in the order offered.
+		 * @param array<string, mixed>             $quote   Basket lines with prices, staff, start, clientId, subtotal and total.
+		 */
+		$options = ExtensionData::options( apply_filters( 'logicweft_salon/payment/options', $defaults, $quote ) );
+		if ( array() === $options ) {
+			$options = ExtensionData::options(
+				array(
+					array(
+						'id'      => self::SALON,
+						'label'   => __( 'Pay at the salon', 'logicweft-salon' ),
+						'balance' => $total,
+					),
+				)
+			);
+		}
+		return $options;
+	}
+
+	/**
+	 * The method a booking gets: the one asked for when allowed, else the first allowed. A free booking is never
+	 * sent to pay. With a quote, the allowed methods are the quote's payment options.
+	 *
+	 * @param string                    $requested Method asked for ('' for none).
+	 * @param string                    $total     Order total, decimal string.
+	 * @param array<string, mixed>|null $quote     Payment::quote() at booking, or null for the salon's own methods.
+	 */
+	public static function resolve( string $requested, string $total, ?array $quote = null ): string {
+		$methods = null === $quote ? self::methods() : array_column( self::options( $quote ), 'id' );
 		$method  = in_array( $requested, $methods, true ) ? $requested : $methods[0];
 		// Money stays a string: a total with no non-zero digit is free.
 		return self::ONLINE === $method && 1 !== preg_match( '/[1-9]/', $total ) ? self::SALON : $method;
 	}
 
 	/**
-	 * Applies the choice to the saved order, after the booking committed (status hooks and emails fire then).
+	 * Applies the choice to the saved order, after the booking committed (status hooks and emails fire then). An
+	 * option an add-on offered leaves the order on hold, like pay at the salon, for the add-on to take over.
 	 *
-	 * @param WC_Order $order  Order.
-	 * @param string   $method Resolved method.
+	 * @param WC_Order         $order       Order.
+	 * @param string           $method      Resolved method.
+	 * @param Appointment|null $appointment The booked appointment.
 	 * @return string The pay page URL for a prepaying client, else ''.
 	 */
-	public static function apply( WC_Order $order, string $method ): string {
+	public static function apply( WC_Order $order, string $method, ?Appointment $appointment = null ): string {
 		$order->update_meta_data( self::META, $method );
+		$url = '';
 		if ( self::ONLINE === $method ) {
 			$order->save();
-			return $order->get_checkout_payment_url();
+			$url = $order->get_checkout_payment_url();
+		} elseif ( self::SALON === $method ) {
+			$order->set_payment_method_title( __( 'Pay at salon', 'logicweft-salon' ) );
+			$order->update_status( 'on-hold', __( 'Booked online, to be paid at the salon.', 'logicweft-salon' ) );
+		} else {
+			$order->update_status( 'on-hold', __( 'Booked online, awaiting payment.', 'logicweft-salon' ) );
 		}
-		$order->set_payment_method_title( __( 'Pay at salon', 'logicweft-salon' ) );
-		$order->update_status( 'on-hold', __( 'Booked online, to be paid at the salon.', 'logicweft-salon' ) );
-		return '';
+		/**
+		 * Filters where a client goes to pay after booking, once the payment choice is on the order. An add-on that
+		 * offered its own option (`logicweft_salon/payment/options`) acts on the order here and returns a pay page
+		 * URL, or '' to show the confirmation.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param string           $url         The pay page URL, or ''.
+		 * @param WC_Order         $order       The booking's order.
+		 * @param string           $method      The chosen option id.
+		 * @param Appointment|null $appointment The booked appointment.
+		 */
+		return esc_url_raw( (string) apply_filters( 'logicweft_salon/payment/apply', $url, $order, $method, $appointment ), array( 'https', 'http' ) );
+	}
+
+	/**
+	 * What is paid and due on an appointment, for the Today board, calendar, checkout ticket, manage page and My
+	 * Account: by default the order's total, paid or due.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @return array{paid: string, paidText: string, due: string, dueText: string, lines: array<int, array{label: string, amount: string, amountText: string}>, notes: string[], payUrl: string}
+	 */
+	public static function summary( Appointment $appointment ): array {
+		$order   = wc_get_order( $appointment->order_id );
+		$summary = array(
+			'paid'   => '0',
+			'due'    => '0',
+			'lines'  => array(),
+			'notes'  => array(),
+			'payUrl' => '',
+		);
+		if ( $order instanceof WC_Order && ! $order->has_status( array( 'cancelled', 'refunded', 'failed' ) ) ) {
+			$total = ExtensionData::money( (string) $order->get_total() );
+			$summary[ $order->is_paid() ? 'paid' : 'due' ] = $total;
+		}
+		/**
+		 * Filters what is paid and due on an appointment. `paid` and `due` are decimal strings; `lines` are
+		 * `{label, amount}` rows such as a deposit paid; `notes` are plain-text lines; `payUrl` is where the client
+		 * can pay what is due online, or ''.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<string, mixed> $summary     The summary.
+		 * @param Appointment          $appointment The appointment.
+		 */
+		return ExtensionData::summary( apply_filters( 'logicweft_salon/payment/summary', $summary, $appointment ) );
 	}
 
 	/**

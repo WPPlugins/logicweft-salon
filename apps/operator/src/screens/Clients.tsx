@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, Field, SegmentedControl, useClasses, type Tone } from '@logicweft/wc-ops-core-ui/components';
+import { Flags, type Flag } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
@@ -41,6 +42,7 @@ export interface Card {
   preferences: { staffId: number | null; staffName: string; tags: string[] };
   staff: { id: number; name: string }[];
   forms: { name: string; status: string; signed: boolean }[];
+  flags?: Flag[];
   history: Visit[];
   formulas: Note[];
   notes: Note[];
@@ -230,6 +232,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
             {card.name || card.phone}
           </h1>
           <p className="lws-muted">{meta.join(' · ')}</p>
+          <Flags flags={card.flags} />
         </div>
       </header>
       {card.banner && (

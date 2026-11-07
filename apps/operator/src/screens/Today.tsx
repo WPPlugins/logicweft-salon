@@ -1,4 +1,5 @@
 import { FeedPoller, memoryQueue, replay, runner, type FeedEvent, type FeedPage, type QueuedOp } from '@logicweft/wc-ops-core-ui';
+import { ExtraActions, Flags, MoneyNote, type ExtraAction, type Flag, type Money } from '../extensions';
 import { opId } from '../opId';
 import { TakePayment } from './Checkout';
 import { Alert, Badge, Button, type Tone } from '@logicweft/wc-ops-core-ui/components';
@@ -25,6 +26,9 @@ export interface Card {
   total: string;
   totalText: string;
   actions: string[];
+  money?: Money;
+  extra?: ExtraAction[];
+  flags?: Flag[];
 }
 
 export interface Board {
@@ -339,6 +343,8 @@ export function Today({ config }: { config: Config }) {
                         {[card.services.join(', '), fill(t(config, 'minutes'), card.minutes), card.staff].filter(Boolean).join(' · ')}
                       </p>
                       {card.allergy && <p className="lws-today-allergy">{t(config, 'allergy')}</p>}
+                      <Flags flags={card.flags} />
+                      <MoneyNote config={config} money={card.money} />
                       {card.status === 'finished' && <TakePayment config={config} id={card.id} />}
                       {card.actions.length > 0 && (
                         <div className="lws-today-actions">
@@ -356,6 +362,7 @@ export function Today({ config }: { config: Config }) {
                           ))}
                         </div>
                       )}
+                      <ExtraActions config={config} actions={card.extra} onDone={() => void load()} />
                     </article>
                   );
                 })}

@@ -15,6 +15,7 @@ use LogicWeft\Salon\Appointments\StatusMachine;
 use LogicWeft\Salon\Booking\Booker;
 use LogicWeft\Salon\Booking\ManageLink;
 use LogicWeft\Salon\Booking\Manager;
+use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Locations\LocationRepository;
 use LogicWeft\Salon\Settings\AccountSettings;
@@ -265,7 +266,9 @@ final class MyAccount {
 			'currency'    => $order->get_currency(),
 			'upcoming'    => $upcoming,
 			'can_change'  => $upcoming && ManageLink::can_change( $appointment, $now ),
+			'late_cancel' => $upcoming && $manager->late_cancel( $appointment, $now )['allowed'],
 			'deadline'    => ManageLink::deadline( $appointment ),
+			'money'       => Payment::summary( $appointment ),
 			'manage_url'  => $upcoming ? ManageLink::url( $order ) : '',
 			'ics'         => $ics,
 			'rebook_url'  => $visited ? self::rebook_url( $order, $appointment ) : '',

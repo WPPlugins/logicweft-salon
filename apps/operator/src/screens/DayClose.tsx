@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, Field, useClasses } from '@logicweft/wc-ops-core-ui/components';
+import { DaySections, type DaySection } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
@@ -22,6 +23,7 @@ export interface Day {
   refundsText: string;
   payments: { label: string; orders: number; amountText: string }[];
   checks: DayCheck[];
+  sections?: DaySection[];
   emailed?: boolean;
 }
 
@@ -169,6 +171,8 @@ export function DayClose({ config }: { config: Config }) {
           </tbody>
         </table>
       )}
+
+      <DaySections sections={day.sections} />
 
       {!closed && (
         <>

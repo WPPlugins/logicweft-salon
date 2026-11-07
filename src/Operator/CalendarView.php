@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use LogicWeft\Salon\Appointments\Appointment;
+use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\Appointments\AppointmentItem;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine;
@@ -163,6 +164,8 @@ final class CalendarView {
 			'client'   => null === $client ? '' : $client->name,
 			'services' => $services,
 			'movable'  => CalendarRules::movable( $appointment->status ),
+			// Only when an add-on describes payments: the calendar loads no orders otherwise.
+			'money'    => has_filter( 'logicweft_salon/payment/summary' ) ? Payment::summary( $appointment ) : null,
 		);
 	}
 

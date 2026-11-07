@@ -155,6 +155,8 @@ final class BookingApp {
 			'payOnlineHint' => __( 'Pay the full amount online to secure your time.', 'logicweft-salon' ),
 			'paySalon'      => __( 'Pay at the salon', 'logicweft-salon' ),
 			'paySalonHint'  => __( 'Pay after your appointment.', 'logicweft-salon' ),
+			/* translators: 1: amount paid now, 2: amount left to pay at the salon. */
+			'payNowLater'   => __( '%1$s now, %2$s at the salon', 'logicweft-salon' ),
 			'bookAndPay'    => __( 'Book and pay', 'logicweft-salon' ),
 			'toPayment'     => __( 'Continue to payment', 'logicweft-salon' ),
 			'payPending'    => __( 'Complete the payment to secure your appointment.', 'logicweft-salon' ),
@@ -223,6 +225,13 @@ final class BookingApp {
 			'cancelled'      => __( 'Your booking is cancelled.', 'logicweft-salon' ),
 			'moved'          => __( 'Your booking has moved.', 'logicweft-salon' ),
 			'bookAgain'      => __( 'Book another appointment', 'logicweft-salon' ),
+			'paid'           => __( 'Paid', 'logicweft-salon' ),
+			'due'            => __( 'Left to pay', 'logicweft-salon' ),
+			'payBalance'     => __( 'Pay the balance', 'logicweft-salon' ),
+			'lateCancel'     => __( 'Cancel anyway', 'logicweft-salon' ),
+			/* translators: %s: the late cancellation fee, e.g. "$25". */
+			'lateQuestion'   => __( 'Cancelling now costs %s. Cancel anyway?', 'logicweft-salon' ),
+			'lateConfirm'    => __( 'Accept the fee and cancel', 'logicweft-salon' ),
 		);
 	}
 

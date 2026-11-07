@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, Field, SegmentedControl, useClasses } from '@logicweft/wc-ops-core-ui/components';
+import { hasMoneyDetail, MoneyNote, type Money } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
@@ -26,6 +27,7 @@ export interface Ticket {
   paidOnline: boolean;
   method: string;
   dueText: string;
+  money?: Money;
   email: string;
   methods: { id: string; label: string }[];
 }
@@ -251,13 +253,21 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
             <th scope="row">{t(config, 'koTotal')}</th>
             <td className="lws-checkout-num">{ticket.totalText}</td>
           </tr>
+          {hasMoneyDetail(ticket.money) &&
+            ticket.money.lines.map((line, i) => (
+              <tr key={`money-${i}`}>
+                <th scope="row">{line.label}</th>
+                <td className="lws-checkout-num">{line.amountText}</td>
+              </tr>
+            ))}
           <tr className="lws-checkout-due">
             <th scope="row">{t(config, 'koDue')}</th>
-            <td className="lws-checkout-num">{ticket.dueText}</td>
+            <td className="lws-checkout-num">{hasMoneyDetail(ticket.money) ? ticket.money.dueText : ticket.dueText}</td>
           </tr>
         </tfoot>
       </table>
 
+      {hasMoneyDetail(ticket.money) && ticket.money.notes.length > 0 && <MoneyNote config={config} money={{ ...ticket.money, lines: [], due: '0' }} />}
       {notice && <Alert tone={notice.tone} title={notice.text} />}
 
       {ticket.paid && (

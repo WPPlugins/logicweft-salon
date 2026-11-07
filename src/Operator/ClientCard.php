@@ -14,6 +14,7 @@ use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine as M;
 use LogicWeft\Salon\Clients\Client;
+use LogicWeft\Salon\Clients\ClientFlags;
 use LogicWeft\Salon\Clients\ClientNote;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Locations\LocationRepository;
@@ -99,6 +100,7 @@ final class ClientCard {
 		 */
 		$forms = apply_filters( 'logicweft_salon/client/forms', array(), $client );
 		return array(
+			'flags'       => ClientFlags::for_client( $client ),
 			'id'          => $client->id,
 			'name'        => $client->name,
 			'phone'       => $client->phone,

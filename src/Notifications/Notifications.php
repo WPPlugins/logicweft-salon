@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\Notifications;
 
 use LogicWeft\Salon\Appointments\Appointment;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine;
 use LogicWeft\Salon\Booking\ManageLink;
@@ -439,7 +440,7 @@ final class Notifications {
 	 * @param MergeFields $fields Fields.
 	 */
 	public static function fields( MergeFields $fields ): void {
-		$samples = array(
+		$samples  = array(
 			'client_name'  => __( 'Priya', 'logicweft-salon' ),
 			'service'      => __( 'Haircut and blow-dry', 'logicweft-salon' ),
 			'staff'        => __( 'Asha', 'logicweft-salon' ),
@@ -452,9 +453,35 @@ final class Notifications {
 			'policy'       => '',
 			'minutes_late' => '15',
 		);
+		$samples += self::extra_fields( null, array_keys( $samples ) );
 		foreach ( $samples as $name => $sample ) {
 			$fields->register( $name, static fn( Message $message ): string => (string) ( $message->context[ $name ] ?? '' ), (string) $sample );
 		}
+	}
+
+	/** The plugin's own merge field names, which an add-on cannot replace. */
+	private const OWN_FIELDS = array( 'client_name', 'service', 'staff', 'date', 'time', 'location', 'address', 'where', 'manage_url', 'policy', 'minutes_late', 'day' );
+
+	/**
+	 * Merge fields an add-on adds: with no appointment, a sample value per name (for the template editor and
+	 * test sends); with one, its values.
+	 *
+	 * @param Appointment|null $appointment The appointment, or null for samples.
+	 * @param string[]         $reserved    Names already taken.
+	 * @return array<string, string>
+	 */
+	private static function extra_fields( ?Appointment $appointment, array $reserved ): array {
+		/**
+		 * Filters extra notification merge fields: name => plain-text value, used in templates as `{name}`. With a
+		 * null appointment, return a sample value for each name (the template editor and test sends); with an
+		 * appointment, its values. Names the plugin already has are ignored.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<string, string> $fields      Name => value.
+		 * @param Appointment|null      $appointment The appointment, or null for samples.
+		 */
+		return ExtensionData::merge_fields( apply_filters( 'logicweft_salon/notify/merge_fields', array(), $appointment ), array_merge( self::OWN_FIELDS, $reserved ) );
 	}
 
 	/**
@@ -599,7 +626,7 @@ final class Notifications {
 			'manage_url' => $order instanceof WC_Order ? ManageLink::url( $order ) : '',
 			'policy'     => trim( (string) Settings::get( Settings::BOOKING_POLICY_TEXT ) ),
 			'day'        => $appointment->start_at->setTimezone( $zone )->format( 'Y-m-d' ),
-		);
+		) + self::extra_fields( $appointment, array() );
 	}
 
 	/**

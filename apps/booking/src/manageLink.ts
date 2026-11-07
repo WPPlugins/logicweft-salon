@@ -16,6 +16,21 @@ export interface ManageView extends Omit<Booked, 'payment' | 'payUrl'> {
   /** The calendar file (RFC 5545 text). */
   ics: string;
   googleUrl: string;
+  /** What is paid and due (Payment::summary, ADR-056). */
+  money?: Money;
+  /** After the window: whether a late cancellation is allowed online and at what fee (ADR-056). */
+  late?: { allowed: boolean; feeText: string; note: string };
+}
+
+/** Payment::summary(): decimal strings with display text, money lines, notes and a pay link. */
+export interface Money {
+  paid: string;
+  paidText: string;
+  due: string;
+  dueText: string;
+  lines: { label: string; amount: string; amountText: string }[];
+  notes: string[];
+  payUrl: string;
 }
 
 /** The link's order and token, from `#logicweft-salon-manage=<order>.<token>`. */
@@ -91,7 +106,7 @@ export async function change(
   nonce: string,
   key: ManageKey,
   action: 'cancel' | 'reschedule',
-  extra: { start?: string; staff?: number } = {},
+  extra: { start?: string; staff?: number; acceptFee?: boolean } = {},
 ): Promise<ManageView> {
   const response = await fetch(new URL(`public/appointment/${action}`, restRoot), {
     method: 'POST',

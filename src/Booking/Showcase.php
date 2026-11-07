@@ -228,7 +228,7 @@ final class Showcase {
 			: '<span></span>';
 		$html .= '<div><p class="lws-menu-item__name">' . esc_html( $name ) . '</p>';
 		if ( $o['show_duration'] && (int) $service['duration'] > 0 ) {
-			/* translators: %d: minutes. */
+			/* translators: %d: duration in minutes. */
 			$html .= '<p class="lws-menu-item__meta">' . esc_html( sprintf( __( '%d min', 'logicweft-salon' ), (int) $service['duration'] ) ) . '</p>';
 		}
 		if ( $o['show_description'] && '' !== (string) $service['description'] ) {

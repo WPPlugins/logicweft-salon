@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\DayClose;
 
+use LogicWeft\Salon\Extensions\ExtensionData;
 use DateTimeImmutable;
 
 /**
@@ -71,8 +72,31 @@ final class DayCloseView {
 			'refundsText'     => self::price( (string) ( $money['refunds']['amount'] ?? '0' ) ),
 			'payments'        => $payments,
 			'checks'          => $checks,
+			'sections'        => self::sections( $location_id, $date ),
 			'emailed'         => true === ( $result['emailed'] ?? false ),
 		);
+	}
+
+	/**
+	 * Sections an add-on adds to the day close, e.g. deposits taken today for later visits.
+	 *
+	 * @param int    $location_id   Location.
+	 * @param string $business_date Y-m-d.
+	 * @return array<int, array{id: string, label: string, rows: array<int, array{label: string, amount: string, amountText: string}>, note: string}>
+	 */
+	public static function sections( int $location_id, string $business_date ): array {
+		/**
+		 * Filters the extra sections of a day close: each `{id, label, rows, note}`, where rows are `{label,
+		 * amount}` with a decimal-string amount, and note is a plain-text line (a warning to check, for example).
+		 * They are shown with the close and do not block it.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<int, array<string, mixed>> $sections      Sections.
+		 * @param int                              $location_id   Location.
+		 * @param string                           $business_date The business date, Y-m-d.
+		 */
+		return ExtensionData::sections( apply_filters( 'logicweft_salon/day_close/sections', array(), $location_id, $business_date ) );
 	}
 
 	/**

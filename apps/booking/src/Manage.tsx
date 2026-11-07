@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert, Button, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { format, type ManageLabels, type TimeLabels } from './config';
 import { change, downloadIcs, fetchManage, ManageError, type ManageKey, type ManageView } from './manageLink';
@@ -59,7 +59,7 @@ export function Manage({
   const cx = useClasses();
   const [view, setView] = useState<ManageView | null>(null);
   const [failure, setFailure] = useState<ManageError | null>(null);
-  const [mode, setMode] = useState<'view' | 'cancel' | 'move'>('view');
+  const [mode, setMode] = useState<'view' | 'cancel' | 'late' | 'move'>('view');
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState('');
@@ -82,7 +82,7 @@ export function Manage({
     return () => controller.abort();
   }, [load]);
 
-  const run = (action: 'cancel' | 'reschedule') => {
+  const run = (action: 'cancel' | 'reschedule', acceptFee = false) => {
     setBusy(true);
     setFailure(null);
     change(
@@ -90,7 +90,7 @@ export function Manage({
       nonce,
       manageKey,
       action,
-      action === 'reschedule' && choice ? { start: choice.slot.start, staff: choice.staff } : {},
+      action === 'reschedule' && choice ? { start: choice.slot.start, staff: choice.staff } : acceptFee ? { acceptFee } : {},
     )
       .then((next) => {
         setView(next);
@@ -115,7 +115,9 @@ export function Manage({
   }
 
   const cancelled = view.status === 'cancelled';
-  const closed = !view.canChange && !cancelled;
+  const late = !view.canChange && !cancelled && view.late?.allowed === true ? view.late : null;
+  const closed = !view.canChange && !cancelled && !late;
+  const money = view.money && (view.money.lines.length > 0 || view.money.notes.length > 0 || view.money.payUrl) ? view.money : null;
   return (
     <div className={cx('booking__manage')}>
       <p className={cx('body', 'muted')}>{format(labels.number, view.number)}</p>
@@ -133,12 +135,57 @@ export function Manage({
             <dd className={cx('tnum')}>{formatAmount(view.total, currency)}</dd>
           </>
         )}
+        {money?.lines.map((line) => (
+          <Fragment key={line.label}>
+            <dt>{line.label}</dt>
+            <dd className={cx('tnum')}>{line.amountText}</dd>
+          </Fragment>
+        ))}
+        {money && /[1-9]/.test(money.due) && (
+          <>
+            <dt>{labels.due}</dt>
+            <dd className={cx('tnum')}>{money.dueText}</dd>
+          </>
+        )}
         <dt>{labels.status}</dt>
         <dd>{labels.statuses[view.status] ?? view.status}</dd>
       </dl>
+      {money?.notes.map((note) => (
+        <p key={note} className={cx('caption', 'muted')}>
+          {note}
+        </p>
+      ))}
+      {money?.payUrl && !cancelled && (
+        <a className={cx('btn', 'btn--primary', 'btn--block')} href={money.payUrl}>
+          {labels.payBalance}
+        </a>
+      )}
       {!cancelled && <CalendarButtons ics={view.ics} googleUrl={view.googleUrl} number={view.number} labels={labels} />}
       {failure && <Alert tone="danger" title={failure.message || labels.error} />}
       {closed && <p className={cx('body', 'muted')}>{labels.windowClosed}</p>}
+      {late && mode !== 'late' && (
+        <>
+          {late.note && <p className={cx('body', 'muted')}>{late.note}</p>}
+          <div className={cx('booking__actions')}>
+            <Button variant="secondary" onClick={() => setMode('late')}>
+              {labels.lateCancel}
+            </Button>
+          </div>
+        </>
+      )}
+      {late && mode === 'late' && (
+        <div className={cx('booking__confirm-cancel')} role="group" aria-label={labels.lateCancel}>
+          <p className={cx('body')}>{format(labels.lateQuestion, late.feeText)}</p>
+          <div className={cx('booking__actions')}>
+            <Button variant="danger" disabled={busy} onClick={() => run('cancel', true)}>
+              {busy ? labels.saving : labels.lateConfirm}
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={() => setMode('view')}>
+              {labels.keep}
+            </Button>
+          </div>
+        </div>
+      )}
       {view.canChange && mode === 'view' && (
         <>
           {view.window > 0 && (

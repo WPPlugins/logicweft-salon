@@ -21,7 +21,8 @@ export interface PageConfig {
   labels: Labels;
 }
 
-export type PaymentMethod = 'online' | 'salon';
+/** `online` and `salon` are the salon's own; an add-on may offer others (e.g. a deposit) through the quote. */
+export type PaymentMethod = string;
 
 export interface Labels {
   steps: [string, string, string];
@@ -69,6 +70,12 @@ export interface ManageLabels {
   cancelled: string;
   moved: string;
   bookAgain: string;
+  paid: string;
+  due: string;
+  payBalance: string;
+  lateCancel: string;
+  lateQuestion: string;
+  lateConfirm: string;
 }
 
 /** Step 3 (plan B4). */
@@ -94,6 +101,7 @@ export interface ConfirmLabels {
   payOnlineHint: string;
   paySalon: string;
   paySalonHint: string;
+  payNowLater: string;
   bookAndPay: string;
   toPayment: string;
   payPending: string;

@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,10 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.1.0 =
+* Developers: data-only hooks for add-ons: payment options (with a public quote of a basket's options), a payment summary, extra actions on Today cards, client flags, late cancellation online, day-close sections and notification merge fields. The booking widget, manage page, My Account and front desk app show what an add-on adds through them.
+* Nothing changes for salons that use no add-on.
+
 = 1.0.2 =
 * Developers: a `logicweft_salon/loaded` action, and a documented list of hooks.
 
@@ -109,6 +113,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds extension points for add-ons. Nothing changes for salons that use none.
 
 = 1.0.2 =
 Adds a `logicweft_salon/loaded` action for add-ons. Nothing changes for salons.

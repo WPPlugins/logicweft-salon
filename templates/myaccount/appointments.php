@@ -59,6 +59,23 @@ $logicweft_salon_date = (string) get_option( 'date_format' );
 				echo esc_html( sprintf( __( '%1$s · %2$d min', 'logicweft-salon' ), implode( ', ', (array) $logicweft_salon_row['services'] ), (int) $logicweft_salon_row['minutes'] ) );
 				?>
 			</p>
+			<?php
+			$logicweft_salon_money = (array) ( $logicweft_salon_row['money'] ?? array() );
+			$logicweft_salon_parts = array();
+			foreach ( (array) ( $logicweft_salon_money['lines'] ?? array() ) as $logicweft_salon_line ) {
+				$logicweft_salon_parts[] = $logicweft_salon_line['label'] . ' ' . $logicweft_salon_line['amountText'];
+			}
+			if ( array() !== $logicweft_salon_parts && 1 === preg_match( '/[1-9]/', (string) ( $logicweft_salon_money['due'] ?? '' ) ) ) {
+				/* translators: %s: amount left to pay. */
+				$logicweft_salon_parts[] = sprintf( __( '%s at the salon', 'logicweft-salon' ), $logicweft_salon_money['dueText'] );
+			}
+			?>
+			<?php if ( array() !== $logicweft_salon_parts ) : ?>
+				<p class="lws-account__money"><?php echo esc_html( implode( ' · ', $logicweft_salon_parts ) ); ?></p>
+			<?php endif; ?>
+			<?php foreach ( (array) ( $logicweft_salon_money['notes'] ?? array() ) as $logicweft_salon_note ) : ?>
+				<p class="lws-account__money"><?php echo esc_html( (string) $logicweft_salon_note ); ?></p>
+			<?php endforeach; ?>
 			<p class="lws-account__policy">
 				<?php if ( $logicweft_salon_row['can_change'] ) : ?>
 					<?php
@@ -74,8 +91,13 @@ $logicweft_salon_date = (string) get_option( 'date_format' );
 					<?php // esc_url() would drop the file's encoded CRLFs; the URL is built from a fixed scheme. ?>
 					<a class="button" href="<?php echo esc_attr( (string) $logicweft_salon_row['ics'] ); ?>" download="<?php echo esc_attr( 'booking-' . $logicweft_salon_row['number'] . '.ics' ); ?>"><?php esc_html_e( 'Add to calendar', 'logicweft-salon' ); ?></a>
 				<?php endif; ?>
+				<?php if ( '' !== (string) ( $logicweft_salon_money['payUrl'] ?? '' ) ) : ?>
+					<a class="button" href="<?php echo esc_url( (string) $logicweft_salon_money['payUrl'] ); ?>"><?php esc_html_e( 'Pay the balance', 'logicweft-salon' ); ?></a>
+				<?php endif; ?>
 				<?php if ( $logicweft_salon_row['can_change'] ) : ?>
 					<a class="button" href="<?php echo esc_url( (string) $logicweft_salon_row['manage_url'] ); ?>"><?php esc_html_e( 'Reschedule', 'logicweft-salon' ); ?></a>
+					<a class="button" href="<?php echo esc_url( (string) $logicweft_salon_row['manage_url'] ); ?>"><?php esc_html_e( 'Cancel', 'logicweft-salon' ); ?></a>
+				<?php elseif ( ! empty( $logicweft_salon_row['late_cancel'] ) ) : ?>
 					<a class="button" href="<?php echo esc_url( (string) $logicweft_salon_row['manage_url'] ); ?>"><?php esc_html_e( 'Cancel', 'logicweft-salon' ); ?></a>
 				<?php endif; ?>
 			</p>

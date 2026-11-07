@@ -172,6 +172,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
         )}
         {step === 2 && menu && totals && choice && !booked && (
           <Confirm
+            restRoot={page.restRoot}
             storeApi={page.storeApi}
             nonce={page.nonce}
             locale={page.locale}

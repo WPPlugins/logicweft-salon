@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
+use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\DayClose\DayLock;
 use LogicWeft\Salon\Appointments\StatusMachine as M;
 use LogicWeft\Salon\Clients\ClientRepository;
@@ -121,6 +122,7 @@ final class Checkout {
 			'paidOnline'   => $paid && '' === (string) $order->get_meta( self::META ),
 			'method'       => $order instanceof WC_Order ? $order->get_payment_method_title() : '',
 			'dueText'      => $order instanceof WC_Order ? self::price( $paid ? '0' : $total, $order ) : '',
+			'money'        => Payment::summary( $appointment ),
 			'email'        => $order instanceof WC_Order ? $order->get_billing_email() : '',
 			'methods'      => array_map(
 				static fn ( string $method ): array => array(

@@ -11,6 +11,7 @@ namespace LogicWeft\Salon\Booking;
 
 use LogicWeft\Salon\Integrations\Elementor\Elementor;
 use LogicWeft\Salon\Account\MyAccount;
+use LogicWeft\Salon\Rest\QuoteController;
 use LogicWeft\Salon\Rest\ServicesController;
 use LogicWeft\Salon\Rest\SlotsController;
 
@@ -32,6 +33,7 @@ final class BookingBlock {
 		add_shortcode( self::SHORTCODE, array( self::class, 'shortcode' ) );
 		ServicesController::register();
 		SlotsController::register();
+		QuoteController::register();
 		StoreApiBooking::register();
 		Payment::register();
 		Confirmation::register();
