@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Field, SegmentedControl, useClasses, type Tone } from '@logicweft/wc-ops-core-ui/components';
-import { Flags, type Flag } from '../extensions';
+import { Balances, Flags, type Balance, type Flag } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
@@ -43,6 +43,7 @@ export interface Card {
   staff: { id: number; name: string }[];
   forms: { name: string; status: string; signed: boolean }[];
   flags?: Flag[];
+  balances?: Balance[];
   history: Visit[];
   formulas: Note[];
   notes: Note[];
@@ -282,6 +283,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               )}
             </section>
           )}
+          <Balances config={config} balances={card.balances} />
           {card.forms.length > 0 && (
             <section className="lws-client-panel" aria-labelledby="lws-client-forms">
               <h2 id="lws-client-forms" className="lws-client-h">

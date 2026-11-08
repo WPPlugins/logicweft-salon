@@ -357,6 +357,17 @@ final class App {
 			'exReasonHint'     => __( 'Saved with the change, with your name.', 'logicweft-salon' ),
 			'exNeedReason'     => __( 'Enter a reason.', 'logicweft-salon' ),
 			'exFailed'         => __( 'Could not save', 'logicweft-salon' ),
+			'exApply'          => __( 'Apply from the client\'s account', 'logicweft-salon' ),
+			'exApplied'        => __( 'Done. The ticket is updated.', 'logicweft-salon' ),
+			'exCode'           => __( 'Code', 'logicweft-salon' ),
+			'exNeedCode'       => __( 'Enter the code.', 'logicweft-salon' ),
+			'exAmount'         => __( 'Amount', 'logicweft-salon' ),
+			'exNeedAmount'     => __( 'Enter an amount.', 'logicweft-salon' ),
+			/* translators: %s: the most that can be used, e.g. $12.40. */
+			'exUpTo'           => __( 'Up to %s.', 'logicweft-salon' ),
+			/* translators: %s: the most that can be used, e.g. $12.40. */
+			'exTooMuch'        => __( 'Enter %s or less.', 'logicweft-salon' ),
+			'exBalances'       => __( 'Balances', 'logicweft-salon' ),
 			'koMethod'         => __( 'Payment method', 'logicweft-salon' ),
 			/* translators: %s: amount due. */
 			'koTakePayment'    => __( 'Take payment · %s', 'logicweft-salon' ),

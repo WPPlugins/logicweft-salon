@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Operator;
 
+use LogicWeft\Salon\Extensions\ExtensionData;
 use DateTimeZone;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
@@ -71,6 +72,26 @@ final class ClientCard {
 	}
 
 	/**
+	 * Balances an add-on keeps for the client, e.g. package credits, a membership, a gift card or points.
+	 *
+	 * @param Client $client Client.
+	 * @return array<int, array{id: string, label: string, value: string, note: string, tone: string}>
+	 */
+	public static function balances( Client $client ): array {
+		/**
+		 * Filters the balances shown on the client card: each `{id, label, value, note, tone}`, plain text, e.g.
+		 * `{label: 'Hair spa package', value: '3 of 6 left', note: 'Expires 31 Mar'}`; tone is `info`, `success`,
+		 * `warning` or `danger`. Free shows no balances section until one exists.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array<int, array<string, mixed>> $balances Balances.
+		 * @param Client                           $client   The client.
+		 */
+		return ExtensionData::balances( apply_filters( 'logicweft_salon/client/balances', array(), $client ) );
+	}
+
+	/**
 	 * The whole card.
 	 *
 	 * @param Client $client Client.
@@ -101,6 +122,7 @@ final class ClientCard {
 		$forms = apply_filters( 'logicweft_salon/client/forms', array(), $client );
 		return array(
 			'flags'       => ClientFlags::for_client( $client ),
+			'balances'    => self::balances( $client ),
 			'id'          => $client->id,
 			'name'        => $client->name,
 			'phone'       => $client->phone,

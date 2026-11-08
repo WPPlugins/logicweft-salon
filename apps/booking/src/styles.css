@@ -333,6 +333,11 @@ body .lws-booking .lws-cartbar__total {
   display: grid;
   gap: var(--lws-space-4);
 }
+/* A course's next session (ADR-062). */
+.lws-booking__session {
+  display: grid;
+  gap: var(--lws-space-2);
+}
 
 .lws-booking__details,
 .lws-booking__policy {

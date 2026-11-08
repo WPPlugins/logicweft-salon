@@ -41,6 +41,8 @@
 .lws-ext-flags { display: flex; flex-wrap: wrap; gap: var(--lws-space-1); margin: var(--lws-space-1) 0; }
 .lws-ext-money p { margin: 0; }
 .lws-ext-section { margin-top: var(--lws-space-4); }
+.lws-ext-ticket { display: grid; gap: var(--lws-space-2); margin: var(--lws-space-3) 0; }
+.lws-ext-note { display: block; }
 @media (max-width: 900px) { .lws-today-board { grid-template-columns: repeat(4, minmax(240px, 80vw)); } }
 
 /* Calendar (plan C3, ADR-020, design Operator-Calendar). 1.6px per minute, matching PX in Calendar.tsx. */

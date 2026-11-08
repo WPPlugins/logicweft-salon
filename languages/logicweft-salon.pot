@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.1.0\n"
+"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/logicweft-salon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-07T10:54:16+00:00\n"
+"POT-Creation-Date: 2026-11-08T04:01:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: logicweft-salon\n"
@@ -42,7 +42,7 @@ msgstr ""
 #: src/Account/MyAccount.php:110
 #: src/Account/MyAccount.php:131
 #: src/Operator/App.php:161
-#: src/Operator/App.php:387
+#: src/Operator/App.php:398
 msgid "Appointments"
 msgstr ""
 
@@ -52,8 +52,8 @@ msgstr ""
 
 #: src/Account/MyAccount.php:317
 #: src/Admin/AppearancePage.php:174
-#: src/Booking/BookingApp.php:200
 #: src/Booking/BookingApp.php:201
+#: src/Booking/BookingApp.php:202
 #: src/Operator/App.php:171
 msgid "Confirmed"
 msgstr ""
@@ -67,18 +67,18 @@ msgid "Completed"
 msgstr ""
 
 #: src/Account/MyAccount.php:320
-#: src/Booking/BookingApp.php:207
+#: src/Booking/BookingApp.php:208
 msgid "Missed"
 msgstr ""
 
 #: src/Account/MyAccount.php:321
-#: src/Booking/BookingApp.php:208
-#: src/Operator/App.php:424
+#: src/Booking/BookingApp.php:209
+#: src/Operator/App.php:435
 msgid "Cancelled"
 msgstr ""
 
 #: src/Account/MyAccount.php:322
-#: src/Operator/App.php:426
+#: src/Operator/App.php:437
 msgid "Rescheduled"
 msgstr ""
 
@@ -184,7 +184,7 @@ msgid "45 min"
 msgstr ""
 
 #: src/Admin/AppearancePage.php:170
-#: src/Booking/BookingApp.php:248
+#: src/Booking/BookingApp.php:250
 msgid "Added"
 msgstr ""
 
@@ -359,8 +359,8 @@ msgstr ""
 
 #: src/Admin/LocationPage.php:53
 #: src/Admin/Menu.php:30
-#: src/Operator/App.php:492
-#: src/Operator/App.php:516
+#: src/Operator/App.php:503
+#: src/Operator/App.php:527
 msgid "LogicWeft Salon"
 msgstr ""
 
@@ -735,7 +735,7 @@ msgstr ""
 #: src/Admin/ServicesListTable.php:54
 #: src/Admin/StaffListTable.php:53
 #: src/Admin/StaffScreen.php:689
-#: src/Booking/BookingApp.php:197
+#: src/Booking/BookingApp.php:198
 msgid "Status"
 msgstr ""
 
@@ -763,10 +763,10 @@ msgstr ""
 #: src/Admin/StaffListTable.php:51
 #: src/Booking/BookingApp.php:108
 #: src/Booking/BookingApp.php:141
-#: src/Booking/BookingApp.php:195
-#: src/Booking/BookingApp.php:317
+#: src/Booking/BookingApp.php:196
+#: src/Booking/BookingApp.php:319
 #: src/Import/ServiceImporter.php:34
-#: src/Operator/App.php:448
+#: src/Operator/App.php:459
 #: templates/myaccount/appointments.php:115
 #: templates/myaccount/appointments.php:130
 msgid "Services"
@@ -896,17 +896,17 @@ msgid "Yes, put every setting back to its default"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:561
-#: src/Notifications/Notifications.php:311
+#: src/Notifications/Notifications.php:360
 msgid "Booking confirmed"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:562
-#: src/Notifications/Notifications.php:326
+#: src/Notifications/Notifications.php:375
 msgid "First reminder"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:563
-#: src/Notifications/Notifications.php:341
+#: src/Notifications/Notifications.php:390
 msgid "Second reminder"
 msgstr ""
 
@@ -915,7 +915,7 @@ msgid "Booking moved"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:565
-#: src/Notifications/Notifications.php:371
+#: src/Notifications/Notifications.php:420
 msgid "Booking cancelled"
 msgstr ""
 
@@ -924,8 +924,8 @@ msgid "Chair ready (walk-ins)"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:567
-#: src/Notifications/Notifications.php:401
-#: src/Operator/App.php:431
+#: src/Notifications/Notifications.php:450
+#: src/Operator/App.php:442
 msgid "Running late"
 msgstr ""
 
@@ -1047,7 +1047,7 @@ msgstr ""
 #: src/Admin/SetupPage.php:350
 #: src/Admin/StaffScreen.php:658
 #: src/Operator/App.php:211
-#: src/Operator/App.php:405
+#: src/Operator/App.php:416
 msgid "Day"
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgid "No leave recorded."
 msgstr ""
 
 #: src/Admin/StaffScreen.php:695
-#: src/Booking/BookingApp.php:199
+#: src/Booking/BookingApp.php:200
 msgid "Requested"
 msgstr ""
 
@@ -1670,13 +1670,13 @@ msgid "Choose a service first."
 msgstr ""
 
 #: src/Booking/Booker.php:101
-#: src/Booking/Manager.php:168
+#: src/Booking/Manager.php:195
 msgid "Many people are booking right now. Try again in a moment."
 msgstr ""
 
 #: src/Booking/Booker.php:107
 #: src/Booking/BookingApp.php:169
-#: src/Booking/Manager.php:182
+#: src/Booking/Manager.php:209
 msgid "Sorry, that time was just taken. Choose another time."
 msgstr ""
 
@@ -1728,17 +1728,17 @@ msgid "Continue"
 msgstr ""
 
 #: src/Booking/BookingApp.php:138
-#: src/Booking/BookingApp.php:193
+#: src/Booking/BookingApp.php:194
 msgid "When"
 msgstr ""
 
 #: src/Booking/BookingApp.php:139
-#: src/Booking/BookingApp.php:194
-#: src/Booking/BookingApp.php:293
-#: src/Booking/BookingApp.php:297
+#: src/Booking/BookingApp.php:195
+#: src/Booking/BookingApp.php:295
+#: src/Booking/BookingApp.php:299
 #: src/Booking/Showcase.php:262
 #: src/Operator/App.php:244
-#: src/Operator/App.php:473
+#: src/Operator/App.php:484
 #: templates/myaccount/appointments.php:116
 #: templates/myaccount/appointments.php:131
 #: templates/qr-page.php:111
@@ -1751,7 +1751,7 @@ msgid "Anyone available"
 msgstr ""
 
 #: src/Booking/BookingApp.php:142
-#: src/Booking/BookingApp.php:196
+#: src/Booking/BookingApp.php:197
 #: src/Operator/App.php:352
 #: templates/myaccount/appointments.php:117
 #: templates/myaccount/appointments.php:132
@@ -1875,191 +1875,196 @@ msgstr ""
 
 #. translators: %s: booking (order) number.
 #: src/Booking/BookingApp.php:175
-#: src/Booking/BookingApp.php:192
-#: src/Booking/Manager.php:225
+#: src/Booking/BookingApp.php:193
+#: src/Booking/Manager.php:252
 #, php-format
 msgid "Booking #%s"
 msgstr ""
 
 #: src/Booking/BookingApp.php:176
-#: src/Booking/BookingApp.php:227
+#: src/Booking/BookingApp.php:228
 msgid "Book another appointment"
 msgstr ""
 
-#: src/Booking/BookingApp.php:187
-msgid "Your booking"
+#: src/Booking/BookingApp.php:177
+#: src/Booking/BookingApp.php:232
+msgid "Book the next session"
 msgstr ""
 
 #: src/Booking/BookingApp.php:188
-msgid "Loading your booking…"
+msgid "Your booking"
 msgstr ""
 
 #: src/Booking/BookingApp.php:189
+msgid "Loading your booking…"
+msgstr ""
+
+#: src/Booking/BookingApp.php:190
 #: src/Rest/ManageController.php:133
 #: src/Rest/ManageController.php:214
 msgid "This booking link is not valid."
 msgstr ""
 
-#: src/Booking/BookingApp.php:190
+#: src/Booking/BookingApp.php:191
 #: src/Rest/ManageController.php:221
 msgid "Your change could not be saved. Try again."
 msgstr ""
 
-#: src/Booking/BookingApp.php:202
+#: src/Booking/BookingApp.php:203
 #: src/Operator/App.php:181
 msgid "Checked in"
 msgstr ""
 
-#: src/Booking/BookingApp.php:203
+#: src/Booking/BookingApp.php:204
 msgid "In the chair"
 msgstr ""
 
-#: src/Booking/BookingApp.php:204
-#: src/Booking/BookingApp.php:206
-#: src/Operator/App.php:422
+#: src/Booking/BookingApp.php:205
+#: src/Booking/BookingApp.php:207
+#: src/Operator/App.php:433
 msgid "Finished"
 msgstr ""
 
-#: src/Booking/BookingApp.php:205
-#: src/Booking/BookingApp.php:228
+#: src/Booking/BookingApp.php:206
+#: src/Booking/BookingApp.php:229
 #: src/Operator/App.php:182
-#: src/Operator/App.php:365
+#: src/Operator/App.php:376
 msgid "Paid"
 msgstr ""
 
-#: src/Booking/BookingApp.php:210
+#: src/Booking/BookingApp.php:211
 #: src/Booking/Confirmation.php:74
 #: templates/myaccount/appointments.php:92
 msgid "Add to calendar"
 msgstr ""
 
-#: src/Booking/BookingApp.php:211
+#: src/Booking/BookingApp.php:212
 #: src/Booking/Confirmation.php:78
 msgid "Download for Apple or Outlook"
 msgstr ""
 
-#: src/Booking/BookingApp.php:212
+#: src/Booking/BookingApp.php:213
 #: src/Booking/Confirmation.php:80
 msgid "Add to Google Calendar"
 msgstr ""
 
-#: src/Booking/BookingApp.php:213
+#: src/Booking/BookingApp.php:214
 #: src/Booking/Confirmation.php:82
 msgid "Reschedule or cancel your booking"
 msgstr ""
 
-#: src/Booking/BookingApp.php:214
+#: src/Booking/BookingApp.php:215
 #: templates/myaccount/appointments.php:98
 msgid "Reschedule"
 msgstr ""
 
-#: src/Booking/BookingApp.php:215
+#: src/Booking/BookingApp.php:216
 msgid "Cancel booking"
 msgstr ""
 
 #. translators: %s: day and time, e.g. "Wed 21 Oct, 11:30 AM".
-#: src/Booking/BookingApp.php:217
+#: src/Booking/BookingApp.php:218
 #, php-format
 msgid "You can reschedule or cancel online until %s."
 msgstr ""
 
-#: src/Booking/BookingApp.php:218
-#: src/Booking/Manager.php:200
+#: src/Booking/BookingApp.php:219
+#: src/Booking/Manager.php:227
 #: templates/myaccount/appointments.php:86
 msgid "This booking can no longer be changed online. Please call the salon."
 msgstr ""
 
-#: src/Booking/BookingApp.php:219
+#: src/Booking/BookingApp.php:220
 msgid "Cancel this booking?"
 msgstr ""
 
-#: src/Booking/BookingApp.php:220
+#: src/Booking/BookingApp.php:221
 msgid "Yes, cancel booking"
 msgstr ""
 
-#: src/Booking/BookingApp.php:221
+#: src/Booking/BookingApp.php:222
 msgid "Keep my booking"
 msgstr ""
 
-#: src/Booking/BookingApp.php:222
+#: src/Booking/BookingApp.php:223
 msgid "Choose a new time"
 msgstr ""
 
-#: src/Booking/BookingApp.php:223
+#: src/Booking/BookingApp.php:224
 msgid "Move to this time"
 msgstr ""
 
-#: src/Booking/BookingApp.php:224
+#: src/Booking/BookingApp.php:225
 msgid "Saving…"
 msgstr ""
 
-#: src/Booking/BookingApp.php:225
+#: src/Booking/BookingApp.php:226
 msgid "Your booking is cancelled."
 msgstr ""
 
-#: src/Booking/BookingApp.php:226
+#: src/Booking/BookingApp.php:227
 msgid "Your booking has moved."
 msgstr ""
 
-#: src/Booking/BookingApp.php:229
+#: src/Booking/BookingApp.php:230
 msgid "Left to pay"
 msgstr ""
 
-#: src/Booking/BookingApp.php:230
+#: src/Booking/BookingApp.php:231
 #: templates/myaccount/appointments.php:95
 msgid "Pay the balance"
 msgstr ""
 
-#: src/Booking/BookingApp.php:231
+#: src/Booking/BookingApp.php:233
 msgid "Cancel anyway"
 msgstr ""
 
 #. translators: %s: the late cancellation fee, e.g. "$25".
-#: src/Booking/BookingApp.php:233
+#: src/Booking/BookingApp.php:235
 #, php-format
 msgid "Cancelling now costs %s. Cancel anyway?"
 msgstr ""
 
-#: src/Booking/BookingApp.php:234
+#: src/Booking/BookingApp.php:236
 msgid "Accept the fee and cancel"
 msgstr ""
 
-#: src/Booking/BookingApp.php:245
+#: src/Booking/BookingApp.php:247
 msgid "Service categories"
 msgstr ""
 
-#: src/Booking/BookingApp.php:246
+#: src/Booking/BookingApp.php:248
 msgid "All"
 msgstr ""
 
-#: src/Booking/BookingApp.php:247
+#: src/Booking/BookingApp.php:249
 #: src/Operator/App.php:309
 msgid "Add"
 msgstr ""
 
 #. translators: %s: service name.
-#: src/Booking/BookingApp.php:250
+#: src/Booking/BookingApp.php:252
 #, php-format
 msgid "Add %s"
 msgstr ""
 
 #. translators: %s: service name.
-#: src/Booking/BookingApp.php:252
+#: src/Booking/BookingApp.php:254
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:253
-#: src/Operator/App.php:449
+#: src/Booking/BookingApp.php:255
+#: src/Operator/App.php:460
 msgid "Add-ons"
 msgstr ""
 
-#: src/Booking/BookingApp.php:254
+#: src/Booking/BookingApp.php:256
 msgid "Option"
 msgstr ""
 
 #. translators: %d: duration in minutes.
-#: src/Booking/BookingApp.php:256
+#: src/Booking/BookingApp.php:258
 #: src/Booking/Showcase.php:232
 #: src/Operator/App.php:189
 #, php-format
@@ -2067,33 +2072,33 @@ msgid "%d min"
 msgstr ""
 
 #. translators: %d: extra minutes.
-#: src/Booking/BookingApp.php:258
+#: src/Booking/BookingApp.php:260
 #, php-format
 msgid "+%d min"
 msgstr ""
 
 #. translators: %s: formatted price.
-#: src/Booking/BookingApp.php:260
+#: src/Booking/BookingApp.php:262
 #: src/Booking/Showcase.php:241
 #, php-format
 msgid "from %s"
 msgstr ""
 
 #. translators: %s: stylist name or names, e.g. "Priya, Maya".
-#: src/Booking/BookingApp.php:262
+#: src/Booking/BookingApp.php:264
 #: src/Operator/App.php:268
 #: templates/myaccount/appointments.php:51
 #, php-format
 msgid "with %s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:263
+#: src/Booking/BookingApp.php:265
 msgid "any stylist"
 msgstr ""
 
 #. translators: %d: number of services.
-#: src/Booking/BookingApp.php:265
 #: src/Booking/BookingApp.php:267
+#: src/Booking/BookingApp.php:269
 #, php-format
 msgid "%d service"
 msgid_plural "%d services"
@@ -2101,8 +2106,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of add-ons.
-#: src/Booking/BookingApp.php:269
 #: src/Booking/BookingApp.php:271
+#: src/Booking/BookingApp.php:273
 #, php-format
 msgid "%d add-on"
 msgid_plural "%d add-ons"
@@ -2110,124 +2115,124 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: hours, 2: minutes.
-#: src/Booking/BookingApp.php:273
+#: src/Booking/BookingApp.php:275
 #, php-format
 msgid "Approx. %1$d h %2$d min"
 msgstr ""
 
 #. translators: %d: duration in minutes.
-#: src/Booking/BookingApp.php:275
+#: src/Booking/BookingApp.php:277
 #, php-format
 msgid "Approx. %d min"
 msgstr ""
 
-#: src/Booking/BookingApp.php:276
+#: src/Booking/BookingApp.php:278
 msgid "Choose stylist & time"
 msgstr ""
 
 #. translators: 1: number of services, 2: total price.
-#: src/Booking/BookingApp.php:278
+#: src/Booking/BookingApp.php:280
 #, php-format
 msgid "Choose stylist and time, %1$d services, %2$s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:279
+#: src/Booking/BookingApp.php:281
 msgid "Add a service to continue."
 msgstr ""
 
-#: src/Booking/BookingApp.php:280
+#: src/Booking/BookingApp.php:282
 #: src/Booking/Showcase.php:105
 msgid "No services are bookable online yet."
 msgstr ""
 
-#: src/Booking/BookingApp.php:281
+#: src/Booking/BookingApp.php:283
 msgid "The service menu did not load. Check your connection and try again."
 msgstr ""
 
-#: src/Booking/BookingApp.php:282
-#: src/Booking/BookingApp.php:320
+#: src/Booking/BookingApp.php:284
+#: src/Booking/BookingApp.php:322
 #: src/Operator/App.php:155
 msgid "Try again"
 msgstr ""
 
-#: src/Booking/BookingApp.php:294
+#: src/Booking/BookingApp.php:296
 msgid "Anyone"
 msgstr ""
 
-#: src/Booking/BookingApp.php:295
+#: src/Booking/BookingApp.php:297
 msgid "The first free stylist for your time"
 msgstr ""
 
-#: src/Booking/BookingApp.php:298
+#: src/Booking/BookingApp.php:300
 #: src/Booking/Showcase.php:263
 msgid "Senior stylist"
 msgstr ""
 
-#: src/Booking/BookingApp.php:299
+#: src/Booking/BookingApp.php:301
 #: src/Booking/Showcase.php:264
 msgid "Creative director"
 msgstr ""
 
-#: src/Booking/BookingApp.php:301
+#: src/Booking/BookingApp.php:303
 msgid "Dates"
 msgstr ""
 
-#: src/Booking/BookingApp.php:302
+#: src/Booking/BookingApp.php:304
 msgid "Times"
 msgstr ""
 
-#: src/Booking/BookingApp.php:303
+#: src/Booking/BookingApp.php:305
 msgid "Show earlier dates"
 msgstr ""
 
-#: src/Booking/BookingApp.php:304
+#: src/Booking/BookingApp.php:306
 msgid "Show later dates"
 msgstr ""
 
 #. translators: %s: day and time, e.g. "Thu 11:30 am".
-#: src/Booking/BookingApp.php:306
+#: src/Booking/BookingApp.php:308
 #, php-format
 msgid "Next available: %s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:307
+#: src/Booking/BookingApp.php:309
 msgid "No free times these days"
 msgstr ""
 
 #. translators: 1: first part, 2: second part, e.g. a date and a stylist name.
-#: src/Booking/BookingApp.php:309
+#: src/Booking/BookingApp.php:311
 #: src/Operator/App.php:229
 #, php-format
 msgid "%1$s · %2$s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:310
+#: src/Booking/BookingApp.php:312
 msgid "No free times on this day. Try another day or stylist."
 msgstr ""
 
 #. translators: %s: time, e.g. "2:00 pm".
-#: src/Booking/BookingApp.php:312
+#: src/Booking/BookingApp.php:314
 #, php-format
 msgid "Finishes about %s"
 msgstr ""
 
 #. translators: %s: stylist name.
-#: src/Booking/BookingApp.php:314
+#: src/Booking/BookingApp.php:316
 #, php-format
 msgid "your colour processes while %s takes a short service"
 msgstr ""
 
 #. translators: 1: time, 2: stylist name.
-#: src/Booking/BookingApp.php:316
+#: src/Booking/BookingApp.php:318
 #, php-format
 msgid "%1$s with %2$s"
 msgstr ""
 
-#: src/Booking/BookingApp.php:318
+#: src/Booking/BookingApp.php:320
 msgid "Choose a time"
 msgstr ""
 
-#: src/Booking/BookingApp.php:319
+#: src/Booking/BookingApp.php:321
 msgid "Free times did not load. Check your connection and try again."
 msgstr ""
 
@@ -2235,28 +2240,28 @@ msgstr ""
 msgid "This booking could not be found."
 msgstr ""
 
-#: src/Booking/Manager.php:140
+#: src/Booking/Manager.php:167
 msgid "Accept the late cancellation fee to cancel."
 msgstr ""
 
-#: src/Booking/Manager.php:150
+#: src/Booking/Manager.php:177
 msgid "Cancelled by the client from the booking link."
 msgstr ""
 
 #. translators: 1: services, 2: salon name.
-#: src/Booking/Manager.php:218
+#: src/Booking/Manager.php:245
 #, php-format
 msgid "%1$s at %2$s"
 msgstr ""
 
 #. translators: %s: stylist name.
-#: src/Booking/Manager.php:222
+#: src/Booking/Manager.php:249
 #, php-format
 msgid "With %s"
 msgstr ""
 
 #. translators: %s: link to manage the booking.
-#: src/Booking/Manager.php:227
+#: src/Booking/Manager.php:254
 #, php-format
 msgid "Reschedule or cancel: %s"
 msgstr ""
@@ -2381,7 +2386,7 @@ msgid "Appointments: %1$d (%2$d done, %3$d no-show, %4$d cancelled)"
 msgstr ""
 
 #: src/DayClose/DayCloser.php:180
-#: src/Operator/App.php:391
+#: src/Operator/App.php:402
 msgid "Payments by method"
 msgstr ""
 
@@ -2569,196 +2574,202 @@ msgstr ""
 msgid "Show bios"
 msgstr ""
 
-#: src/Notifications/Notifications.php:317
+#: src/Notifications/Notifications.php:366
 msgid "LogicWeft Salon: booking confirmed"
 msgstr ""
 
-#: src/Notifications/Notifications.php:318
+#: src/Notifications/Notifications.php:367
 msgid "Sent to the client when an appointment is confirmed."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:320
+#: src/Notifications/Notifications.php:369
 msgid "Your {logicweft_salon_service} on {logicweft_salon_date} is booked"
 msgstr ""
 
-#: src/Notifications/Notifications.php:321
+#: src/Notifications/Notifications.php:370
 msgid "You are booked in"
 msgstr ""
 
-#: src/Notifications/Notifications.php:332
+#: src/Notifications/Notifications.php:381
 msgid "LogicWeft Salon: first reminder"
 msgstr ""
 
-#: src/Notifications/Notifications.php:333
+#: src/Notifications/Notifications.php:382
 msgid "Sent to the client before the appointment; the hours are a notification setting (24 by default)."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:335
+#: src/Notifications/Notifications.php:384
 msgid "Reminder: {logicweft_salon_service} on {logicweft_salon_date} at {logicweft_salon_time}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:336
-#: src/Notifications/Notifications.php:351
+#: src/Notifications/Notifications.php:385
+#: src/Notifications/Notifications.php:400
 msgid "See you soon"
 msgstr ""
 
-#: src/Notifications/Notifications.php:347
+#: src/Notifications/Notifications.php:396
 msgid "LogicWeft Salon: second reminder"
 msgstr ""
 
-#: src/Notifications/Notifications.php:348
+#: src/Notifications/Notifications.php:397
 msgid "Sent to the client shortly before the appointment; the hours are a notification setting (2 by default)."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:350
+#: src/Notifications/Notifications.php:399
 msgid "See you at {logicweft_salon_time} today"
 msgstr ""
 
-#: src/Notifications/Notifications.php:356
+#: src/Notifications/Notifications.php:405
 msgid "Booking rescheduled"
 msgstr ""
 
-#: src/Notifications/Notifications.php:362
+#: src/Notifications/Notifications.php:411
 msgid "LogicWeft Salon: booking rescheduled"
 msgstr ""
 
-#: src/Notifications/Notifications.php:363
+#: src/Notifications/Notifications.php:412
 msgid "Sent to the client when an appointment moves to a new time or stylist."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:365
+#: src/Notifications/Notifications.php:414
 msgid "Your appointment moved to {logicweft_salon_date} at {logicweft_salon_time}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:366
+#: src/Notifications/Notifications.php:415
 msgid "Your new time"
 msgstr ""
 
-#: src/Notifications/Notifications.php:377
+#: src/Notifications/Notifications.php:426
 msgid "LogicWeft Salon: booking cancelled"
 msgstr ""
 
-#: src/Notifications/Notifications.php:378
+#: src/Notifications/Notifications.php:427
 msgid "Sent to the client when an appointment is cancelled, by the client or by the salon."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:380
+#: src/Notifications/Notifications.php:429
 msgid "Your {logicweft_salon_service} on {logicweft_salon_date} is cancelled"
 msgstr ""
 
-#: src/Notifications/Notifications.php:381
+#: src/Notifications/Notifications.php:430
 msgid "Appointment cancelled"
 msgstr ""
 
-#: src/Notifications/Notifications.php:386
+#: src/Notifications/Notifications.php:435
 msgid "Chair ready (walk-in)"
 msgstr ""
 
-#: src/Notifications/Notifications.php:392
+#: src/Notifications/Notifications.php:441
 msgid "LogicWeft Salon: chair ready"
 msgstr ""
 
-#: src/Notifications/Notifications.php:393
+#: src/Notifications/Notifications.php:442
 msgid "Sent to a walk-in client when a stylist is free for them."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:395
+#: src/Notifications/Notifications.php:444
 msgid "Your chair is ready at {logicweft_salon_location}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:396
+#: src/Notifications/Notifications.php:445
 #: templates/qr-page.php:67
 msgid "Your chair is ready"
 msgstr ""
 
-#: src/Notifications/Notifications.php:407
+#: src/Notifications/Notifications.php:456
 msgid "LogicWeft Salon: running late"
 msgstr ""
 
-#: src/Notifications/Notifications.php:408
+#: src/Notifications/Notifications.php:457
 msgid "Sent to the client when the front desk tells clients that their stylist is running late."
 msgstr ""
 
 #. translators: placeholders are WooCommerce email placeholders; keep the braces.
-#: src/Notifications/Notifications.php:410
+#: src/Notifications/Notifications.php:459
 msgid "We are running a little late at {logicweft_salon_location}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:411
+#: src/Notifications/Notifications.php:460
 msgid "We are running late"
 msgstr ""
 
-#: src/Notifications/Notifications.php:423
+#. translators: %s: the message's name, e.g. "Package expiring".
+#: src/Notifications/Notifications.php:474
+#, php-format
+msgid "LogicWeft Salon: %s"
+msgstr ""
+
+#: src/Notifications/Notifications.php:515
 msgid "When: {date} at {time}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:423
+#: src/Notifications/Notifications.php:515
 msgid "Service: {service}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:423
+#: src/Notifications/Notifications.php:515
 msgid "Stylist: {staff}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:423
+#: src/Notifications/Notifications.php:515
 msgid "Where: {where}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:424
+#: src/Notifications/Notifications.php:516
 msgid "Need to change or cancel? {manage_url}"
 msgstr ""
 
-#: src/Notifications/Notifications.php:426
+#: src/Notifications/Notifications.php:518
 msgid "Hi {client_name}, thank you for booking with {location}."
 msgstr ""
 
-#: src/Notifications/Notifications.php:427
+#: src/Notifications/Notifications.php:519
 msgid "Hi {client_name}, this is a reminder of your appointment."
 msgstr ""
 
-#: src/Notifications/Notifications.php:428
+#: src/Notifications/Notifications.php:520
 msgid "Hi {client_name}, we look forward to seeing you soon."
 msgstr ""
 
-#: src/Notifications/Notifications.php:429
+#: src/Notifications/Notifications.php:521
 msgid "Hi {client_name}, your appointment has a new time."
 msgstr ""
 
-#: src/Notifications/Notifications.php:430
+#: src/Notifications/Notifications.php:522
 msgid "Hi {client_name}, your {service} on {date} at {time} is cancelled. We hope to see you another time."
 msgstr ""
 
-#: src/Notifications/Notifications.php:431
+#: src/Notifications/Notifications.php:523
 msgid "Hi {client_name}, {staff} is ready for you now. Please come to the front desk."
 msgstr ""
 
-#: src/Notifications/Notifications.php:432
+#: src/Notifications/Notifications.php:524
 msgid "Hi {client_name}, we are running about {minutes_late} minutes late. Your {time} appointment will start a little later. Sorry for the wait."
 msgstr ""
 
-#: src/Notifications/Notifications.php:444
+#: src/Notifications/Notifications.php:539
 msgid "Priya"
 msgstr ""
 
-#: src/Notifications/Notifications.php:445
+#: src/Notifications/Notifications.php:540
 msgid "Haircut and blow-dry"
 msgstr ""
 
-#: src/Notifications/Notifications.php:446
+#: src/Notifications/Notifications.php:541
 msgid "Asha"
 msgstr ""
 
-#: src/Notifications/Notifications.php:620
+#: src/Notifications/Notifications.php:768
 msgid "your stylist"
 msgstr ""
 
-#: src/Notifications/Notifications.php:639
+#: src/Notifications/Notifications.php:787
 msgid "there"
 msgstr ""
 
@@ -2925,7 +2936,7 @@ msgstr ""
 #: src/Operator/App.php:265
 #: src/Operator/App.php:313
 #: src/Operator/App.php:340
-#: src/Operator/App.php:430
+#: src/Operator/App.php:441
 msgid "That change was not saved"
 msgstr ""
 
@@ -3098,7 +3109,7 @@ msgid "Time"
 msgstr ""
 
 #: src/Operator/App.php:246
-#: src/Operator/App.php:390
+#: src/Operator/App.php:401
 #: src/Operator/Screens.php:58
 msgid "Walk-ins"
 msgstr ""
@@ -3261,7 +3272,7 @@ msgid "Formula"
 msgstr ""
 
 #: src/Operator/App.php:299
-#: src/Operator/App.php:418
+#: src/Operator/App.php:429
 msgid "Note"
 msgstr ""
 
@@ -3447,351 +3458,388 @@ msgid "Could not save"
 msgstr ""
 
 #: src/Operator/App.php:360
+msgid "Apply from the client's account"
+msgstr ""
+
+#: src/Operator/App.php:361
+msgid "Done. The ticket is updated."
+msgstr ""
+
+#: src/Operator/App.php:362
+msgid "Code"
+msgstr ""
+
+#: src/Operator/App.php:363
+msgid "Enter the code."
+msgstr ""
+
+#: src/Operator/App.php:364
+#: src/Operator/App.php:406
+msgid "Amount"
+msgstr ""
+
+#: src/Operator/App.php:365
+msgid "Enter an amount."
+msgstr ""
+
+#. translators: %s: the most that can be used, e.g. $12.40.
+#: src/Operator/App.php:367
+#, php-format
+msgid "Up to %s."
+msgstr ""
+
+#. translators: %s: the most that can be used, e.g. $12.40.
+#: src/Operator/App.php:369
+#, php-format
+msgid "Enter %s or less."
+msgstr ""
+
+#: src/Operator/App.php:370
+msgid "Balances"
+msgstr ""
+
+#: src/Operator/App.php:371
 msgid "Payment method"
 msgstr ""
 
 #. translators: %s: amount due.
-#: src/Operator/App.php:362
+#: src/Operator/App.php:373
 #, php-format
 msgid "Take payment · %s"
 msgstr ""
 
-#: src/Operator/App.php:363
+#: src/Operator/App.php:374
 msgid "Take payment"
 msgstr ""
 
-#: src/Operator/App.php:364
+#: src/Operator/App.php:375
 msgid "You are offline. Take payment when the connection is back."
 msgstr ""
 
-#: src/Operator/App.php:366
+#: src/Operator/App.php:377
 msgid "The payment was not recorded"
 msgstr ""
 
-#: src/Operator/App.php:367
+#: src/Operator/App.php:378
 msgid "Paid online"
 msgstr ""
 
-#: src/Operator/App.php:368
+#: src/Operator/App.php:379
 msgid "Mark paid"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Cash.
-#: src/Operator/App.php:370
+#: src/Operator/App.php:381
 #, php-format
 msgid "Paid by %s"
 msgstr ""
 
-#: src/Operator/App.php:371
+#: src/Operator/App.php:382
 #: src/Operator/CheckoutController.php:184
 msgid "Finish the appointment before taking payment."
 msgstr ""
 
-#: src/Operator/App.php:372
+#: src/Operator/App.php:383
 msgid "Client email for the receipt"
 msgstr ""
 
-#: src/Operator/App.php:373
+#: src/Operator/App.php:384
 msgid "Email receipt"
 msgstr ""
 
-#: src/Operator/App.php:374
+#: src/Operator/App.php:385
 msgid "Print receipt"
 msgstr ""
 
 #. translators: %s: email address.
-#: src/Operator/App.php:376
+#: src/Operator/App.php:387
 #, php-format
 msgid "Receipt sent to %s"
 msgstr ""
 
-#: src/Operator/App.php:377
+#: src/Operator/App.php:388
 msgid "The receipt was not sent"
 msgstr ""
 
-#: src/Operator/App.php:378
-#: src/Operator/App.php:398
+#: src/Operator/App.php:389
+#: src/Operator/App.php:409
 msgid "Close the day"
 msgstr ""
 
 #. translators: %s: date.
-#: src/Operator/App.php:380
+#: src/Operator/App.php:391
 #, php-format
 msgid "Close %s"
 msgstr ""
 
 #. translators: %s: date.
-#: src/Operator/App.php:382
+#: src/Operator/App.php:393
 #, php-format
 msgid "%s is closed"
 msgstr ""
 
-#: src/Operator/App.php:383
+#: src/Operator/App.php:394
 msgid "Loading the day…"
 msgstr ""
 
-#: src/Operator/App.php:384
+#: src/Operator/App.php:395
 msgid "The day could not be loaded"
 msgstr ""
 
-#: src/Operator/App.php:385
+#: src/Operator/App.php:396
 msgid "Sales"
 msgstr ""
 
-#: src/Operator/App.php:386
+#: src/Operator/App.php:397
 msgid "Outstanding"
 msgstr ""
 
 #. translators: 1: done, 2: no-shows, 3: cancelled.
-#: src/Operator/App.php:389
+#: src/Operator/App.php:400
 #, php-format
 msgid "%1$d done · %2$d no-show · %3$d cancelled"
 msgstr ""
 
-#: src/Operator/App.php:392
+#: src/Operator/App.php:403
 msgid "No payments taken"
 msgstr ""
 
-#: src/Operator/App.php:393
+#: src/Operator/App.php:404
 msgid "Method"
 msgstr ""
 
-#: src/Operator/App.php:394
+#: src/Operator/App.php:405
 msgid "Orders"
 msgstr ""
 
-#: src/Operator/App.php:395
-msgid "Amount"
-msgstr ""
-
-#: src/Operator/App.php:396
+#: src/Operator/App.php:407
 msgid "Before closing"
 msgstr ""
 
-#: src/Operator/App.php:397
+#: src/Operator/App.php:408
 msgid "Leave unpaid tickets as due"
 msgstr ""
 
-#: src/Operator/App.php:399
+#: src/Operator/App.php:410
 msgid "Closing locks this day's appointments and tickets."
 msgstr ""
 
-#: src/Operator/App.php:400
+#: src/Operator/App.php:411
 msgid "This day is locked. Its appointments and tickets can no longer be changed."
 msgstr ""
 
-#: src/Operator/App.php:401
+#: src/Operator/App.php:412
 msgid "Day closed."
 msgstr ""
 
-#: src/Operator/App.php:402
+#: src/Operator/App.php:413
 msgid "Day closed. The summary was emailed to the owner."
 msgstr ""
 
-#: src/Operator/App.php:403
+#: src/Operator/App.php:414
 msgid "The day was not closed"
 msgstr ""
 
-#: src/Operator/App.php:404
+#: src/Operator/App.php:415
 msgid "You are offline. Close the day when the connection is back."
 msgstr ""
 
-#: src/Operator/App.php:406
+#: src/Operator/App.php:417
 msgid "Forms on file"
 msgstr ""
 
-#: src/Operator/App.php:407
+#: src/Operator/App.php:418
 msgid "Visits"
 msgstr ""
 
-#: src/Operator/App.php:408
+#: src/Operator/App.php:419
 msgid "Formulas"
 msgstr ""
 
-#: src/Operator/App.php:409
+#: src/Operator/App.php:420
 msgid "Notes"
 msgstr ""
 
-#: src/Operator/App.php:410
+#: src/Operator/App.php:421
 msgid "No visits yet"
 msgstr ""
 
-#: src/Operator/App.php:411
+#: src/Operator/App.php:422
 msgid "Bought"
 msgstr ""
 
-#: src/Operator/App.php:412
+#: src/Operator/App.php:423
 msgid "Formulas and technical notes"
 msgstr ""
 
-#: src/Operator/App.php:413
+#: src/Operator/App.php:424
 msgid "No formulas yet"
 msgstr ""
 
-#: src/Operator/App.php:414
+#: src/Operator/App.php:425
 msgid "Add formula for today"
 msgstr ""
 
-#: src/Operator/App.php:415
+#: src/Operator/App.php:426
 msgid "Formula or technical note"
 msgstr ""
 
-#: src/Operator/App.php:416
+#: src/Operator/App.php:427
 msgid "No notes yet"
 msgstr ""
 
-#: src/Operator/App.php:417
+#: src/Operator/App.php:428
 msgid "Add note"
 msgstr ""
 
-#: src/Operator/App.php:419
+#: src/Operator/App.php:430
 msgid "Who can see it"
 msgstr ""
 
-#: src/Operator/App.php:420
+#: src/Operator/App.php:431
 msgid "Staff only"
 msgstr ""
 
-#: src/Operator/App.php:421
+#: src/Operator/App.php:432
 msgid "Client can see it"
 msgstr ""
 
-#: src/Operator/App.php:423
+#: src/Operator/App.php:434
 msgid "Closed"
 msgstr ""
 
-#: src/Operator/App.php:425
+#: src/Operator/App.php:436
 msgid "No-show"
 msgstr ""
 
-#: src/Operator/App.php:427
+#: src/Operator/App.php:438
 #: src/Operator/Screens.php:59
 msgid "Run late & pause"
 msgstr ""
 
-#: src/Operator/App.php:428
+#: src/Operator/App.php:439
 msgid "Loading run-late and pauses…"
 msgstr ""
 
-#: src/Operator/App.php:429
+#: src/Operator/App.php:440
 msgid "Run-late and pauses could not be loaded"
 msgstr ""
 
-#: src/Operator/App.php:432
+#: src/Operator/App.php:443
 msgid "Who is running late"
 msgstr ""
 
-#: src/Operator/App.php:433
+#: src/Operator/App.php:444
 msgid "Everyone"
 msgstr ""
 
 #. translators: %d: minutes.
-#: src/Operator/App.php:435
+#: src/Operator/App.php:446
 #, php-format
 msgid "Push %d min"
 msgstr ""
 
 #. translators: 1: minutes, 2: time the delay ends.
-#: src/Operator/App.php:437
+#: src/Operator/App.php:448
 #, php-format
 msgid "%1$d min late, until %2$s"
 msgstr ""
 
-#: src/Operator/App.php:438
+#: src/Operator/App.php:449
 msgid "Clear delay"
 msgstr ""
 
-#: src/Operator/App.php:439
+#: src/Operator/App.php:450
 msgid "Notify clients"
 msgstr ""
 
 #. translators: %d: number of clients.
-#: src/Operator/App.php:441
+#: src/Operator/App.php:452
 #, php-format
 msgid "%d clients told"
 msgstr ""
 
-#: src/Operator/App.php:442
+#: src/Operator/App.php:453
 msgid "Online booking"
 msgstr ""
 
-#: src/Operator/App.php:443
+#: src/Operator/App.php:454
 msgid "Paused and 86’d items disappear from the booking page at once. The front desk can still book them."
 msgstr ""
 
-#: src/Operator/App.php:444
+#: src/Operator/App.php:455
 msgid "Pause all online booking"
 msgstr ""
 
-#: src/Operator/App.php:445
+#: src/Operator/App.php:456
 msgid "Resume online booking"
 msgstr ""
 
-#: src/Operator/App.php:446
+#: src/Operator/App.php:457
 msgid "Online booking is paused for the whole salon"
 msgstr ""
 
-#: src/Operator/App.php:447
+#: src/Operator/App.php:458
 msgid "Stylists"
 msgstr ""
 
-#: src/Operator/App.php:450
+#: src/Operator/App.php:461
 msgid "Pause"
 msgstr ""
 
-#: src/Operator/App.php:451
+#: src/Operator/App.php:462
 msgid "86 until date"
 msgstr ""
 
-#: src/Operator/App.php:452
+#: src/Operator/App.php:463
 msgid "Resume"
 msgstr ""
 
-#: src/Operator/App.php:453
+#: src/Operator/App.php:464
 msgid "Paused"
 msgstr ""
 
 #. translators: %s: date.
-#: src/Operator/App.php:455
+#: src/Operator/App.php:466
 #, php-format
 msgid "Off until %s"
 msgstr ""
 
 #. translators: %s: stylist, service or add-on name.
-#: src/Operator/App.php:457
+#: src/Operator/App.php:468
 #, php-format
 msgid "Off until (optional) for %s"
 msgstr ""
 
-#: src/Operator/App.php:468
+#: src/Operator/App.php:479
 msgid "Owner"
 msgstr ""
 
-#: src/Operator/App.php:471
+#: src/Operator/App.php:482
 msgid "Receptionist"
 msgstr ""
 
-#: src/Operator/App.php:491
+#: src/Operator/App.php:502
 msgid "LogicWeft Salon front desk"
 msgstr ""
 
-#: src/Operator/App.php:517
+#: src/Operator/App.php:528
 msgid "Turn on JavaScript to use the salon app."
 msgstr ""
 
-#: src/Operator/App.php:518
+#: src/Operator/App.php:529
 msgid "The salon app is not built. Run pnpm build."
 msgstr ""
 
-#: src/Operator/App.php:519
+#: src/Operator/App.php:530
 msgid "No access to the salon app"
 msgstr ""
 
-#: src/Operator/App.php:520
+#: src/Operator/App.php:531
 msgid "Your account is not a salon staff account. Ask the salon owner to give you a staff role."
 msgstr ""
 
-#: src/Operator/App.php:521
+#: src/Operator/App.php:532
 msgid "Log in as someone else"
 msgstr ""
 
@@ -3858,7 +3906,7 @@ msgstr ""
 msgid "The appointment was changed on another device. The calendar has been refreshed."
 msgstr ""
 
-#: src/Operator/Checkout.php:202
+#: src/Operator/Checkout.php:228
 msgid "Receipt emailed to the client from the Operator App."
 msgstr ""
 

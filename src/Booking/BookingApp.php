@@ -174,6 +174,7 @@ final class BookingApp {
 			/* translators: %s: booking (order) number. */
 			'number'        => __( 'Booking #%s', 'logicweft-salon' ),
 			'bookAnother'   => __( 'Book another appointment', 'logicweft-salon' ),
+			'bookNext'      => __( 'Book the next session', 'logicweft-salon' ),
 		);
 	}
 
@@ -228,6 +229,7 @@ final class BookingApp {
 			'paid'           => __( 'Paid', 'logicweft-salon' ),
 			'due'            => __( 'Left to pay', 'logicweft-salon' ),
 			'payBalance'     => __( 'Pay the balance', 'logicweft-salon' ),
+			'bookNext'       => __( 'Book the next session', 'logicweft-salon' ),
 			'lateCancel'     => __( 'Cancel anyway', 'logicweft-salon' ),
 			/* translators: %s: the late cancellation fee, e.g. "$25". */
 			'lateQuestion'   => __( 'Cancelling now costs %s. Cancel anyway?', 'logicweft-salon' ),

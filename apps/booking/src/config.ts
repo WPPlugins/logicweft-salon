@@ -73,6 +73,8 @@ export interface ManageLabels {
   paid: string;
   due: string;
   payBalance: string;
+  /** A course's next session (ADR-062). */
+  bookNext: string;
   lateCancel: string;
   lateQuestion: string;
   lateConfirm: string;
@@ -117,6 +119,8 @@ export interface ConfirmLabels {
   bookedNote: string;
   number: string;
   bookAnother: string;
+  /** A course's next session (ADR-062). */
+  bookNext: string;
 }
 
 /** Step 2 (plan B3). */

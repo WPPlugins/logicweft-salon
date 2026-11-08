@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert, Button, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { format, type ManageLabels, type TimeLabels } from './config';
+import type { NextSession } from './book';
 import { change, downloadIcs, fetchManage, ManageError, type ManageKey, type ManageView } from './manageLink';
 import type { Currency } from './menu';
 import { formatAmount } from './money';
@@ -161,6 +162,7 @@ export function Manage({
         </a>
       )}
       {!cancelled && <CalendarButtons ics={view.ics} googleUrl={view.googleUrl} number={view.number} labels={labels} />}
+      {!cancelled && <NextSessionNote next={view.next} label={labels.bookNext} />}
       {failure && <Alert tone="danger" title={failure.message || labels.error} />}
       {closed && <p className={cx('body', 'muted')}>{labels.windowClosed}</p>}
       {late && mode !== 'late' && (
@@ -237,6 +239,22 @@ export function Manage({
         <Button variant="secondary" onClick={onBookAgain}>
           {labels.bookAgain}
         </Button>
+      )}
+    </div>
+  );
+}
+
+/** A course's next session (ADR-062): the add-on's line and, when it gave one, a link to book it. */
+export function NextSessionNote({ next, label }: { next: NextSession | undefined; label: string }) {
+  const cx = useClasses();
+  if (!next || next.text === '') return null;
+  return (
+    <div className={cx('booking__session')}>
+      <p className={cx('body')}>{next.text}</p>
+      {next.url && (
+        <a className={cx('btn', 'btn--secondary', 'btn--block')} href={next.url}>
+          {label}
+        </a>
       )}
     </div>
   );

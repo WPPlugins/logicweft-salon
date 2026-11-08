@@ -58,6 +58,17 @@ final class Notifications {
 	public const CHAIR_READY     = 'chair_ready';
 	public const RUNNING_LATE    = 'running_late';
 
+	/** Subject type of an add-on's message (Notifications::send_addon()). */
+	public const ADDON = 'addon';
+
+	/**
+	 * The fields of the add-on message being sent now, by event and subject: they live only for that delivery, so
+	 * a one-time code is never stored.
+	 *
+	 * @var array<string, array{client: int, fields: array<mixed>, key: string}>
+	 */
+	private static array $pending = array();
+
 	/**
 	 * Statuses a reminder still makes sense in.
 	 */
@@ -210,6 +221,43 @@ final class Notifications {
 	}
 
 	/**
+	 * Sends an add-on's message to a client now, through the salon's channels and templates (an event from
+	 * `logicweft_salon/notify/events`). The fields live only for this delivery: a one-time code is never stored.
+	 * When the delivery is put off (quiet hours, for a reminder) or tried again, the message is rebuilt from
+	 * `logicweft_salon/notify/fields`, or dropped. The once-only key is the event, the subject and `$key`: a second
+	 * send with the same three is not delivered again.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string               $event      An add-on event id.
+	 * @param int                  $client_id  The client.
+	 * @param int                  $subject_id The add-on's own id for what the message is about, e.g. a code's row.
+	 * @param array<string, mixed> $fields     Merge field name => plain-text value (declared with
+	 *                                         `logicweft_salon/notify/merge_fields`).
+	 * @param string               $key        Extra once-only key, '' for none.
+	 * @return bool Whether the message went out.
+	 */
+	public static function send_addon( string $event, int $client_id, int $subject_id, array $fields = array(), string $key = '' ): bool {
+		$key = 1 === preg_match( '/^[A-Za-z0-9:_.-]{1,60}$/', $key ) ? $key : '';
+		if ( ! isset( self::addon_events()[ $event ] ) || $client_id <= 0 || $subject_id <= 0 ) {
+			return false;
+		}
+		$slot                   = $event . ':' . $subject_id;
+		self::$pending[ $slot ] = array(
+			'client' => $client_id,
+			'fields' => $fields,
+			'key'    => $key,
+		);
+		try {
+			$message = self::resolve( $event, self::ADDON, $subject_id, 'client:' . $client_id );
+			// Delivered now rather than queued: a queued job would have to rebuild the fields later.
+			return null !== $message && Messenger::SENT === self::messenger()->deliver( ...$message->job_args() );
+		} finally {
+			unset( self::$pending[ $slot ] );
+		}
+	}
+
+	/**
 	 * Queues an appointment message for its client.
 	 *
 	 * @param string      $event       Event id.
@@ -305,113 +353,157 @@ final class Notifications {
 	 */
 	public static function events(): array {
 		$email = array( EmailChannel::ID );
-		return array(
-			new MessageEvent(
-				self::CONFIRMED,
-				__( 'Booking confirmed', 'logicweft-salon' ),
-				Category::TRANSACTIONAL,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: booking confirmed', 'logicweft-salon' ),
-					__( 'Sent to the client when an appointment is confirmed.', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'Your {logicweft_salon_service} on {logicweft_salon_date} is booked', 'logicweft-salon' ),
-					__( 'You are booked in', 'logicweft-salon' )
-				)
+		return array_merge(
+			array(
+				new MessageEvent(
+					self::CONFIRMED,
+					__( 'Booking confirmed', 'logicweft-salon' ),
+					Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: booking confirmed', 'logicweft-salon' ),
+						__( 'Sent to the client when an appointment is confirmed.', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'Your {logicweft_salon_service} on {logicweft_salon_date} is booked', 'logicweft-salon' ),
+						__( 'You are booked in', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::REMINDER_FIRST,
+					__( 'First reminder', 'logicweft-salon' ),
+					Category::REMINDER,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: first reminder', 'logicweft-salon' ),
+						__( 'Sent to the client before the appointment; the hours are a notification setting (24 by default).', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'Reminder: {logicweft_salon_service} on {logicweft_salon_date} at {logicweft_salon_time}', 'logicweft-salon' ),
+						__( 'See you soon', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::REMINDER_SECOND,
+					__( 'Second reminder', 'logicweft-salon' ),
+					Category::REMINDER,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: second reminder', 'logicweft-salon' ),
+						__( 'Sent to the client shortly before the appointment; the hours are a notification setting (2 by default).', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'See you at {logicweft_salon_time} today', 'logicweft-salon' ),
+						__( 'See you soon', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::RESCHEDULED,
+					__( 'Booking rescheduled', 'logicweft-salon' ),
+					Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: booking rescheduled', 'logicweft-salon' ),
+						__( 'Sent to the client when an appointment moves to a new time or stylist.', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'Your appointment moved to {logicweft_salon_date} at {logicweft_salon_time}', 'logicweft-salon' ),
+						__( 'Your new time', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::CANCELLED,
+					__( 'Booking cancelled', 'logicweft-salon' ),
+					Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: booking cancelled', 'logicweft-salon' ),
+						__( 'Sent to the client when an appointment is cancelled, by the client or by the salon.', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'Your {logicweft_salon_service} on {logicweft_salon_date} is cancelled', 'logicweft-salon' ),
+						__( 'Appointment cancelled', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::CHAIR_READY,
+					__( 'Chair ready (walk-in)', 'logicweft-salon' ),
+					Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: chair ready', 'logicweft-salon' ),
+						__( 'Sent to a walk-in client when a stylist is free for them.', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'Your chair is ready at {logicweft_salon_location}', 'logicweft-salon' ),
+						__( 'Your chair is ready', 'logicweft-salon' )
+					)
+				),
+				new MessageEvent(
+					self::RUNNING_LATE,
+					__( 'Running late', 'logicweft-salon' ),
+					Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+						__( 'LogicWeft Salon: running late', 'logicweft-salon' ),
+						__( 'Sent to the client when the front desk tells clients that their stylist is running late.', 'logicweft-salon' ),
+						/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
+						__( 'We are running a little late at {logicweft_salon_location}', 'logicweft-salon' ),
+						__( 'We are running late', 'logicweft-salon' )
+					)
+				),
 			),
-			new MessageEvent(
-				self::REMINDER_FIRST,
-				__( 'First reminder', 'logicweft-salon' ),
-				Category::REMINDER,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: first reminder', 'logicweft-salon' ),
-					__( 'Sent to the client before the appointment; the hours are a notification setting (24 by default).', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'Reminder: {logicweft_salon_service} on {logicweft_salon_date} at {logicweft_salon_time}', 'logicweft-salon' ),
-					__( 'See you soon', 'logicweft-salon' )
-				)
-			),
-			new MessageEvent(
-				self::REMINDER_SECOND,
-				__( 'Second reminder', 'logicweft-salon' ),
-				Category::REMINDER,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: second reminder', 'logicweft-salon' ),
-					__( 'Sent to the client shortly before the appointment; the hours are a notification setting (2 by default).', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'See you at {logicweft_salon_time} today', 'logicweft-salon' ),
-					__( 'See you soon', 'logicweft-salon' )
-				)
-			),
-			new MessageEvent(
-				self::RESCHEDULED,
-				__( 'Booking rescheduled', 'logicweft-salon' ),
-				Category::TRANSACTIONAL,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: booking rescheduled', 'logicweft-salon' ),
-					__( 'Sent to the client when an appointment moves to a new time or stylist.', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'Your appointment moved to {logicweft_salon_date} at {logicweft_salon_time}', 'logicweft-salon' ),
-					__( 'Your new time', 'logicweft-salon' )
-				)
-			),
-			new MessageEvent(
-				self::CANCELLED,
-				__( 'Booking cancelled', 'logicweft-salon' ),
-				Category::TRANSACTIONAL,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: booking cancelled', 'logicweft-salon' ),
-					__( 'Sent to the client when an appointment is cancelled, by the client or by the salon.', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'Your {logicweft_salon_service} on {logicweft_salon_date} is cancelled', 'logicweft-salon' ),
-					__( 'Appointment cancelled', 'logicweft-salon' )
-				)
-			),
-			new MessageEvent(
-				self::CHAIR_READY,
-				__( 'Chair ready (walk-in)', 'logicweft-salon' ),
-				Category::TRANSACTIONAL,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: chair ready', 'logicweft-salon' ),
-					__( 'Sent to a walk-in client when a stylist is free for them.', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'Your chair is ready at {logicweft_salon_location}', 'logicweft-salon' ),
-					__( 'Your chair is ready', 'logicweft-salon' )
-				)
-			),
-			new MessageEvent(
-				self::RUNNING_LATE,
-				__( 'Running late', 'logicweft-salon' ),
-				Category::TRANSACTIONAL,
-				$email,
-				true,
-				Recipient::CLIENT,
-				new EmailText(
-					__( 'LogicWeft Salon: running late', 'logicweft-salon' ),
-					__( 'Sent to the client when the front desk tells clients that their stylist is running late.', 'logicweft-salon' ),
-					/* translators: placeholders are WooCommerce email placeholders; keep the braces. */
-					__( 'We are running a little late at {logicweft_salon_location}', 'logicweft-salon' ),
-					__( 'We are running late', 'logicweft-salon' )
-				)
-			),
+			array_map(
+				static fn( array $event ): MessageEvent => new MessageEvent(
+					$event['id'],
+					$event['label'],
+					'reminder' === $event['category'] ? Category::REMINDER : Category::TRANSACTIONAL,
+					$email,
+					true,
+					Recipient::CLIENT,
+					new EmailText(
+					/* translators: %s: the message's name, e.g. "Package expiring". */
+						sprintf( __( 'LogicWeft Salon: %s', 'logicweft-salon' ), $event['label'] ),
+						$event['description'],
+						'' !== $event['subject'] ? $event['subject'] : $event['label'],
+						'' !== $event['heading'] ? $event['heading'] : $event['label']
+					)
+				),
+				array_values( self::addon_events() )
+			)
 		);
+	}
+
+	/** The plugin's own event ids, which an add-on cannot replace. */
+	private const OWN_EVENTS = array( self::CONFIRMED, self::REMINDER_FIRST, self::REMINDER_SECOND, self::RESCHEDULED, self::CANCELLED, self::CHAIR_READY, self::RUNNING_LATE );
+
+	/**
+	 * The events add-ons add, after the plugin's own.
+	 *
+	 * @return array<string, array{id: string, label: string, description: string, subject: string, heading: string, text: string, category: string}>
+	 */
+	public static function addon_events(): array {
+		/**
+		 * Filters the notification events add-ons add. Each is `{id, label, description, subject, heading, text,
+		 * category}`: `id` a key of at most 32 characters, `text` the default message with `{field}` merge fields
+		 * (the salon can edit it with the plugin's own), `subject` and `heading` the email's, and `category`
+		 * `transactional` (the default) or `reminder` (kept out of quiet hours, and the client can opt out). The
+		 * event is sent with Notifications::send_addon(); its own merge fields are declared with
+		 * `logicweft_salon/notify/merge_fields`. The plugin's own events cannot be replaced.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array<int, array<string, string>> $events Events.
+		 */
+		return ExtensionData::notify_events( apply_filters( 'logicweft_salon/notify/events', array() ), self::OWN_EVENTS );
 	}
 
 	/**
@@ -431,6 +523,9 @@ final class Notifications {
 			self::CHAIR_READY     => __( 'Hi {client_name}, {staff} is ready for you now. Please come to the front desk.', 'logicweft-salon' ),
 			self::RUNNING_LATE    => __( 'Hi {client_name}, we are running about {minutes_late} minutes late. Your {time} appointment will start a little later. Sorry for the wait.', 'logicweft-salon' ),
 		);
+		foreach ( self::addon_events() as $id => $event ) {
+			$texts[ $id ] = $event['text'];
+		}
 		return array_map( static fn( string $text ): array => array( EmailChannel::ID => $text ), $texts );
 	}
 
@@ -495,6 +590,9 @@ final class Notifications {
 	public static function resolve( string $event, string $type, int $id, string $ref ): ?Message {
 		if ( 'queue' === $type ) {
 			return self::resolve_queue( $event, $id, $ref );
+		}
+		if ( self::ADDON === $type ) {
+			return self::resolve_addon( $event, $id, $ref );
 		}
 		$appointment = 'appointment' === $type ? ( new AppointmentRepository() )->find( $id ) : null;
 		if ( null === $appointment ) {
@@ -563,6 +661,56 @@ final class Notifications {
 		$context['client_name'] = self::first_name( '' === $recipient->name ? $entry['name'] : $recipient->name );
 		unset( $context['day'] );
 		return new Message( $event, $recipient, 'queue', $id, 'queue:' . $id . ':' . $event, $context );
+	}
+
+	/**
+	 * Rebuilds an add-on's message: from the fields it is being sent with now, or, for a delivery that was put off
+	 * (quiet hours) or is tried again, from `logicweft_salon/notify/fields`. Without them it no longer goes out.
+	 *
+	 * @param string $event Event id.
+	 * @param int    $id    The add-on's subject id.
+	 * @param string $ref   Recipient ref, `client:<id>`.
+	 */
+	private static function resolve_addon( string $event, int $id, string $ref ): ?Message {
+		[ $kind, $client_id ] = array_pad( explode( ':', $ref, 2 ), 2, '' );
+		$client               = 'client' === $kind && (int) $client_id > 0 && isset( self::addon_events()[ $event ] ) ? ( new ClientRepository() )->find( (int) $client_id ) : null;
+		if ( null === $client ) {
+			return null;
+		}
+		$pending = self::$pending[ $event . ':' . $id ] ?? null;
+		if ( null !== $pending && $pending['client'] === $client->id ) {
+			$fields = $pending['fields'];
+			$key    = $pending['key'];
+		} else {
+			/**
+			 * Filters the merge fields of an add-on message whose delivery was put off or is tried again: return
+			 * `{fields, key}` as it was sent (Notifications::send_addon()), or null when it should no longer go
+			 * out (a one-time code, which is never stored, is never rebuilt).
+			 *
+			 * @since 1.2.0
+			 *
+			 * @param array<string, mixed>|null $message    Null by default.
+			 * @param string                    $event      The event id.
+			 * @param int                       $subject_id The add-on's subject id.
+			 * @param int                       $client_id  The client.
+			 */
+			$rebuilt = apply_filters( 'logicweft_salon/notify/fields', null, $event, $id, $client->id );
+			if ( ! is_array( $rebuilt ) || ! is_array( $rebuilt['fields'] ?? null ) ) {
+				return null;
+			}
+			$fields = $rebuilt['fields'];
+			$key    = is_string( $rebuilt['key'] ?? null ) && 1 === preg_match( '/^[A-Za-z0-9:_.-]{1,60}$/', $rebuilt['key'] ) ? $rebuilt['key'] : '';
+		}
+		$location  = LocationRepository::primary();
+		$context   = array(
+			'client_name' => self::first_name( $client->name ),
+			'location'    => wp_specialchars_decode( $location->name, ENT_QUOTES ),
+			'address'     => $location->address,
+			'where'       => implode( ', ', array_filter( array( wp_specialchars_decode( $location->name, ENT_QUOTES ), $location->address ) ) ),
+		);
+		$context  += ExtensionData::merge_fields( $fields, array_merge( self::OWN_FIELDS, array_keys( $context ) ) );
+		$recipient = new Recipient( $ref, Recipient::CLIENT, $client->name, $client->email, $client->phone, '', $client->customer_id );
+		return new Message( $event, $recipient, self::ADDON, $id, 'addon:' . $id . ':' . $event . ( '' === $key ? '' : ':' . $key ), $context );
 	}
 
 	/**

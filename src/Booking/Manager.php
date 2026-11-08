@@ -70,6 +70,7 @@ final class Manager {
 			'canChange' => ManageLink::can_change( $appointment, $now ),
 			'late'      => $this->late_cancel( $appointment, $now ),
 			'money'     => Payment::summary( $appointment ),
+			'next'      => self::next( $appointment ),
 			'deadline'  => gmdate( 'c', ManageLink::deadline( $appointment ) ),
 			'window'    => PaymentSettings::cancel_window(),
 			'basket'    => $basket,
@@ -78,6 +79,32 @@ final class Manager {
 			// Built by http_build_query on a fixed https host; esc_url_raw would drop the encoded line breaks.
 			'googleUrl' => CalendarLinks::google( $appointment->start_at->getTimestamp(), $appointment->end_at->getTimestamp(), $event['title'], $event['location'], $event['description'] ),
 		);
+	}
+
+	/**
+	 * A course's next session, when an add-on suggests one.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @return array{date: string, text: string, url: string}
+	 */
+	public static function next( Appointment $appointment ): array {
+		$none = array(
+			'date' => '',
+			'text' => '',
+			'url'  => '',
+		);
+		/**
+		 * Filters the next session suggested after a booking, for a course of treatments: `{date, text, url}`, where
+		 * `date` is the suggested day (Y-m-d) or '', `text` a plain line ("Your next session: around 6 Dec") and
+		 * `url` a link on this site to book it, or ''. Shown in the booking confirmation and on the manage page;
+		 * nothing is shown while `text` is empty.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array<string, string> $next        The suggestion: none by default.
+		 * @param Appointment           $appointment The booked appointment.
+		 */
+		return ExtensionData::next( apply_filters( 'logicweft_salon/booking/next', $none, $appointment ) );
 	}
 
 	/**

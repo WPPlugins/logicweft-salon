@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Field, SegmentedControl, useClasses } from '@logicweft/wc-ops-core-ui/components';
-import { hasMoneyDetail, MoneyNote, type Money } from '../extensions';
+import { hasMoneyDetail, MoneyNote, TicketActions, type Money, type TicketAction } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
@@ -28,6 +28,7 @@ export interface Ticket {
   method: string;
   dueText: string;
   money?: Money;
+  actions?: TicketAction[];
   email: string;
   methods: { id: string; label: string }[];
 }
@@ -274,6 +275,17 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
         <p>
           <Badge tone="success">{ticket.paidOnline ? t(config, 'koPaidOnline') : fill(t(config, 'koPaidBy'), ticket.method)}</Badge>
         </p>
+      )}
+
+      {payable && !ticket.paid && (
+        <TicketActions
+          config={config}
+          actions={ticket.actions}
+          onDone={() => {
+            setNotice({ tone: 'info', text: t(config, 'exApplied') });
+            void load();
+          }}
+        />
       )}
 
       {payable && (

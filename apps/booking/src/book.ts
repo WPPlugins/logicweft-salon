@@ -30,6 +30,15 @@ export interface Booked {
   ics: string;
   googleUrl: string;
   canChange: boolean;
+  /** A course's next session, when an add-on suggests one (ADR-062): empty `text` shows nothing. */
+  next?: NextSession;
+}
+
+/** `next` on a booking: the suggested day (Y-m-d) or '', a plain line, and a link on this site or ''. */
+export interface NextSession {
+  date: string;
+  text: string;
+  url: string;
 }
 
 /** A refusal: the Store API error code (e.g. `logicweft_salon_slot_taken`) and the server's translated message. */

@@ -20,6 +20,9 @@ final class ExtensionData {
 	/** Tones a flag or an action may carry. */
 	public const TONES = array( 'info', 'success', 'warning', 'danger' );
 
+	/** What a checkout action may ask for. */
+	public const INPUTS = array( 'none', 'code', 'amount' );
+
 	/**
 	 * A decimal money string at the store's precision (`40.00`); zero for anything else, floats included.
 	 *
@@ -177,26 +180,167 @@ final class ExtensionData {
 	public static function actions( mixed $value ): array {
 		$actions = array();
 		foreach ( is_array( $value ) ? $value : array() as $action ) {
-			if ( ! is_array( $action ) ) {
+			$base = self::action( $action );
+			if ( null === $base || isset( $actions[ $base['id'] ] ) ) {
 				continue;
 			}
-			$id    = is_string( $action['id'] ?? null ) ? sanitize_key( $action['id'] ) : '';
-			$path  = is_string( $action['path'] ?? null ) ? trim( $action['path'], '/' ) : '';
-			$label = self::text( $action['label'] ?? '', 60 );
-			if ( '' === $id || '' === $label || 1 !== preg_match( '#^[a-z0-9-]+/v\d+(/[A-Za-z0-9_-]+)+$#', $path ) || isset( $actions[ $id ] ) ) {
-				continue;
-			}
-			$tone           = is_string( $action['tone'] ?? null ) && in_array( $action['tone'], self::TONES, true ) ? $action['tone'] : 'info';
-			$actions[ $id ] = array(
-				'id'      => $id,
-				'label'   => $label,
-				'path'    => $path,
-				'confirm' => self::text( $action['confirm'] ?? '', 300 ),
+			// The 1.1.0 shape, in its order: id, label, path, confirm, reason, tone.
+			$actions[ $base['id'] ] = array(
+				'id'      => $base['id'],
+				'label'   => $base['label'],
+				'path'    => $base['path'],
+				'confirm' => $base['confirm'],
 				'reason'  => true === ( $action['reason'] ?? false ),
-				'tone'    => $tone,
+				'tone'    => $base['tone'],
 			);
 		}
 		return array_slice( array_values( $actions ), 0, 6 );
+	}
+
+	/**
+	 * Actions on a counter checkout ticket (`logicweft_salon/checkout/actions`): like Today actions, but each may ask
+	 * for an input (a code or an amount) instead of a reason.
+	 *
+	 * @param mixed $value List of {id, label, path, confirm, tone, input}.
+	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string}}>
+	 */
+	public static function ticket_actions( mixed $value ): array {
+		$actions = array();
+		foreach ( is_array( $value ) ? $value : array() as $action ) {
+			$base = self::action( $action );
+			if ( null === $base || isset( $actions[ $base['id'] ] ) ) {
+				continue;
+			}
+			$actions[ $base['id'] ] = $base + array( 'input' => self::input( is_array( $action ) ? ( $action['input'] ?? null ) : null ) );
+		}
+		return array_slice( array_values( $actions ), 0, 8 );
+	}
+
+	/**
+	 * What an action asks for before it posts: nothing, a code, or an amount up to a maximum.
+	 *
+	 * @param mixed $value {type, label, hint, max}.
+	 * @return array{type: string, label: string, hint: string, max: string, maxText: string}
+	 */
+	public static function input( mixed $value ): array {
+		$value = is_array( $value ) ? $value : array();
+		$type  = is_string( $value['type'] ?? null ) && in_array( $value['type'], self::INPUTS, true ) ? $value['type'] : 'none';
+		$max   = 'amount' === $type ? self::money( $value['max'] ?? '0' ) : '';
+		return array(
+			'type'    => $type,
+			'label'   => 'none' === $type ? '' : self::text( $value['label'] ?? '', 80 ),
+			'hint'    => 'none' === $type ? '' : self::text( $value['hint'] ?? '', 200 ),
+			'max'     => $max,
+			'maxText' => '' === $max ? '' : self::price( $max ),
+		);
+	}
+
+	/**
+	 * The parts every action shares, or null when it is not well formed.
+	 *
+	 * @param mixed $action Action.
+	 * @return array{id: string, label: string, path: string, confirm: string, tone: string}|null
+	 */
+	private static function action( mixed $action ): ?array {
+		if ( ! is_array( $action ) ) {
+			return null;
+		}
+		$id    = is_string( $action['id'] ?? null ) ? sanitize_key( $action['id'] ) : '';
+		$path  = is_string( $action['path'] ?? null ) ? trim( $action['path'], '/' ) : '';
+		$label = self::text( $action['label'] ?? '', 60 );
+		if ( '' === $id || '' === $label || 1 !== preg_match( '#^[a-z0-9-]+/v\d+(/[A-Za-z0-9_-]+)+$#', $path ) ) {
+			return null;
+		}
+		return array(
+			'id'      => $id,
+			'label'   => $label,
+			'path'    => $path,
+			'confirm' => self::text( $action['confirm'] ?? '', 300 ),
+			'tone'    => is_string( $action['tone'] ?? null ) && in_array( $action['tone'], self::TONES, true ) ? $action['tone'] : 'info',
+		);
+	}
+
+	/**
+	 * Balances on a client (`logicweft_salon/client/balances`): plain-text rows.
+	 *
+	 * @param mixed $value List of {id, label, value, note, tone}.
+	 * @return array<int, array{id: string, label: string, value: string, note: string, tone: string}>
+	 */
+	public static function balances( mixed $value ): array {
+		$rows = array();
+		foreach ( is_array( $value ) ? $value : array() as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$id    = is_string( $row['id'] ?? null ) ? sanitize_key( $row['id'] ) : '';
+			$label = self::text( $row['label'] ?? '', 80 );
+			if ( '' === $id || '' === $label || isset( $rows[ $id ] ) ) {
+				continue;
+			}
+			$rows[ $id ] = array(
+				'id'    => $id,
+				'label' => $label,
+				'value' => self::text( $row['value'] ?? '', 80 ),
+				'note'  => self::text( $row['note'] ?? '', 200 ),
+				'tone'  => is_string( $row['tone'] ?? null ) && in_array( $row['tone'], self::TONES, true ) ? $row['tone'] : 'info',
+			);
+		}
+		return array_slice( array_values( $rows ), 0, 12 );
+	}
+
+	/**
+	 * A course's next session (`logicweft_salon/booking/next`): a date, a plain line and a link on this site.
+	 *
+	 * @param mixed $value {date, text, url}.
+	 * @return array{date: string, text: string, url: string}
+	 */
+	public static function next( mixed $value ): array {
+		$value = is_array( $value ) ? $value : array();
+		$date  = is_string( $value['date'] ?? null ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value['date'] ) ? $value['date'] : '';
+		$url   = is_string( $value['url'] ?? null ) ? wp_validate_redirect( esc_url_raw( $value['url'], array( 'https', 'http' ) ), '' ) : '';
+		$text  = self::text( $value['text'] ?? '', 300 );
+		return '' === $text ? array(
+			'date' => '',
+			'text' => '',
+			'url'  => '',
+		) : array(
+			'date' => $date,
+			'text' => $text,
+			'url'  => $url,
+		);
+	}
+
+	/**
+	 * An add-on's notification events (`logicweft_salon/notify/events`). Ids the plugin already has are dropped, so
+	 * an add-on can add events but never change one.
+	 *
+	 * @param mixed    $value    List of {id, label, description, subject, heading, text, category}.
+	 * @param string[] $reserved The plugin's own event ids.
+	 * @return array<string, array{id: string, label: string, description: string, subject: string, heading: string, text: string, category: string}>
+	 */
+	public static function notify_events( mixed $value, array $reserved ): array {
+		$events = array();
+		foreach ( is_array( $value ) ? $value : array() as $event ) {
+			if ( ! is_array( $event ) ) {
+				continue;
+			}
+			$id    = is_string( $event['id'] ?? null ) ? sanitize_key( $event['id'] ) : '';
+			$label = self::text( $event['label'] ?? '', 80 );
+			$text  = is_string( $event['text'] ?? null ) ? mb_substr( sanitize_textarea_field( $event['text'] ), 0, 2000 ) : '';
+			if ( '' === $id || strlen( $id ) > 32 || '' === $label || '' === $text || in_array( $id, $reserved, true ) || isset( $events[ $id ] ) ) {
+				continue;
+			}
+			$events[ $id ] = array(
+				'id'          => $id,
+				'label'       => $label,
+				'description' => self::text( $event['description'] ?? '', 300 ),
+				'subject'     => self::text( $event['subject'] ?? '', 200 ),
+				'heading'     => self::text( $event['heading'] ?? '', 200 ),
+				'text'        => $text,
+				'category'    => 'reminder' === ( $event['category'] ?? '' ) ? 'reminder' : 'transactional',
+			);
+		}
+		return array_slice( $events, 0, 20, true );
 	}
 
 	/**

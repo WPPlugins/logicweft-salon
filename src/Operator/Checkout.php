@@ -14,6 +14,7 @@ use DateTimeZone;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Booking\Payment;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\DayClose\DayLock;
 use LogicWeft\Salon\Appointments\StatusMachine as M;
 use LogicWeft\Salon\Clients\ClientRepository;
@@ -123,6 +124,7 @@ final class Checkout {
 			'method'       => $order instanceof WC_Order ? $order->get_payment_method_title() : '',
 			'dueText'      => $order instanceof WC_Order ? self::price( $paid ? '0' : $total, $order ) : '',
 			'money'        => Payment::summary( $appointment ),
+			'actions'      => self::actions( $appointment ),
 			'email'        => $order instanceof WC_Order ? $order->get_billing_email() : '',
 			'methods'      => array_map(
 				static fn ( string $method ): array => array(
@@ -132,6 +134,30 @@ final class Checkout {
 				CheckoutSettings::methods()
 			),
 		);
+	}
+
+	/**
+	 * Actions an add-on offers on the ticket, e.g. applying a package credit or a gift card.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string}}>
+	 */
+	public static function actions( Appointment $appointment ): array {
+		/**
+		 * Filters the actions on a counter checkout ticket. Each is `{id, label, path, confirm, tone, input}`: `path`
+		 * is a REST route relative to the REST root (`my-addon/v1/things/5/do`), which the app POSTs to with the
+		 * `wp_rest` nonce; `confirm` is a question asked first, or ''; `input` asks for something before it posts:
+		 * `{type: 'none'}` (the default), `{type: 'code', label, hint}` (sent as `code`) or `{type: 'amount',
+		 * label, hint, max}` (a decimal string, sent as `amount`). The app reloads the ticket after a success; when
+		 * the route answers with `{next: action}`, the app opens that action next (send a code, then ask for it).
+		 * The route checks its own capability and changes the order itself.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array<int, array<string, mixed>> $actions     Actions.
+		 * @param Appointment                      $appointment The appointment.
+		 */
+		return ExtensionData::ticket_actions( apply_filters( 'logicweft_salon/checkout/actions', array(), $appointment ) );
 	}
 
 	/**

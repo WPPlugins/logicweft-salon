@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, Field, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { book, BookingError, fieldOf, type Booked, type Guest } from './book';
 import { format, type ConfirmLabels, type ManageLabels, type PaymentMethod } from './config';
-import { CalendarButtons } from './Manage';
+import { CalendarButtons, NextSessionNote } from './Manage';
 import type { BasketLine, Menu } from './menu';
 import { formatAmount } from './money';
 import { fetchQuote, mustChoose, OWN, type PayOption } from './quote';
@@ -286,6 +286,7 @@ export function Done({
           {line}
         </p>
       ))}
+      <NextSessionNote next={booked.next} label={labels.bookNext} />
       {booked.manageUrl && (
         <a className={cx('body')} href={booked.manageUrl}>
           {manage.manage}
@@ -297,3 +298,4 @@ export function Done({
     </div>
   );
 }
+

@@ -565,7 +565,7 @@ final class SettingsPage {
 			Notifications::CANCELLED       => __( 'Booking cancelled', 'logicweft-salon' ),
 			Notifications::CHAIR_READY     => __( 'Chair ready (walk-ins)', 'logicweft-salon' ),
 			Notifications::RUNNING_LATE    => __( 'Running late', 'logicweft-salon' ),
-		);
+		) + array_map( static fn( array $event ): string => $event['label'], Notifications::addon_events() );
 	}
 
 	/**

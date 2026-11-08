@@ -16,12 +16,12 @@
     "src": "../../node_modules/.pnpm/@fontsource-variable+manrope@5.3.0/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
   },
   "src/main.tsx": {
-    "file": "assets/main-DNzYOoxW.js",
+    "file": "assets/main-CE9_nw53.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-DBcaefBI.css"
+      "assets/main-gD2ZRjI2.css"
     ],
     "assets": [
       "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
