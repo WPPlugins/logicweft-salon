@@ -175,6 +175,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
             restRoot={page.restRoot}
             storeApi={page.storeApi}
             nonce={page.nonce}
+            quoteNonce={page.signedIn ? page.restNonce : ''}
             locale={page.locale}
             payments={page.payments ?? ['salon']}
             payable={totals.minor > 0}

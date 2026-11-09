@@ -17,6 +17,7 @@ use LogicWeft\Salon\I18n\BookingLocale;
 use LogicWeft\Salon\Rest\RateLimit;
 use LogicWeft\Salon\Rest\SlotsController;
 use LogicWeft\Salon\Settings\Settings;
+use LogicWeft\Salon\Staff\Role;
 use Throwable;
 use WC_Order;
 use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
@@ -221,7 +222,7 @@ final class StoreApiBooking {
 					'email' => (string) ( $value['email'] ?? '' ),
 					'notes' => (string) ( $value['notes'] ?? '' ),
 				),
-				get_current_user_id()
+				self::account( (string) ( $value['email'] ?? '' ) )
 			);
 		} catch ( BookingRefused $e ) {
 			$error = new RouteException( $e->error_code, $e->getMessage(), $e->status );
@@ -253,6 +254,21 @@ final class StoreApiBooking {
 			'payment' => $method,
 			'payUrl'  => esc_url_raw( $pay ),
 		);
+	}
+
+	/**
+	 * The account a booking is linked to: the signed-in user's, only when they are not staff and the booking's email
+	 * is their account's. Staff who book for a client, or anyone who books for someone else, link nothing: a linked
+	 * account sees the client's appointments in My Account, and an add-on may trust it (ADR-060 as amended, P3.1c).
+	 *
+	 * @param string $email The booking's email.
+	 */
+	public static function account( string $email ): int {
+		$user = wp_get_current_user();
+		if ( 0 === $user->ID || user_can( $user, Role::CAP_OPERATOR ) || '' === trim( $email ) || 0 !== strcasecmp( trim( (string) $user->user_email ), trim( $email ) ) ) {
+			return 0;
+		}
+		return (int) $user->ID;
 	}
 
 	/**

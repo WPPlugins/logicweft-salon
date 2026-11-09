@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Clients;
 
+use LogicWeft\Salon\Staff\Role;
 use InvalidArgumentException;
 use RuntimeException;
 use LogicWeft\Salon\Install\Schema;
@@ -196,6 +197,28 @@ final class ClientRepository {
 	}
 
 	/**
+	 * Unlinks every client card linked to a staff account (anyone who can open the front desk app); returns how many.
+	 * The cards and their history stay. Run once on the upgrade to 1.3.0, which stopped making such links.
+	 */
+	public function unlink_staff(): int {
+		global $wpdb;
+		$staff = get_users(
+			array(
+				'capability' => Role::CAP_OPERATOR,
+				'fields'     => 'ID',
+			)
+		);
+		$ids   = array_values( array_filter( array_map( 'intval', $staff ), static fn( int $id ): bool => $id > 0 ) );
+		if ( array() === $ids ) {
+			return 0;
+		}
+		$in = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Our own table, once on upgrade; $in is only %d placeholders, passed in one array.
+		$unlinked = $wpdb->query( $wpdb->prepare( "UPDATE %i SET customer_id = NULL WHERE customer_id IN ({$in})", array_merge( array( self::table( 'clients' ) ), $ids ) ) );
+		return is_int( $unlinked ) ? $unlinked : 0;
+	}
+
+	/**
 	 * Adds a note and returns it as stored.
 	 *
 	 * @param ClientNote $note Note.
@@ -270,7 +293,8 @@ final class ClientRepository {
 	}
 
 	/**
-	 * The one WordPress user with this email, else null.
+	 * The one WordPress user with this email, else null. Never a staff account: a client card linked to staff would
+	 * show the client's bookings in their account, and an add-on may trust the link (P3.1c).
 	 *
 	 * @param string $email Email.
 	 */
@@ -279,7 +303,7 @@ final class ClientRepository {
 			return null;
 		}
 		$user = get_user_by( 'email', $email );
-		return false === $user ? null : (int) $user->ID;
+		return false === $user || user_can( $user, Role::CAP_OPERATOR ) ? null : (int) $user->ID;
 	}
 
 	/**

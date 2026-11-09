@@ -6,8 +6,10 @@ export interface PageConfig {
   storeApi: string;
   /** Store API nonce (`wc_store_api`). */
   nonce: string;
-  /** REST nonce (`wp_rest`) for the manage link's changes (ADR-028). */
+  /** REST nonce (`wp_rest`) for the manage link's changes (ADR-028), and the quote of a signed-in client. */
   restNonce: string;
+  /** Whether the visitor is signed in: the quote is then asked with the nonce, so an add-on can offer them their own options. */
+  signedIn?: boolean;
   version: string;
   /** BCP 47 locale for dates and times (`determine_locale()`). */
   locale: string;

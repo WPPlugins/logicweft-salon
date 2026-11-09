@@ -140,14 +140,14 @@ final class Checkout {
 	 * Actions an add-on offers on the ticket, e.g. applying a package credit or a gift card.
 	 *
 	 * @param Appointment $appointment Appointment.
-	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string}}>
+	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string, mode: string}}>
 	 */
 	public static function actions( Appointment $appointment ): array {
 		/**
 		 * Filters the actions on a counter checkout ticket. Each is `{id, label, path, confirm, tone, input}`: `path`
 		 * is a REST route relative to the REST root (`my-addon/v1/things/5/do`), which the app POSTs to with the
 		 * `wp_rest` nonce; `confirm` is a question asked first, or ''; `input` asks for something before it posts:
-		 * `{type: 'none'}` (the default), `{type: 'code', label, hint}` (sent as `code`) or `{type: 'amount',
+		 * `{type: 'none'}` (the default), `{type: 'code', label, hint, mode}` (sent as `code`; `mode` 'text' when it has letters, 'numeric' by default, since 1.3.0) or `{type: 'amount',
 		 * label, hint, max}` (a decimal string, sent as `amount`). The app reloads the ticket after a success; when
 		 * the route answers with `{next: action}`, the app opens that action next (send a code, then ask for it).
 		 * The route checks its own capability and changes the order itself.

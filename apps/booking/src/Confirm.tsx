@@ -18,6 +18,7 @@ export function Confirm({
   restRoot,
   storeApi,
   nonce,
+  quoteNonce = '',
   locale,
   payments,
   payable,
@@ -32,6 +33,8 @@ export function Confirm({
   restRoot: string;
   storeApi: string;
   nonce: string;
+  /** The REST nonce, sent with the quote when the visitor is signed in ('' otherwise). */
+  quoteNonce?: string;
   locale: string;
   payments: PaymentMethod[];
   payable: boolean;
@@ -54,7 +57,7 @@ export function Confirm({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchQuote(restRoot, basket, choice.staff, choice.slot.start, controller.signal)
+    fetchQuote(restRoot, basket, choice.staff, choice.slot.start, controller.signal, quoteNonce)
       .then((quote) => {
         if (!Array.isArray(quote.options) || quote.options.length === 0) return;
         setOptions(quote.options);
@@ -64,7 +67,7 @@ export function Confirm({
       .catch(() => undefined);
     return () => controller.abort();
     // The basket by value, not by reference.
-  }, [restRoot, JSON.stringify(basket), choice.staff, choice.slot.start]);
+  }, [restRoot, quoteNonce, JSON.stringify(basket), choice.staff, choice.slot.start]);
 
   const offered: PayOption[] =
     options ??

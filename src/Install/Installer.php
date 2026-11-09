@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Install;
 
+use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Account\MyAccount;
 use LogicWeft\Salon\Admin\ActivationNotice;
 use LogicWeft\Salon\Booking\Booker;
@@ -76,6 +77,10 @@ final class Installer {
 			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY user_id bigint(20) unsigned NULL', Schema::prefix( $wpdb->prefix ) . '_staff' ) );
 		}
 		Role::install();
+		if ( $from > 0 && $from < 5 ) {
+			// 5 (1.3.0): before it, a booking or a new client could link a client card to a staff account.
+			( new ClientRepository() )->unlink_staff();
+		}
 		update_option( self::DB_VERSION_OPTION, Schema::VERSION, true ); // Autoloaded: maybe_upgrade() reads it on every request.
 	}
 

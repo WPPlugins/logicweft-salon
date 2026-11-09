@@ -25,9 +25,10 @@ final class Schema {
 	/**
 	 * Schema version, stored in the `logicweft_salon_db_version` option after a successful install. 2: staff languages
 	 * and show-on-website (A4). 3: staff lead time (ADR-049). 4: staff user_id optional, for staff without a login
-	 * (ADR-051; Installer changes the column, which dbDelta leaves as it is).
+	 * (ADR-051; Installer changes the column, which dbDelta leaves as it is). 5: no table change; client cards linked
+	 * to a staff account are unlinked once (1.3.0, ADR-060 as amended).
 	 */
-	public const VERSION = 4;
+	public const VERSION = 5;
 
 	/**
 	 * Short table names, without `$wpdb->prefix` and the plugin prefix.

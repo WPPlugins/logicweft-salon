@@ -11,7 +11,7 @@ export interface PayOption {
   notes: string[];
 }
 
-/** `GET logicweft-salon/v1/public/quote` (QuoteController, ADR-056): no client detail is sent. */
+/** `GET logicweft-salon/v1/public/quote` (QuoteController, ADR-056): no client detail is sent or returned. */
 export interface Quote {
   subtotal: string;
   subtotalText: string;
@@ -22,12 +22,18 @@ export interface Quote {
 /** The salon's own options, which keep the widget's own words. */
 export const OWN = ['online', 'salon'];
 
-export async function fetchQuote(restRoot: string, basket: BasketLine[], staff: number, start: string, signal?: AbortSignal): Promise<Quote> {
+/**
+ * Asks for the quote. A signed-in visitor sends the REST nonce (`restNonce`), so WordPress knows who is asking and an
+ * add-on can offer them their own options (their packages, their wallet); without it they are asked as a guest. A
+ * nonce gone stale on a cached page is refused (403): the quote is then asked again without it.
+ */
+export async function fetchQuote(restRoot: string, basket: BasketLine[], staff: number, start: string, signal?: AbortSignal, restNonce = ''): Promise<Quote> {
   const url = new URL('public/quote', restRoot);
   url.searchParams.set('basket', JSON.stringify(basket.map((line) => ({ service: line.service, variant: line.variant, addons: line.addons }))));
   url.searchParams.set('staff', String(staff));
   url.searchParams.set('start', start);
-  const response = await fetch(url, { signal, credentials: 'same-origin' });
+  let response = await fetch(url, { signal, credentials: 'same-origin', headers: restNonce ? { 'X-WP-Nonce': restNonce } : {} });
+  if (restNonce && response.status === 403) response = await fetch(url, { signal, credentials: 'same-origin' });
   if (!response.ok) throw new Error(String(response.status));
   return (await response.json()) as Quote;
 }

@@ -97,6 +97,8 @@ final class BookingApp {
 			'storeApi'  => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
 			'nonce'     => wp_create_nonce( 'wc_store_api' ),
 			'restNonce' => wp_create_nonce( 'wp_rest' ),
+			// So the quote is asked as the signed-in client (their options), and only then with the nonce.
+			'signedIn'  => is_user_logged_in(),
 			'version'   => LOGICWEFT_SALON_VERSION,
 			'locale'    => str_replace( '_', '-', determine_locale() ),
 			'payments'  => Payment::methods(),

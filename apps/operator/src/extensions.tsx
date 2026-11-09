@@ -43,6 +43,8 @@ export interface ActionInput {
   hint: string;
   max: string;
   maxText: string;
+  /** A code's keyboard: 'numeric' (the default) or 'text' when it has letters (a gift card). */
+  mode?: 'numeric' | 'text';
 }
 
 /** `actions` on a checkout ticket. */
@@ -244,6 +246,7 @@ function nextAction(answer: unknown): TicketAction | null {
       hint: input?.hint ?? '',
       max: input?.max ?? '',
       maxText: input?.maxText ?? '',
+      mode: input?.mode === 'text' ? 'text' : 'numeric',
     },
   };
 }
@@ -352,7 +355,8 @@ export function TicketActionSheet({
         <Field label={label} hint={hint || undefined} error={problem?.field === 'input' ? problem.text : undefined} required>
           <input
             className={cx('input')}
-            inputMode={type === 'code' ? 'numeric' : 'decimal'}
+            inputMode={type === 'code' ? (action.input.mode === 'text' ? 'text' : 'numeric') : 'decimal'}
+            autoCapitalize={type === 'code' && action.input.mode === 'text' ? 'characters' : undefined}
             autoComplete={type === 'code' ? 'one-time-code' : 'off'}
             maxLength={type === 'code' ? 32 : 16}
             value={value}

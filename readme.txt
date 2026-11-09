@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,13 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.3.0 =
+* Fix: a booking made by someone signed in now links the client's card to their account only when it is their own booking, made with their account's email, and never to a staff account. Before, staff who booked for a client while signed in were linked to that client's card and could see the client's appointments in My Account.
+* Fix: a new client is no longer linked to a staff account that has the same email.
+* On updating, client cards linked to a staff account are unlinked once. The cards and their history stay.
+* The booking widget asks for its prices as the signed-in client, so add-ons can offer them their own options. Cached pages keep working.
+* Developers: a counter ticket action's code field can ask for letters (`mode: 'text'`), for gift card codes.
+
 = 1.2.0 =
 * Developers: data-only hooks for add-ons: actions on the counter checkout ticket that can ask for a code or an amount, balances on the client card, their own notification events (sent through the salon's templates and channels, with fields kept only while sending), and a course's next session in the booking confirmation and on the manage page. The front desk app and booking widget show what an add-on adds through them.
 * Nothing changes for salons that use no add-on.
@@ -117,6 +124,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Fixes which account a client card is linked to when someone signed in books for another person, and unlinks cards linked to staff accounts. Recommended for every salon.
 
 = 1.2.0 =
 Adds extension points for add-ons. Nothing changes for salons that use none.

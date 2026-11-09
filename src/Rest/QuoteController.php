@@ -11,8 +11,10 @@ namespace LogicWeft\Salon\Rest;
 
 use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\Booking\StoreApiBooking;
+use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Settings\Settings;
+use LogicWeft\Salon\Staff\Role;
 use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
 use WP_Error;
 use WP_REST_Request;
@@ -109,7 +111,7 @@ final class QuoteController {
 		if ( array() === $lines ) {
 			return new WP_Error( 'logicweft_salon_empty_basket', __( 'Choose a service first.', 'logicweft-salon' ), array( 'status' => 400 ) );
 		}
-		$quote    = Payment::quote( $lines, (int) $request->get_param( 'staff' ), $start );
+		$quote    = Payment::quote( $lines, (int) $request->get_param( 'staff' ), $start, self::client_id() );
 		$response = new WP_REST_Response(
 			array(
 				'subtotal'     => $quote['subtotal'],
@@ -158,5 +160,19 @@ final class QuoteController {
 				'policy'       => $lines,
 			),
 		);
+	}
+
+	/**
+	 * The signed-in client the quote is for, so an add-on's options can be theirs (their packages, their deposit): the
+	 * client linked to the current account, when it is not staff; 0 for everyone else. The quote's answer carries no
+	 * client detail.
+	 */
+	private static function client_id(): int {
+		$user = wp_get_current_user();
+		if ( 0 === $user->ID || user_can( $user, Role::CAP_OPERATOR ) ) {
+			return 0;
+		}
+		$client = ( new ClientRepository() )->find_by_customer( (int) $user->ID );
+		return null === $client ? 0 : $client->id;
 	}
 }

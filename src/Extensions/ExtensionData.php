@@ -202,7 +202,7 @@ final class ExtensionData {
 	 * for an input (a code or an amount) instead of a reason.
 	 *
 	 * @param mixed $value List of {id, label, path, confirm, tone, input}.
-	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string}}>
+	 * @return array<int, array{id: string, label: string, path: string, confirm: string, tone: string, input: array{type: string, label: string, hint: string, max: string, maxText: string, mode: string}}>
 	 */
 	public static function ticket_actions( mixed $value ): array {
 		$actions = array();
@@ -220,7 +220,7 @@ final class ExtensionData {
 	 * What an action asks for before it posts: nothing, a code, or an amount up to a maximum.
 	 *
 	 * @param mixed $value {type, label, hint, max}.
-	 * @return array{type: string, label: string, hint: string, max: string, maxText: string}
+	 * @return array{type: string, label: string, hint: string, max: string, maxText: string, mode: string}
 	 */
 	public static function input( mixed $value ): array {
 		$value = is_array( $value ) ? $value : array();
@@ -232,6 +232,8 @@ final class ExtensionData {
 			'hint'    => 'none' === $type ? '' : self::text( $value['hint'] ?? '', 200 ),
 			'max'     => $max,
 			'maxText' => '' === $max ? '' : self::price( $max ),
+			// A code is digits unless the add-on says it has letters (a gift card): the keyboard follows it.
+			'mode'    => 'code' === $type && 'text' === ( $value['mode'] ?? '' ) ? 'text' : 'numeric',
 		);
 	}
 
