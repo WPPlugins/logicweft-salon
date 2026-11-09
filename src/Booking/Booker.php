@@ -14,6 +14,8 @@ use DateTimeZone;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Appointments\AppointmentItem;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
+use LogicWeft\Salon\Appointments\BookingPlan;
+use LogicWeft\Salon\Appointments\PlannedAppointment;
 use LogicWeft\Salon\Appointments\StatusMachine;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Clients\Phone;
@@ -24,9 +26,11 @@ use LogicWeft\Salon\Scheduling\ServiceSpec;
 use LogicWeft\Salon\Settings\Settings;
 use LogicWeft\Salon\Staff\StaffProfile;
 use LogicWeft\Salon\Staff\StaffRepository;
+use LogicWeft\Salon\Storage\MysqlScheduleRepository;
 use Throwable;
 use WC_Order;
 use WC_Product;
+use WP_Error;
 
 /**
  * Turns the widget's basket, time and guest details into a WooCommerce order with `salon_service` line items and
@@ -67,7 +71,9 @@ final class Booker {
 	}
 
 	/**
-	 * Books the basket.
+	 * Books the basket: Free's own plan (the match's stylists, team and room), or an add-on's through
+	 * `logicweft_salon/booking/plan`, written in one transaction under the booking lock. Returns the booking's own
+	 * appointment (the plan's first).
 	 *
 	 * @param array<int, array{service: int, variant: int, addons: int[]}>     $basket   Lines in basket order.
 	 * @param int                                                              $staff_id Staff asked for, 0 for anyone.
@@ -75,10 +81,29 @@ final class Booker {
 	 * @param array{name: string, phone: string, email: string, notes: string} $guest Guest details, sanitized.
 	 * @param int                                                              $customer Logged-in user id, 0 for a guest.
 	 * @param int|null                                                         $now      Current instant, for tests.
+	 * @param array<string, mixed>                                             $options  Sanitized add-on options (BookingOptions).
 	 * @throws BookingRefused When a detail is missing or the time is no longer free.
 	 * @throws Throwable      When the order cannot be saved.
 	 */
-	public function book( array $basket, int $staff_id, int $start, array $guest, int $customer = 0, ?int $now = null ): Appointment {
+	public function book( array $basket, int $staff_id, int $start, array $guest, int $customer = 0, ?int $now = null, array $options = array() ): Appointment {
+		return $this->book_all( $basket, $staff_id, $start, $guest, $customer, $now, $options )[0];
+	}
+
+	/**
+	 * Books the basket and returns every appointment the plan wrote, the booking's own first.
+	 *
+	 * @param array<int, array{service: int, variant: int, addons: int[]}>     $basket   Lines in basket order.
+	 * @param int                                                              $staff_id Staff asked for, 0 for anyone.
+	 * @param int                                                              $start    Start, UTC seconds.
+	 * @param array{name: string, phone: string, email: string, notes: string} $guest Guest details, sanitized.
+	 * @param int                                                              $customer Logged-in user id, 0 for a guest.
+	 * @param int|null                                                         $now      Current instant, for tests.
+	 * @param array<string, mixed>                                             $options  Sanitized add-on options.
+	 * @return Appointment[]
+	 * @throws BookingRefused When a detail is missing or the time is no longer free.
+	 * @throws Throwable      When the order cannot be saved.
+	 */
+	public function book_all( array $basket, int $staff_id, int $start, array $guest, int $customer = 0, ?int $now = null, array $options = array() ): array {
 		if ( '' === trim( $guest['name'] ) ) {
 			$error = new BookingRefused( 'logicweft_salon_name_required', __( 'Enter your name.', 'logicweft-salon' ) );
 			throw $error;
@@ -96,6 +121,7 @@ final class Booker {
 			$error = new BookingRefused( 'logicweft_salon_empty_basket', __( 'Choose a service first.', 'logicweft-salon' ) );
 			throw $error;
 		}
+		$taken = new BookingRefused( 'logicweft_salon_slot_taken', __( 'Sorry, that time was just taken. Choose another time.', 'logicweft-salon' ), 409 );
 
 		if ( ! $this->appointments->lock() ) {
 			$error = new BookingRefused( 'logicweft_salon_busy', __( 'Many people are booking right now. Try again in a moment.', 'logicweft-salon' ), 503 );
@@ -103,83 +129,199 @@ final class Booker {
 		}
 		try {
 			$slot = $this->slots->match( $basket, $staff_id, $start, $now );
-			if ( null === $slot ) {
-				$error = new BookingRefused( 'logicweft_salon_slot_taken', __( 'Sorry, that time was just taken. Choose another time.', 'logicweft-salon' ), 409 );
-				throw $error;
+			if ( null === $slot && ! has_filter( 'logicweft_salon/booking/plan' ) ) {
+				throw $taken;
 			}
-			$who    = count( $basket ) > 1 ? $slot['staff'] : array( $staff_id > 0 ? $staff_id : $this->anyone( $slot['staff'], $slot['location'], $start ) );
 			$client = $this->clients->find_or_create( $phone, trim( $guest['name'] ), $guest['email'] );
 			if ( $customer > 0 && null === $client->customer_id ) {
 				$client = $this->clients->link_customer( $client->id, $customer );
 			}
-			$items  = self::items( $basket, $slot['order'], $slot['specs'], $who, $start );
-			$extras = array();
-			foreach ( $basket as $line ) {
-				foreach ( $line['addons'] as $addon_id ) {
-					$addon = wc_get_product( $addon_id );
-					if ( $addon instanceof AddonProduct && in_array( $line['service'], $addon->get_allowed_services(), true ) ) {
-						$extras[] = $addon;
-					}
-				}
+			$guest['phone'] = $phone;
+			$request        = new BookingRequest( $basket, $staff_id, $start, $options, $guest, $client->id, $customer, null === $slot ? LocationRepository::primary()->id : $slot['location'], $now ?? time() );
+			/**
+			 * Filters the status a new online booking starts in: `confirmed`, or `requested` when the front desk must
+			 * accept it first (approval mode). Any other value is ignored.
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param string         $status  `confirmed`.
+			 * @param BookingRequest $request The booking.
+			 */
+			$status = apply_filters( 'logicweft_salon/booking/initial_status', StatusMachine::CONFIRMED, $request );
+			$status = StatusMachine::REQUESTED === $status ? StatusMachine::REQUESTED : StatusMachine::CONFIRMED;
+			$team   = array();
+			$plan   = null === $slot ? null : $this->plan( $request, $slot, $status, $team );
+			/**
+			 * Filters what a booking writes: Free's plan for the matched time (null when the time is not free for
+			 * the basket as it stands), or an add-on's own, such as one order with an appointment per guest (a party)
+			 * or an order per visit (a series). Return a BookingPlan to write it, a WP_Error to refuse the booking
+			 * with its message, or null when the time is taken. Free writes the plan under the booking lock in one
+			 * transaction; an add-on that builds its own checks its times under the same lock.
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param BookingPlan|null $plan    Free's plan, or null.
+			 * @param BookingRequest   $request The booking, with the status from `logicweft_salon/booking/initial_status`.
+			 * @param string           $status  The initial status.
+			 */
+			$filtered = self::plan_or_error( apply_filters( 'logicweft_salon/booking/plan', $plan, $request, $status ) );
+			if ( $filtered instanceof WP_Error ) {
+				$data  = $filtered->get_error_data();
+				$error = new BookingRefused( sanitize_key( (string) $filtered->get_error_code() ), wp_strip_all_tags( $filtered->get_error_message() ), is_array( $data ) && is_int( $data['status'] ?? null ) ? $data['status'] : 409 );
+				throw $error;
 			}
-
-			$utc         = new DateTimeZone( 'UTC' );
-			$appointment = $this->appointments->create(
-				$this->order( $guest, $phone, $customer ),
-				new Appointment(
-					0,
-					0,
-					$slot['location'],
-					new DateTimeImmutable( '@' . $start ),
-					( new DateTimeImmutable( '@' . $slot['end'] ) )->setTimezone( $utc ),
-					StatusMachine::CONFIRMED,
-					Appointment::SOURCE_ONLINE,
-					$client->id,
-					$who[0],
-					client_notes: $guest['notes'],
-					items: $items
-				),
-				$extras
-			);
-			if ( count( $basket ) === 1 && 0 === $staff_id ) {
-				update_option( self::OPTION_LAST_ANYONE, $who[0], false );
+			if ( ! $filtered instanceof BookingPlan ) {
+				throw $taken;
 			}
-			return $appointment;
+			$saved = $this->appointments->create_plan( $filtered );
+			if ( $filtered === $plan && count( $basket ) === 1 && 0 === $staff_id && array() !== $team ) {
+				update_option( self::OPTION_LAST_ANYONE, $team[ count( $team ) - 1 ], false );
+			}
+			return $saved;
 		} finally {
 			$this->appointments->unlock();
 		}
 	}
 
 	/**
-	 * Items in chain order, back to back from the start, each with its stylist's duration.
+	 * Free's plan for a matched time: one order, one appointment with the chain's items, a team service's assisting
+	 * stylists and a room service's resource (ADR-069), and the basket's add-ons.
 	 *
-	 * @param array<int, array{service: int, variant: int, addons: int[]}> $basket Lines in basket order.
-	 * @param int[]                                                        $order  Basket position per chain position.
-	 * @param ServiceSpec[]                                                $specs  Specs in basket order.
-	 * @param int[]                                                        $who    Staff per chain position.
-	 * @param int                                                          $start  Start, UTC seconds.
+	 * @param BookingRequest                                                                                                 $request The booking.
+	 * @param array{start: int, end: int, staff: int[], resources: int[], order: int[], specs: ServiceSpec[], location: int} $slot The match.
+	 * @param string                                                                                                         $status  Initial status.
+	 * @param int[]                                                                                                          $team    Set to the one-service team, lead first.
+	 */
+	public function plan( BookingRequest $request, array $slot, string $status, array &$team = array() ): BookingPlan {
+		$basket = $request->basket;
+		$needed = count( $basket ) > 1 ? 1 : $slot['specs'][0]->staff_count;
+		$team   = count( $basket ) > 1 ? array() : $this->team( $slot['staff'], $slot['location'], $request->start, $needed, $request->staff_id );
+		$who    = count( $basket ) > 1 ? $slot['staff'] : array( $team[0] );
+		$items  = self::items( $basket, $slot['order'], $slot['specs'], $who, $request->start, self::resource( $slot['resources'] ) );
+		$assist = array();
+		foreach ( array_slice( $team, 1 ) as $member ) {
+			$assist[] = $items[0]->assist( $member );
+		}
+		$utc = new DateTimeZone( 'UTC' );
+		return new BookingPlan(
+			array( $request->order() ),
+			array(
+				new PlannedAppointment(
+					0,
+					new Appointment(
+						0,
+						0,
+						$slot['location'],
+						new DateTimeImmutable( '@' . $request->start ),
+						( new DateTimeImmutable( '@' . $slot['end'] ) )->setTimezone( $utc ),
+						$status,
+						$request->source,
+						$request->client_id,
+						$who[0],
+						client_notes: $request->guest['notes'],
+						items: $items,
+						assists: $assist
+					),
+					self::extras( $basket )
+				),
+			)
+		);
+	}
+
+	/**
+	 * What the plan filter returned, if it is a plan or an error; anything else is null.
+	 *
+	 * @param mixed $value Filtered value.
+	 */
+	private static function plan_or_error( mixed $value ): BookingPlan|WP_Error|null {
+		return $value instanceof BookingPlan || $value instanceof WP_Error ? $value : null;
+	}
+
+	/**
+	 * The basket's add-ons allowed on their service, in basket order.
+	 *
+	 * @param array<int, array{service: int, variant: int, addons: int[]}> $basket Lines.
+	 * @return AddonProduct[]
+	 */
+	public static function extras( array $basket ): array {
+		$extras = array();
+		foreach ( $basket as $line ) {
+			foreach ( $line['addons'] as $addon_id ) {
+				$addon = wc_get_product( $addon_id );
+				if ( $addon instanceof AddonProduct && in_array( $line['service'], $addon->get_allowed_services(), true ) ) {
+					$extras[] = $addon;
+				}
+			}
+		}
+		return $extras;
+	}
+
+	/**
+	 * Items in chain order, back to back from the start, each with its stylist's duration, its processing gap and,
+	 * for a one-service booking of a room or device, the resource it holds (ADR-069).
+	 *
+	 * @param array<int, array{service: int, variant: int, addons: int[]}> $basket   Lines in basket order.
+	 * @param int[]                                                        $order    Basket position per chain position.
+	 * @param ServiceSpec[]                                                $specs    Specs in basket order.
+	 * @param int[]                                                        $who      Staff per chain position.
+	 * @param int                                                          $start    Start, UTC seconds.
+	 * @param int|null                                                     $resource_id Resource the first item holds, or null.
 	 * @return AppointmentItem[]
 	 */
-	public static function items( array $basket, array $order, array $specs, array $who, int $start ): array {
+	public static function items( array $basket, array $order, array $specs, array $who, int $start, ?int $resource_id = null ): array {
 		$items  = array();
 		$cursor = $start;
 		foreach ( array_values( $order ) as $i => $position ) {
 			$staff   = $who[ $i ] ?? $who[0];
-			$spec    = $specs[ $position ]->for_staff( $staff );
+			$spec    = $specs[ $position ]->staff_count > 1 ? $specs[ $position ] : $specs[ $position ]->for_staff( $staff );
 			$end     = $cursor + $spec->duration();
 			$line    = $basket[ $position ];
+			$gap     = $spec->timing->has_gap();
 			$items[] = new AppointmentItem(
 				$line['service'],
 				new DateTimeImmutable( '@' . $cursor ),
 				new DateTimeImmutable( '@' . $end ),
 				$staff,
 				$line['variant'] > 0 ? $line['variant'] : null,
-				buffer_before: intdiv( $spec->buffer_before, MINUTE_IN_SECONDS ),
-				buffer_after: intdiv( $spec->buffer_after, MINUTE_IN_SECONDS )
+				null === $spec->resource_type ? null : $resource_id,
+				intdiv( $spec->buffer_before, MINUTE_IN_SECONDS ),
+				intdiv( $spec->buffer_after, MINUTE_IN_SECONDS ),
+				gap_start: $gap ? intdiv( $spec->timing->active, MINUTE_IN_SECONDS ) : 0,
+				gap_end: $gap ? intdiv( $spec->timing->active + $spec->timing->gap, MINUTE_IN_SECONDS ) : 0
 			);
 			$cursor  = $end;
 		}
 		return $items;
+	}
+
+	/**
+	 * The resource behind the first free unit of a start, or null (units are resource id × UNITS + index, ADR-021).
+	 *
+	 * @param int[] $units Free units.
+	 */
+	public static function resource( array $units ): ?int {
+		$units = array_values( $units );
+		return array() === $units ? null : intdiv( (int) $units[0], MysqlScheduleRepository::UNITS );
+	}
+
+	/**
+	 * The stylists of a one-service booking, lead first: the one asked for, else the salon's "Anyone" rule; a team
+	 * service takes the rest by the same rule from the staff free at the start (ADR-069).
+	 *
+	 * @param int[] $candidates Staff free at the start.
+	 * @param int   $location   Location.
+	 * @param int   $start      Start, UTC seconds.
+	 * @param int   $count      Stylists needed.
+	 * @param int   $asked      Stylist asked for, 0 for anyone.
+	 * @return int[]
+	 */
+	private function team( array $candidates, int $location, int $start, int $count, int $asked ): array {
+		$lead = $asked > 0 ? $asked : $this->anyone( $candidates, $location, $start );
+		if ( $count <= 1 ) {
+			return array( $lead );
+		}
+		$rest = array_values( array_diff( array_map( 'intval', $candidates ), array( $lead ) ) );
+		return array_merge( array( $lead ), array_slice( $this->ranked( $rest, $location, $start ), 0, $count - 1 ) );
 	}
 
 	/**
@@ -190,6 +332,21 @@ final class Booker {
 	 * @param int   $start      Start, UTC seconds.
 	 */
 	private function anyone( array $candidates, int $location, int $start ): int {
+		return $this->ranked( $candidates, $location, $start )[0] ?? $candidates[0];
+	}
+
+	/**
+	 * Candidates in the order of the salon's "Anyone" rule (ADR-018).
+	 *
+	 * @param int[] $candidates Staff free at the start.
+	 * @param int   $location   Location.
+	 * @param int   $start      Start, UTC seconds.
+	 * @return int[]
+	 */
+	private function ranked( array $candidates, int $location, int $start ): array {
+		if ( array() === $candidates ) {
+			return array();
+		}
 		$rule  = (string) Settings::get( Settings::BOOKING_ANYONE_RULE );
 		$rule  = in_array( $rule, array( AnyoneAssigner::LEAST_BOOKED, AnyoneAssigner::ROUND_ROBIN, AnyoneAssigner::SENIORITY ), true ) ? $rule : AnyoneAssigner::LEAST_BOOKED;
 		$zone  = LocationRepository::primary()->zone( wp_timezone() );
@@ -208,19 +365,18 @@ final class Booker {
 				$ranks[ $id ] = $level[ $member->level ];
 			}
 		}
-		$last   = get_option( self::OPTION_LAST_ANYONE );
-		$picked = ( new AnyoneAssigner( $rule, $location . '|' . $day->format( 'Y-m-d' ), $count, is_numeric( $last ) ? (int) $last : null, $ranks ) )->pick( $candidates );
-		return $picked[0] ?? $candidates[0];
+		$last = get_option( self::OPTION_LAST_ANYONE );
+		return ( new AnyoneAssigner( $rule, $location . '|' . $day->format( 'Y-m-d' ), $count, is_numeric( $last ) ? (int) $last : null, $ranks ) )->order( $candidates );
 	}
 
 	/**
-	 * The unsaved order with the guest's details; B5 adds the payment choice.
+	 * A new, unsaved order with the guest's details and the policy acceptance; B5 adds the payment choice.
 	 *
 	 * @param array{name: string, phone: string, email: string, notes: string} $guest    Guest details.
 	 * @param string                                                           $phone    Normalized phone.
 	 * @param int                                                              $customer User id or 0.
 	 */
-	private function order( array $guest, string $phone, int $customer ): WC_Order {
+	public static function blank_order( array $guest, string $phone, int $customer ): WC_Order {
 		$parts = preg_split( '/\s+/u', trim( $guest['name'] ), 2 );
 		$parts = is_array( $parts ) ? $parts : array( trim( $guest['name'] ) );
 		$order = new WC_Order();

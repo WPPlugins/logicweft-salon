@@ -8,10 +8,18 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { pageConfig, parseMount } from './config';
 import { applyScheme } from './scheme';
+import { installApi } from './addons/registry';
+
+let installed = false;
 
 export function mountAll(root: ParentNode = document): number {
   const page = pageConfig();
   if (!page) return 0;
+  // Add-on slots (ADR-070 §7): published once, before any widget renders.
+  if (!installed) {
+    installApi(page);
+    installed = true;
+  }
   const mounts = Array.from(root.querySelectorAll<HTMLElement>('[data-lws-booking]:not([data-lws-mounted])'));
   mounts.forEach((el) => {
     el.dataset.lwsMounted = '1';

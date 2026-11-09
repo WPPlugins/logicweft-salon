@@ -55,7 +55,7 @@ final class SlotCacheStore implements Store {
 	 * A cached day, or null.
 	 *
 	 * @param string $key Key.
-	 * @return array<int, array{start: int, end: int, staff: int[]}>|null
+	 * @return array<int, array{start: int, end: int, staff: int[], resources?: int[]}>|null
 	 */
 	public function get( string $key ): ?array {
 		$value = get_transient( self::PREFIX . md5( $key ) );
@@ -65,8 +65,8 @@ final class SlotCacheStore implements Store {
 	/**
 	 * Caches a day for a day at most.
 	 *
-	 * @param string                                                $key   Key.
-	 * @param array<int, array{start: int, end: int, staff: int[]}> $value Rows.
+	 * @param string                                                                   $key   Key.
+	 * @param array<int, array{start: int, end: int, staff: int[], resources?: int[]}> $value Rows.
 	 */
 	public function set( string $key, array $value ): void {
 		set_transient( self::PREFIX . md5( $key ), $value, DAY_IN_SECONDS );

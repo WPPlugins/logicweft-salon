@@ -83,16 +83,21 @@ final class TodayController {
 				'permission_callback' => array( $this, 'can' ),
 				'args'                => Input::rest_args(
 					array(
-						'id'   => array(
+						'id'     => array(
 							'type'     => 'int',
 							'min'      => 1,
 							'required' => true,
 						),
-						'to'   => $status,
-						'from' => $status,
-						'by'   => array(
+						'to'     => $status,
+						'from'   => $status,
+						'by'     => array(
 							'type' => 'key',
 							'enum' => array( StatusMachine::BY_CLIENT, StatusMachine::BY_SALON ),
+						),
+						// Why the salon declined or cancelled, for the client's email (ADR-071).
+						'reason' => array(
+							'type' => 'text',
+							'max'  => 200,
 						),
 					)
 				),
@@ -177,6 +182,10 @@ final class TodayController {
 		$context = array();
 		if ( null !== $request->get_param( 'by' ) ) {
 			$context['by'] = (string) $request->get_param( 'by' );
+		}
+		$reason = trim( (string) $request->get_param( 'reason' ) );
+		if ( StatusMachine::CANCELLED === $to && '' !== $reason ) {
+			$context['reason'] = $reason;
 		}
 		try {
 			$moved = $repository->transition( $appointment, $to, $context );

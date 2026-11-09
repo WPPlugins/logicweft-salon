@@ -74,6 +74,10 @@
 .lws-cal-appt--arrived { border-inline-start-color: var(--lws-success); background: var(--lws-success-soft); }
 .lws-cal-appt--new { border-inline-start-color: var(--lws-brand); background: var(--lws-brand-soft); }
 .lws-cal-appt--done { border-inline-start-color: var(--lws-line-strong); background: var(--lws-surface-sunken); }
+.lws-cal-held { cursor: default; touch-action: auto; border-inline-start-style: dashed; }
+.lws-cal-held--success { border-inline-start-color: var(--lws-success); background: var(--lws-success-soft); }
+.lws-cal-held--warning { border-inline-start-color: var(--lws-warn); background: var(--lws-warn-soft); }
+.lws-cal-held--danger { border-inline-start-color: var(--lws-danger); background: var(--lws-danger-soft); }
 .lws-cal-ghost { position: absolute; inset-inline: 4px; z-index: 2; border: 2px dashed var(--lws-brand); border-radius: var(--lws-radius-md); background: var(--lws-brand-soft); font-size: 12px; font-weight: 700; padding: 2px var(--lws-space-2); pointer-events: none; }
 .lws-cal-hint { margin: 0; font-size: 14px; }
 .lws-cal-sheet-lead { margin: 0 0 var(--lws-space-3); font-weight: 600; }

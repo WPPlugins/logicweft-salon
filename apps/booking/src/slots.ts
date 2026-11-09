@@ -1,3 +1,4 @@
+import type { Options } from './addons/registry';
 import type { BasketLine } from './menu';
 
 /** `GET logicweft-salon/v1/public/slots` (SlotFinder, ADR-019). Times are UTC ISO 8601; `timezone` is the location's. */
@@ -27,6 +28,8 @@ export interface Slots {
   processing: boolean;
   next: string | null;
   days: Day[];
+  /** Plain data an add-on returned with its own search (ADR-070 §2), for its slots. */
+  extra?: Record<string, unknown> | unknown[];
 }
 
 export const WEEK = 7;
@@ -37,12 +40,15 @@ export async function fetchSlots(
   staff: number,
   date: string,
   signal?: AbortSignal,
+  options: Options = {},
 ): Promise<Slots> {
   const url = new URL('public/slots', restRoot);
   url.searchParams.set('basket', JSON.stringify(basket));
   url.searchParams.set('staff', String(staff));
   if (date) url.searchParams.set('date', date);
   url.searchParams.set('days', String(WEEK));
+  // An add-on's choices (party, repeat, session), only when there are some (ADR-070).
+  if (Object.keys(options).length > 0) url.searchParams.set('options', JSON.stringify(options));
   const response = await fetch(url, { signal, credentials: 'same-origin' });
   if (!response.ok) throw new Error(`Slots ${response.status}`);
   return (await response.json()) as Slots;

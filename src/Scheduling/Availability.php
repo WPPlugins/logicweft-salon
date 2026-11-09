@@ -31,7 +31,9 @@ final class Availability {
 	 *
 	 * Each row's `staff` is, for one service, every staff member who can take that start (ascending); for a chain,
 	 * the staff member assigned to each service in chain order (ChainSearch::order()). `end` is when the client
-	 * leaves, with the first listed staff member's durations.
+	 * leaves, with the first listed staff member's durations (the service's own for a team service, which ignores
+	 * overrides, ADR-015). `resources` lists the room or device units free for a one-service start (empty for a chain
+	 * or a service without one), so the booking can hold one (ADR-069).
 	 *
 	 * @param int           $location_id Location.
 	 * @param string        $date        "Y-m-d" in location time.
@@ -40,7 +42,7 @@ final class Availability {
 	 * @param int|null      $staff       Staff member the client asked for, or null for anyone.
 	 * @param int           $now         Current instant (UTC seconds).
 	 * @param int|null      $step        The first service's own step in seconds, or null.
-	 * @return array<int, array{start: int, end: int, staff: int[]}>
+	 * @return array<int, array{start: int, end: int, staff: int[], resources: int[]}>
 	 */
 	public function day( int $location_id, string $date, array $basket, array $eligible, ?int $staff, int $now, ?int $step = null ): array {
 		$basket = array_values( $basket );
@@ -48,10 +50,14 @@ final class Availability {
 			return array();
 		}
 		$ids = array();
+		// A team service keeps every eligible stylist: the one asked for leads, the rest come from the others (ADR-069).
+		$team = 1 === count( $basket ) && $basket[0]->staff_count > 1;
 		foreach ( $basket as $i => $service ) {
 			$eligible[ $i ] = array_values( array_map( 'intval', $eligible[ $i ] ?? array() ) );
-			if ( null !== $staff ) {
-				$eligible[ $i ] = in_array( $staff, $eligible[ $i ], true ) ? array( $staff ) : array();
+			if ( null !== $staff && ! in_array( $staff, $eligible[ $i ], true ) ) {
+				$eligible[ $i ] = array();
+			} elseif ( null !== $staff && ! $team ) {
+				$eligible[ $i ] = array( $staff );
 			}
 			if ( array() === $eligible[ $i ] ) {
 				return array();
@@ -69,11 +75,19 @@ final class Availability {
 			$units   = null === $service->resource_type ? array() : $this->repository->free_resource_units( $location_id, $date, $service->resource_type );
 			$slots   = ( new SlotSearch( $this->rules, $this->staff_rules ) )->search( $service, $mine, $now, $anchor, $step, $units );
 			foreach ( $slots->starts() as $start ) {
-				$who    = $slots->staff_at( $start );
+				$who = $slots->staff_at( $start );
+				if ( $team && null !== $staff ) {
+					if ( ! in_array( $staff, $who, true ) ) {
+						continue;
+					}
+					$who = array_values( array_merge( array( $staff ), array_diff( $who, array( $staff ) ) ) );
+				}
+				$spec   = $service->staff_count > 1 ? $service : $service->for_staff( $who[0] );
 				$rows[] = array(
-					'start' => $start,
-					'end'   => $start + $service->for_staff( $who[0] )->duration(),
-					'staff' => $who,
+					'start'     => $start,
+					'end'       => $start + $spec->duration(),
+					'staff'     => $who,
+					'resources' => $slots->resources_at( $start ),
 				);
 			}
 			return $rows;
@@ -95,9 +109,10 @@ final class Availability {
 				$end += $service->for_staff( $who[ $i ] )->duration();
 			}
 			$rows[] = array(
-				'start' => $start,
-				'end'   => $end,
-				'staff' => $who,
+				'start'     => $start,
+				'end'       => $end,
+				'staff'     => $who,
+				'resources' => array(),
 			);
 		}
 		return $rows;

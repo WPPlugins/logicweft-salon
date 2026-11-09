@@ -291,6 +291,110 @@ final class ExtensionData {
 	}
 
 	/**
+	 * An add-on's answer to the slot search (`logicweft_salon/booking/search`): only the asked dates, in order, each
+	 * with starts that have a valid start and end (ISO 8601, end after start) and staff ids.
+	 *
+	 * @param mixed  $value List of {date, slots: [{start, end, staff}]}.
+	 * @param string $from  First date asked for, "Y-m-d".
+	 * @param int    $days  Number of dates asked for.
+	 * @return array<int, array{date: string, slots: array<int, array{start: string, end: string, staff: int[]}>}>
+	 */
+	public static function days( mixed $value, string $from, int $days ): array {
+		$asked = array();
+		$first = strtotime( $from . ' 12:00:00 UTC' );
+		for ( $i = 0; false !== $first && $i < $days; $i++ ) {
+			$asked[ gmdate( 'Y-m-d', $first + $i * DAY_IN_SECONDS ) ] = array();
+		}
+		foreach ( is_array( $value ) ? $value : array() as $day ) {
+			$date = is_array( $day ) && is_string( $day['date'] ?? null ) ? $day['date'] : '';
+			if ( ! array_key_exists( $date, $asked ) ) {
+				continue;
+			}
+			foreach ( array_slice( is_array( $day['slots'] ?? null ) ? $day['slots'] : array(), 0, 300 ) as $slot ) {
+				$start = is_array( $slot ) && is_string( $slot['start'] ?? null ) ? strtotime( $slot['start'] ) : false;
+				$end   = is_array( $slot ) && is_string( $slot['end'] ?? null ) ? strtotime( $slot['end'] ) : false;
+				if ( false === $start || false === $end || $end <= $start ) {
+					continue;
+				}
+				$asked[ $date ][] = array(
+					'start' => gmdate( 'c', $start ),
+					'end'   => gmdate( 'c', $end ),
+					'staff' => array_values( array_unique( array_filter( array_map( 'intval', is_array( $slot['staff'] ?? null ) ? $slot['staff'] : array() ), static fn( int $id ): bool => $id > 0 ) ) ),
+				);
+			}
+		}
+		$out = array();
+		foreach ( $asked as $date => $slots ) {
+			$out[] = array(
+				'date'  => $date,
+				'slots' => $slots,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * An add-on's calendar blocks (`logicweft_salon/calendar/blocks`): read-only spans on the asked dates.
+	 *
+	 * @param mixed    $value List of {id, date, start, end, staffIds, resourceId, title, meta, tone}.
+	 * @param string[] $dates The calendar's dates, "Y-m-d".
+	 * @return array<int, array{id: string, date: string, start: int, end: int, staffIds: int[], resourceId: int|null, title: string, meta: string, tone: string}>
+	 */
+	public static function calendar_blocks( mixed $value, array $dates ): array {
+		$out = array();
+		foreach ( array_slice( is_array( $value ) ? $value : array(), 0, 300 ) as $block ) {
+			$block = is_array( $block ) ? $block : array();
+			$id    = sanitize_key( is_string( $block['id'] ?? null ) ? $block['id'] : '' );
+			$date  = is_string( $block['date'] ?? null ) ? $block['date'] : '';
+			$start = is_int( $block['start'] ?? null ) ? $block['start'] : -1;
+			$end   = is_int( $block['end'] ?? null ) ? $block['end'] : -1;
+			$title = self::text( $block['title'] ?? '', 120 );
+			if ( '' === $id || '' === $title || ! in_array( $date, $dates, true ) || $start < 0 || $end > 1440 || $end <= $start ) {
+				continue;
+			}
+			$room  = is_int( $block['resourceId'] ?? null ) && $block['resourceId'] > 0 ? $block['resourceId'] : null;
+			$out[] = array(
+				'id'         => 'x-' . substr( $id, 0, 40 ),
+				'date'       => $date,
+				'start'      => $start,
+				'end'        => $end,
+				'staffIds'   => array_values( array_unique( array_filter( array_map( 'intval', is_array( $block['staffIds'] ?? null ) ? $block['staffIds'] : array() ), static fn( int $id ): bool => $id > 0 ) ) ),
+				'resourceId' => $room,
+				'title'      => $title,
+				'meta'       => self::text( $block['meta'] ?? '', 200 ),
+				'tone'       => in_array( $block['tone'] ?? '', self::TONES, true ) ? (string) $block['tone'] : 'info',
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Plain data for an add-on's own UI in the apps: strings (plain text), integers, booleans and nested lists or
+	 * objects, at most four levels and 100 entries each; anything else is dropped.
+	 *
+	 * @param mixed $value Data.
+	 * @param int   $depth Current depth.
+	 * @return array<array-key, mixed>
+	 */
+	public static function extra( mixed $value, int $depth = 0 ): array {
+		$out = array();
+		foreach ( array_slice( is_array( $value ) ? $value : array(), 0, 100, true ) as $key => $item ) {
+			$key = is_int( $key ) ? $key : mb_substr( sanitize_key( (string) $key ), 0, 40 );
+			if ( '' === $key ) {
+				continue;
+			}
+			if ( is_bool( $item ) || is_int( $item ) ) {
+				$out[ $key ] = $item;
+			} elseif ( is_string( $item ) ) {
+				$out[ $key ] = self::text( $item, 500 );
+			} elseif ( is_array( $item ) && $depth < 3 ) {
+				$out[ $key ] = self::extra( $item, $depth + 1 );
+			}
+		}
+		return ( is_array( $value ) && array_is_list( $value ) ) || array() === $out ? array_values( $out ) : $out;
+	}
+
+	/**
 	 * A course's next session (`logicweft_salon/booking/next`): a date, a plain line and a link on this site.
 	 *
 	 * @param mixed $value {date, text, url}.

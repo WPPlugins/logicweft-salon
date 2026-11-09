@@ -16,6 +16,10 @@ export interface Row {
   minutes: number;
   client: string;
   services: string[];
+  /** The other stylists of a team service ("Dev and Maya"), or '' (ADR-069). */
+  with?: string;
+  /** The room or device the booking holds, or ''. */
+  room?: string;
   action: 'start' | 'finish' | null;
 }
 export interface Current extends Row {
@@ -232,7 +236,13 @@ export function MyDay({ config }: { config: Config }) {
                   <span className="lws-myday-who">
                     <span className="lws-myday-name">{row.client || t(config, 'walkInClient')}</span>
                     <span className="lws-muted">
-                      {[row.services.join(', '), fill(t(config, 'minutes'), row.minutes), row.source === 'walk_in' ? t(config, 'srcWalkIn') : '']
+                      {[
+                        row.services.join(', '),
+                        fill(t(config, 'minutes'), row.minutes),
+                        row.room ?? '',
+                        row.with ? fill(t(config, 'mWith'), row.with) : '',
+                        row.source === 'walk_in' ? t(config, 'srcWalkIn') : '',
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
@@ -292,7 +302,9 @@ function CurrentCard({
           <h2 id="lws-myday-client" className="lws-myday-client">
             {card.client || t(config, 'walkInClient')}
           </h2>
-          <p className="lws-muted">{card.services.join(', ')}</p>
+          <p className="lws-muted">
+            {[card.services.join(', '), card.room ?? '', card.with ? fill(t(config, 'mWith'), card.with) : ''].filter(Boolean).join(' · ')}
+          </p>
         </div>
         {inChair && (
           <p className="lws-myday-timer" data-over={over ? 'true' : undefined} role="timer" aria-live="off">

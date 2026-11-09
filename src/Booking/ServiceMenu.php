@@ -152,7 +152,19 @@ final class ServiceMenu {
 			'image'       => $image ? (string) wp_get_attachment_image_url( (int) $image, 'thumbnail' ) : '',
 			'variants'    => $variants,
 			'addons'      => array(),
+			// A team or room service is booked on its own: the engine chains neither (ADR-015 §4, ADR-069).
+			'alone'       => self::alone( $product ),
 		);
+	}
+
+	/**
+	 * Whether a service is booked on its own, from its spec as add-ons fill it.
+	 *
+	 * @param ServiceProduct $product Service.
+	 */
+	public static function alone( ServiceProduct $product ): bool {
+		$spec = SlotFinder::service_spec( $product );
+		return $spec->staff_count > 1 || null !== $spec->resource_type;
 	}
 
 	/**

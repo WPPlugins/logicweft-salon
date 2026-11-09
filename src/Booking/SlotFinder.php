@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\Booking;
 
 use DateTimeImmutable;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Locations\LocationRepository;
 use LogicWeft\Salon\Operator\BusyControls;
 use LogicWeft\Salon\Operator\BusyRules;
@@ -100,9 +101,10 @@ final class SlotFinder {
 	 * @param string                                                         $from     First date "Y-m-d" in location time, '' for today.
 	 * @param int                                                            $days     Number of dates, 1 to MAX_DAYS.
 	 * @param int|null                                                       $now      Current instant, for tests.
+	 * @param array<string, mixed>                                           $options  Sanitized add-on options (BookingOptions).
 	 * @return array<string, mixed>|null Null when a line is not bookable online.
 	 */
-	public function find( array $basket, int $staff_id, string $from, int $days, ?int $now = null ): ?array {
+	public function find( array $basket, int $staff_id, string $from, int $days, ?int $now = null, array $options = array() ): ?array {
 		$location = LocationRepository::primary()->id;
 		$now      = $now ?? time();
 		$zone     = $this->repository->timezone( $location );
@@ -123,8 +125,28 @@ final class SlotFinder {
 		$engine   = new CachedAvailability( $this->repository, $rules, $this->cache, $staff_rules );
 		$out      = array();
 		$next     = null;
+		$extra    = null;
 		$current  = new DateTimeImmutable( $from . ' 12:00:00', $zone );
-		for ( $i = 0; $i < $days; $i++ ) {
+		/**
+		 * Filters the slot search before Free runs it: return the dates and starts to show instead (a party, class
+		 * sessions, a series' first dates), as `array{days: array, extra?: array}` in the shape of this route's
+		 * `days`, or null to let Free search. Free checks the shape and keeps only well-formed rows; `extra` reaches
+		 * the widget's add-on slots as plain data.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array|null  $answer  Null.
+		 * @param SlotRequest $request The search, with each line's spec and eligible staff.
+		 */
+		$answer = $paused ? null : apply_filters( 'logicweft_salon/booking/search', null, new SlotRequest( $basket, $staff_id, $from, $days, $options, $location, $now, $specs, $eligible, $rules, $staff_rules, $this->repository ) );
+		if ( is_array( $answer ) ) {
+			$out   = ExtensionData::days( $answer['days'] ?? array(), $from, $days );
+			$extra = ExtensionData::extra( $answer['extra'] ?? array() );
+			foreach ( $out as $day ) {
+				$next = $next ?? ( $day['slots'][0]['start'] ?? null );
+			}
+		}
+		for ( $i = 0; null === $extra && $i < $days; $i++ ) {
 			$date  = $current->modify( "+{$i} day" )->format( 'Y-m-d' );
 			$slots = $paused || ( $staff_id > 0 && null === $forced )
 				? array()
@@ -170,7 +192,7 @@ final class SlotFinder {
 			'paused'     => $paused,
 			'next'       => $next,
 			'days'       => $out,
-		);
+		) + ( null === $extra ? array() : array( 'extra' => $extra ) );
 	}
 
 	/**
@@ -183,7 +205,7 @@ final class SlotFinder {
 	 * @param int                                                            $staff_id Staff asked for, 0 for anyone.
 	 * @param int                                                            $start    Start, UTC seconds.
 	 * @param int|null                                                       $now      Current instant, for tests.
-	 * @return array{start: int, end: int, staff: int[], order: int[], specs: ServiceSpec[], location: int}|null Null when
+	 * @return array{start: int, end: int, staff: int[], resources: int[], order: int[], specs: ServiceSpec[], location: int}|null Null when
 	 *         a line is not bookable or the start is not free.
 	 */
 	public function match( array $basket, int $staff_id, int $start, ?int $now = null ): ?array {
@@ -206,6 +228,18 @@ final class SlotFinder {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Each line's spec and eligible staff, as the slot search sees them (a waitlist entry's basket, ADR-074); null
+	 * when a line is not bookable online.
+	 *
+	 * @param array<int, array{service: int, variant?: int, addons?: int[]}> $basket Lines in basket order.
+	 * @return array{0: ServiceSpec[], 1: array<int[]>}|null
+	 */
+	public function specs_for( array $basket ): ?array {
+		$prepared = array() === $basket ? null : $this->prepare( $basket );
+		return null === $prepared ? null : array( $prepared[1], $prepared[2] );
 	}
 
 	/**
@@ -307,6 +341,37 @@ final class SlotFinder {
 		 */
 		$filtered = apply_filters( 'logicweft_salon/booking/service_spec', $spec, $product, $line );
 		return array( self::spec_or( $filtered, $spec ), $eligible, $product->get_lead_time() );
+	}
+
+	/**
+	 * A service's spec as add-ons fill it (team, room, processing gap), without per-staff overrides or add-ons: what
+	 * a front-desk booking of the service needs (ADR-069).
+	 *
+	 * @param ServiceProduct $product Service.
+	 */
+	public static function service_spec( ServiceProduct $product ): ServiceSpec {
+		$spec = new ServiceSpec(
+			new ServiceTiming( max( 1, $product->get_duration() ) * MINUTE_IN_SECONDS ),
+			'0',
+			$product->get_buffer_before() * MINUTE_IN_SECONDS,
+			$product->get_buffer_after() * MINUTE_IN_SECONDS
+		);
+		/**
+		 * This filter is documented in src/Booking/SlotFinder.php
+		 *
+		 * @since 1.0.0
+		 */
+		$filtered = apply_filters(
+			'logicweft_salon/booking/service_spec',
+			$spec,
+			$product,
+			array(
+				'service' => $product->get_id(),
+				'variant' => 0,
+				'addons'  => array(),
+			)
+		);
+		return self::spec_or( $filtered, $spec );
 	}
 
 	/**

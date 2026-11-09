@@ -9,6 +9,7 @@ import { Confirm, Done } from './Confirm';
 import { Time, type Choice } from './Time';
 import { Manage } from './Manage';
 import { parseFragment, parseRebook, type ManageKey } from './manageLink';
+import { mergeOptions, type Options } from './addons/registry';
 
 /**
  * The booking widget's frame (plan B1): three-step header and the step body. B2–B4 fill the steps (services,
@@ -31,6 +32,9 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
   const [category, setCategory] = useState(mount.category);
   const [basket, setBasket] = useState<BasketLine[]>([]);
   const [choice, setChoice] = useState<Choice | null>(null);
+  // An add-on's choices for this booking (ADR-070 §7), sent with the search and the booking.
+  const [addonOptions, setAddonOptions] = useState<Options>({});
+  const changeOptions = useCallback((change: Options) => setAddonOptions((current) => mergeOptions(current, change)), []);
   const [booked, setBooked] = useState<{ booked: Booked; name: string; timezone: string } | null>(null);
   const [query] = useState(() => parseQuery(window.location.search));
   const [rebookStaff, setRebookStaff] = useState(query.staff);
@@ -100,6 +104,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
               setManageKey(null);
               setBooked(null);
               setBasket([]);
+              setAddonOptions({});
               setChoice(null);
               setStep(0);
             }}
@@ -156,6 +161,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
             onBasket={(next) => {
               setBasket(next);
               setChoice(null);
+              setAddonOptions({});
             }}
           />
         )}
@@ -168,6 +174,8 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
             choice={choice}
             onChoice={setChoice}
             initialStaff={rebookStaff}
+            addonOptions={addonOptions}
+            setAddonOptions={changeOptions}
           />
         )}
         {step === 2 && menu && totals && choice && !booked && (
@@ -193,6 +201,8 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
               setChoice(null);
               setStep(1);
             }}
+            addonOptions={addonOptions}
+            setAddonOptions={changeOptions}
           />
         )}
         {step === 2 && menu && booked && (
@@ -206,6 +216,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
             onAgain={() => {
               setBooked(null);
               setBasket([]);
+              setAddonOptions({});
               setChoice(null);
               setStep(0);
             }}

@@ -24,15 +24,15 @@ interface SlotCacheStore {
 	 * A cached value, or null on a miss.
 	 *
 	 * @param string $key Key.
-	 * @return array<int, array{start: int, end: int, staff: int[]}>|null
+	 * @return array<int, array{start: int, end: int, staff: int[], resources?: int[]}>|null
 	 */
 	public function get( string $key ): ?array;
 
 	/**
 	 * Stores a value.
 	 *
-	 * @param string                                                $key   Key.
-	 * @param array<int, array{start: int, end: int, staff: int[]}> $value Rows.
+	 * @param string                                                                   $key   Key.
+	 * @param array<int, array{start: int, end: int, staff: int[], resources?: int[]}> $value Rows.
 	 */
 	public function set( string $key, array $value ): void;
 }

@@ -3,6 +3,8 @@ import { Button, useClasses } from '@logicweft/wc-ops-core-ui/components';
 import { format, type TimeLabels } from './config';
 import type { BasketLine } from './menu';
 import { addDays, fetchSlots, formatDate, formatTime, initials, type Slot, type Slots, WEEK } from './slots';
+import type { Options } from './addons/registry';
+import { Slot as AddonSlot } from './addons/Slot';
 
 /** The client's pick in step 2: a slot and the stylist it shows for. */
 export interface Choice {
@@ -13,6 +15,8 @@ export interface Choice {
   staff: number;
   /** The location's IANA zone, for showing the time. */
   timezone: string;
+  /** An add-on's data from its own search (ADR-070), for its confirm-step slot. */
+  extra?: Slots['extra'];
 }
 
 /**
@@ -27,6 +31,8 @@ export function Time({
   choice,
   onChoice,
   initialStaff = 0,
+  addonOptions = {},
+  setAddonOptions = () => undefined,
 }: {
   restRoot: string;
   locale: string;
@@ -36,6 +42,9 @@ export function Time({
   onChoice: (choice: Choice | null) => void;
   /** Stylist picked up front (a rebooking); 0 for anyone. */
   initialStaff?: number;
+  /** An add-on's choices, sent with the search (ADR-070 §7). */
+  addonOptions?: Options;
+  setAddonOptions?: (change: Options) => void;
 }) {
   const cx = useClasses();
   const [staff, setStaff] = useState(initialStaff);
@@ -43,12 +52,18 @@ export function Time({
   const [day, setDay] = useState('');
   const [data, setData] = useState<Slots | null>(null);
   const [failed, setFailed] = useState(false);
+  const optionsKey = JSON.stringify(addonOptions);
+  // A choice made before the options changed may no longer be offered.
+  const changeOptions = (change: Options) => {
+    setAddonOptions(change);
+    onChoice(null);
+  };
 
   const load = useCallback(
     (signal?: AbortSignal) => {
       setFailed(false);
       setData(null);
-      fetchSlots(restRoot, basket, staff, from, signal)
+      fetchSlots(restRoot, basket, staff, from, signal, JSON.parse(optionsKey) as Options)
         .then((slots) => {
           setData(slots);
           const first = slots.days.find((d) => d.slots.length > 0);
@@ -60,7 +75,7 @@ export function Time({
           if (!(error instanceof DOMException && error.name === 'AbortError')) setFailed(true);
         });
     },
-    [restRoot, basket, staff, from],
+    [restRoot, basket, staff, from, optionsKey],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -126,6 +141,7 @@ export function Time({
         </p>
       </section>
 
+      <AddonSlot name="time.options" props={{ basket, options: addonOptions, setOptions: changeOptions, locale }} />
       {failed && (
         <div className={cx('booking__state')} role="alert">
           <p className={cx('body')}>{labels.loadError}</p>
@@ -190,8 +206,24 @@ export function Time({
             )}
           </h3>
           {current.slots.length === 0 ? (
-            <p className={cx('body', 'muted')}>{labels.noSlots}</p>
+            <>
+              <p className={cx('body', 'muted')}>{labels.noSlots}</p>
+              <AddonSlot name="time.empty" props={{ basket, options: addonOptions, setOptions: changeOptions, locale, slots: data, day: current }} />
+            </>
           ) : (
+            <AddonSlot
+              name="time.picker"
+              props={{
+                basket,
+                options: addonOptions,
+                setOptions: setAddonOptions,
+                locale,
+                slots: data,
+                day: current,
+                choice,
+                choose: (slot: Slot) => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone, extra: data.extra }),
+              }}
+              fallback={
             <div className={cx('booking__slots')} role="group" aria-labelledby="lws-booking-times">
               {current.slots.map((slot) => {
                 const time = formatTime(slot.start, locale, data.timezone);
@@ -204,13 +236,15 @@ export function Time({
                     // One service with "Anyone": the slot lists everyone free, and the server picks one by the
                     // salon's rule when it books (ADR-018), so the label names no one.
                     aria-label={format(labels.slotWith, time, labelOf(slot))}
-                    onClick={() => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone })}
+                    onClick={() => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone, extra: data.extra })}
                   >
                     {time}
                   </button>
                 );
               })}
             </div>
+              }
+            />
           )}
           {choice && (
             <p className={cx('caption', 'muted')} aria-live="polite">

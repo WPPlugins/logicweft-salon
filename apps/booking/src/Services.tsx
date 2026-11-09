@@ -37,6 +37,9 @@ export function Services({
       onBasket([...basket, { service: service.id, variant: service.variants[0]?.id ?? 0, addons: [] }]);
     }
   };
+  // A service booked on its own takes the basket alone, either way round (ADR-069 §6).
+  const lone = menu.services.find((s) => s.alone && basket.some((l) => l.service === s.id));
+  const blocked = (service: Service) => (lone !== undefined && lone.id !== service.id) || (!!service.alone && basket.length > 0 && lone?.id !== service.id);
   const update = (id: number, change: Partial<BasketLine>) =>
     onBasket(basket.map((l) => (l.service === id ? { ...l, ...change } : l)));
 
@@ -69,8 +72,10 @@ export function Services({
                 format(labels.minutes, duration),
                 service.from && !variant ? format(labels.fromPrice, formatAmount(service.fromPrice, menu.currency)) : '',
                 service.staff.length > 0 ? format(labels.withStaff, service.staff.join(', ')) : labels.anyStylist,
+                service.alone ? (labels.alone ?? '') : '',
                 service.description,
               ].filter(Boolean);
+              const locked = !line && blocked(service);
               return (
                 <li key={service.id} className={cx('booking__service', line && 'booking__service--added')}>
                   <div className={cx('booking__service-row')}>
@@ -96,12 +101,14 @@ export function Services({
                         variant="secondary"
                         aria-pressed="false"
                         aria-label={format(labels.addLabel, service.name)}
+                        disabled={locked}
                         onClick={() => toggle(service)}
                       >
                         {labels.add}
                       </Button>
                     )}
                   </div>
+                  {locked && service.alone && <p className={cx('caption', 'muted')}>{labels.aloneBlocked}</p>}
                   {line && service.variants.length > 1 && (
                     <div className={cx('booking__variants')} role="group" aria-label={`${service.name}: ${labels.variant}`}>
                       {service.variants.map((v) => (
@@ -144,6 +151,11 @@ export function Services({
         </section>
       ))}
       {basket.length === 0 && <Badge tone="info-soft">{labels.basketEmpty}</Badge>}
+      {lone && labels.aloneInBasket && (
+        <p className={cx('caption', 'muted')} role="status">
+          {format(labels.aloneInBasket, lone.name)}
+        </p>
+      )}
     </div>
   );
 }

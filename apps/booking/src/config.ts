@@ -150,6 +150,10 @@ export interface TimeLabels {
 
 /** Step 1 (plan B2). Patterns carry `%s`/`%d` placeholders that `format()` fills. */
 export interface ServiceLabels {
+  /** Team and room services are booked on their own (ADR-069 §6). */
+  alone?: string;
+  aloneBlocked?: string;
+  aloneInBasket?: string;
   categories: string;
   all: string;
   add: string;

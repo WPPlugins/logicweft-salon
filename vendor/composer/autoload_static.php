@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
+class ComposerStaticInit60d03a02e6c849ebb137ac62948468a2
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -46,14 +46,18 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Appointments\\Appointment' => __DIR__ . '/../..' . '/src/Appointments/Appointment.php',
         'LogicWeft\\Salon\\Appointments\\AppointmentItem' => __DIR__ . '/../..' . '/src/Appointments/AppointmentItem.php',
         'LogicWeft\\Salon\\Appointments\\AppointmentRepository' => __DIR__ . '/../..' . '/src/Appointments/AppointmentRepository.php',
+        'LogicWeft\\Salon\\Appointments\\BookingPlan' => __DIR__ . '/../..' . '/src/Appointments/BookingPlan.php',
         'LogicWeft\\Salon\\Appointments\\DayLocked' => __DIR__ . '/../..' . '/src/Appointments/DayLocked.php',
         'LogicWeft\\Salon\\Appointments\\InvalidTransition' => __DIR__ . '/../..' . '/src/Appointments/InvalidTransition.php',
+        'LogicWeft\\Salon\\Appointments\\PlannedAppointment' => __DIR__ . '/../..' . '/src/Appointments/PlannedAppointment.php',
         'LogicWeft\\Salon\\Appointments\\StaleStatus' => __DIR__ . '/../..' . '/src/Appointments/StaleStatus.php',
         'LogicWeft\\Salon\\Appointments\\StatusMachine' => __DIR__ . '/../..' . '/src/Appointments/StatusMachine.php',
         'LogicWeft\\Salon\\Booking\\Booker' => __DIR__ . '/../..' . '/src/Booking/Booker.php',
         'LogicWeft\\Salon\\Booking\\BookingApp' => __DIR__ . '/../..' . '/src/Booking/BookingApp.php',
         'LogicWeft\\Salon\\Booking\\BookingBlock' => __DIR__ . '/../..' . '/src/Booking/BookingBlock.php',
+        'LogicWeft\\Salon\\Booking\\BookingOptions' => __DIR__ . '/../..' . '/src/Booking/BookingOptions.php',
         'LogicWeft\\Salon\\Booking\\BookingRefused' => __DIR__ . '/../..' . '/src/Booking/BookingRefused.php',
+        'LogicWeft\\Salon\\Booking\\BookingRequest' => __DIR__ . '/../..' . '/src/Booking/BookingRequest.php',
         'LogicWeft\\Salon\\Booking\\CalendarLinks' => __DIR__ . '/../..' . '/src/Booking/CalendarLinks.php',
         'LogicWeft\\Salon\\Booking\\Confirmation' => __DIR__ . '/../..' . '/src/Booking/Confirmation.php',
         'LogicWeft\\Salon\\Booking\\LeadTime' => __DIR__ . '/../..' . '/src/Booking/LeadTime.php',
@@ -63,6 +67,7 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Booking\\ServiceMenu' => __DIR__ . '/../..' . '/src/Booking/ServiceMenu.php',
         'LogicWeft\\Salon\\Booking\\Showcase' => __DIR__ . '/../..' . '/src/Booking/Showcase.php',
         'LogicWeft\\Salon\\Booking\\SlotFinder' => __DIR__ . '/../..' . '/src/Booking/SlotFinder.php',
+        'LogicWeft\\Salon\\Booking\\SlotRequest' => __DIR__ . '/../..' . '/src/Booking/SlotRequest.php',
         'LogicWeft\\Salon\\Booking\\StoreApiBooking' => __DIR__ . '/../..' . '/src/Booking/StoreApiBooking.php',
         'LogicWeft\\Salon\\Clients\\AllergyCipher' => __DIR__ . '/../..' . '/src/Clients/AllergyCipher.php',
         'LogicWeft\\Salon\\Clients\\Client' => __DIR__ . '/../..' . '/src/Clients/Client.php',
@@ -111,6 +116,7 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Operator\\MyDay' => __DIR__ . '/../..' . '/src/Operator/MyDay.php',
         'LogicWeft\\Salon\\Operator\\MyDayController' => __DIR__ . '/../..' . '/src/Operator/MyDayController.php',
         'LogicWeft\\Salon\\Operator\\MyDayRules' => __DIR__ . '/../..' . '/src/Operator/MyDayRules.php',
+        'LogicWeft\\Salon\\Operator\\NotFree' => __DIR__ . '/../..' . '/src/Operator/NotFree.php',
         'LogicWeft\\Salon\\Operator\\OrderTotals' => __DIR__ . '/../..' . '/src/Operator/OrderTotals.php',
         'LogicWeft\\Salon\\Operator\\ProductSearch' => __DIR__ . '/../..' . '/src/Operator/ProductSearch.php',
         'LogicWeft\\Salon\\Operator\\Push\\HostCheck' => __DIR__ . '/../..' . '/src/Operator/Push/HostCheck.php',
@@ -121,6 +127,7 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Operator\\QueueRepository' => __DIR__ . '/../..' . '/src/Operator/QueueRepository.php',
         'LogicWeft\\Salon\\Operator\\QueueRules' => __DIR__ . '/../..' . '/src/Operator/QueueRules.php',
         'LogicWeft\\Salon\\Operator\\Screens' => __DIR__ . '/../..' . '/src/Operator/Screens.php',
+        'LogicWeft\\Salon\\Operator\\TeamLabels' => __DIR__ . '/../..' . '/src/Operator/TeamLabels.php',
         'LogicWeft\\Salon\\Operator\\TodayBoard' => __DIR__ . '/../..' . '/src/Operator/TodayBoard.php',
         'LogicWeft\\Salon\\Operator\\TodayController' => __DIR__ . '/../..' . '/src/Operator/TodayController.php',
         'LogicWeft\\Salon\\Operator\\TodayRules' => __DIR__ . '/../..' . '/src/Operator/TodayRules.php',
@@ -136,6 +143,7 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Qr\\ReedSolomon' => __DIR__ . '/../..' . '/src/Qr/ReedSolomon.php',
         'LogicWeft\\Salon\\Requirements' => __DIR__ . '/../..' . '/src/Requirements.php',
         'LogicWeft\\Salon\\Resources\\ResourceRepository' => __DIR__ . '/../..' . '/src/Resources/ResourceRepository.php',
+        'LogicWeft\\Salon\\Resources\\ResourceRow' => __DIR__ . '/../..' . '/src/Resources/ResourceRow.php',
         'LogicWeft\\Salon\\Rest\\ManageController' => __DIR__ . '/../..' . '/src/Rest/ManageController.php',
         'LogicWeft\\Salon\\Rest\\QuoteController' => __DIR__ . '/../..' . '/src/Rest/QuoteController.php',
         'LogicWeft\\Salon\\Rest\\RateLimit' => __DIR__ . '/../..' . '/src/Rest/RateLimit.php',
@@ -207,14 +215,15 @@ class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
         'LogicWeft\\Salon\\Staff\\StaffRepository' => __DIR__ . '/../..' . '/src/Staff/StaffRepository.php',
         'LogicWeft\\Salon\\Storage\\MysqlScheduleRepository' => __DIR__ . '/../..' . '/src/Storage/MysqlScheduleRepository.php',
         'LogicWeft\\Salon\\Storage\\SlotCacheStore' => __DIR__ . '/../..' . '/src/Storage/SlotCacheStore.php',
+        'LogicWeft\\Salon\\Waitlist\\WaitlistRepository' => __DIR__ . '/../..' . '/src/Waitlist/WaitlistRepository.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit60d03a02e6c849ebb137ac62948468a2::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit60d03a02e6c849ebb137ac62948468a2::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit60d03a02e6c849ebb137ac62948468a2::$classMap;
 
         }, null, ClassLoader::class);
     }

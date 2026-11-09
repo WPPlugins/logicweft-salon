@@ -221,8 +221,21 @@ final class CalendarController {
 		if ( null !== $refused ) {
 			return $refused;
 		}
+		// A team service keeps its assisting stylists (the old lead takes the place of one dragged in to lead), and
+		// each of them, and the room, must be free at the new time too (ADR-069).
+		$assists = array_map( static fn( $item ): int => $stylist->id === (int) $item->staff_id ? (int) $appointment->staff_id : (int) $item->staff_id, $appointment->assists );
+		foreach ( $assists as $assist ) {
+			$member  = ( new StaffRepository() )->find( $assist );
+			$refused = null === $member ? null : self::refused( $view->fit( $member, $start, $minutes, $appointment->id ) );
+			if ( null !== $refused ) {
+				return $refused;
+			}
+		}
+		if ( ! $view->room_free( $appointment, $start, $minutes ) ) {
+			return self::error( 'logicweft_salon_room_taken', __( 'The room or device is booked at that time.', 'logicweft-salon' ), 409 );
+		}
 		try {
-			$moved = $repository->reschedule( $appointment, $start, $stylist->id );
+			$moved = $repository->reschedule( $appointment, $start, $stylist->id, array() === $assists ? null : $assists );
 		} catch ( DayLocked ) {
 			return DayLock::error();
 		} catch ( StaleStatus ) {
@@ -279,6 +292,8 @@ final class CalendarController {
 			return DayLock::error();
 		} catch ( InvalidArgumentException ) {
 			return self::error( 'logicweft_salon_not_offered', __( 'That stylist does not offer this service.', 'logicweft-salon' ), 422 );
+		} catch ( NotFree $e ) {
+			return self::error( 'logicweft_salon_not_free', $e->getMessage(), 409 );
 		} catch ( Throwable ) {
 			return self::error( 'logicweft_salon_not_saved', __( 'The booking could not be saved. Try again.', 'logicweft-salon' ), 500 );
 		}

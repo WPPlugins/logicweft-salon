@@ -28,6 +28,8 @@ export interface Service {
   image: string;
   variants: Variant[];
   addons: number[];
+  /** Booked on its own: it needs a team or a room, and the engine chains neither (ADR-069 §6). */
+  alone?: boolean;
 }
 
 export interface Addon {

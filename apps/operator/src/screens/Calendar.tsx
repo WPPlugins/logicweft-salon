@@ -26,6 +26,12 @@ export interface Stylist {
 export interface Block {
   id: number;
   staffId: number | null;
+  /** Every stylist of a team service, lead first (ADR-069). */
+  staffIds?: number[];
+  /** The room or device the booking holds, and its name. */
+  resourceId?: number | null;
+  room?: string;
+  team?: string[];
   status: string;
   source: string;
   date: string;
@@ -52,8 +58,44 @@ export interface CalendarData {
   location: { id: number; name: string };
   latestSeq: number;
   staff: Stylist[];
+  /** Time an add-on holds (a class session), drawn read-only (ADR-070 §6). */
+  extraBlocks?: HeldBlock[];
+  /** Active rooms and devices; the Rooms view is offered only when there are some. */
+  resources?: { id: number; name: string; type: string }[];
   appointments: Block[];
 }
+
+export interface HeldBlock {
+  id: string;
+  date: string;
+  start: number;
+  end: number;
+  staffIds: number[];
+  resourceId: number | null;
+  title: string;
+  meta: string;
+  tone: 'info' | 'success' | 'warning' | 'danger';
+}
+
+/** An add-on's read-only block in a column. */
+function Held({ block, top }: { block: HeldBlock; top: (minute: number) => number }) {
+  return (
+    <span
+      className={`lws-cal-appt lws-cal-held lws-cal-held--${block.tone}`}
+      style={{ top: top(block.start), height: Math.max(24, (block.end - block.start) * PX - 2) }}
+      role="note"
+    >
+      <span className="lws-cal-appt-time">{block.title}</span>
+      {block.meta && <span className="lws-cal-appt-meta">{block.meta}</span>}
+    </span>
+  );
+}
+
+/** Whether a stylist works on a booking: they lead it or assist on it. */
+export const worksOn = (block: Block, staff: number): boolean => block.staffId === staff || (block.staffIds ?? []).includes(staff);
+
+/** A block's second line: its services and, when it holds one, its room. */
+const meta = (block: Block): string => [block.services.join(', '), block.room ?? ''].filter(Boolean).join(' · ');
 
 /** Pixels per minute in the day grid (an hour is 96px, so a 15-minute slot is a 24px band). */
 export const PX = 1.6;
@@ -111,7 +153,7 @@ interface Drag {
  * view as seven compact days. Live through the core change feed; read-only while offline.
  */
 export function Calendar({ config }: { config: Config }) {
-  const [view, setView] = useState<'day' | 'week'>('day');
+  const [view, setView] = useState<'day' | 'week' | 'rooms'>('day');
   const [date, setDate] = useState<string | null>(null);
   const [data, setData] = useState<CalendarData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -226,10 +268,11 @@ export function Calendar({ config }: { config: Config }) {
       <SegmentedControl
         label={t(config, 'calView')}
         value={view}
-        onChange={(id) => setView(id === 'week' ? 'week' : 'day')}
+        onChange={(id) => setView(id === 'week' ? 'week' : id === 'rooms' ? 'rooms' : 'day')}
         items={[
           { id: 'day', label: t(config, 'calDay') },
           { id: 'week', label: t(config, 'calWeek') },
+          ...((data?.resources ?? []).length > 0 ? [{ id: 'rooms', label: t(config, 'calRooms') }] : []),
         ]}
       />
     </header>
@@ -265,9 +308,11 @@ export function Calendar({ config }: { config: Config }) {
       {!online && <Alert tone="warn" title={t(config, 'offline')} description={t(config, 'calOfflineHint')} />}
       {notice && <Alert tone={notice.tone} title={notice.text} />}
       {error && online && <Alert tone="danger" title={t(config, 'calLoadError')} description={error} />}
-      {data.staff.length === 0 ? (
+      {view === 'rooms' && (data.resources ?? []).length > 0 ? (
+        <RoomGrid config={config} data={data} onSelect={setSelected} />
+      ) : data.staff.length === 0 ? (
         <Alert title={t(config, 'calNoStaff')} description={t(config, 'calNoStaffText')} />
-      ) : view === 'day' ? (
+      ) : view !== 'week' ? (
         <DayGrid
           config={config}
           data={data}
@@ -288,7 +333,7 @@ export function Calendar({ config }: { config: Config }) {
           }}
         />
       )}
-      {view === 'day' && data.staff.length > 0 && <p className="lws-muted lws-cal-hint">{t(config, editable ? 'calHint' : 'calOfflineHint')}</p>}
+      {view !== 'week' && data.staff.length > 0 && <p className="lws-muted lws-cal-hint">{t(config, editable ? 'calHint' : 'calOfflineHint')}</p>}
       {draft && (
         <BookingSheet
           config={config}
@@ -384,7 +429,7 @@ function DayGrid({
       <div className="lws-cal-grid" style={{ gridTemplateColumns: `76px repeat(${data.staff.length}, minmax(160px, 1fr))` }}>
         <div className="lws-cal-corner" />
         {data.staff.map((s) => {
-          const count = blocks.filter((b) => b.staffId === s.id).length;
+          const count = blocks.filter((b) => worksOn(b, s.id)).length;
           const off = (s.days[date]?.work.length ?? 0) === 0;
           return (
             <div key={s.id} className="lws-cal-staff">
@@ -408,7 +453,7 @@ function DayGrid({
         </div>
         {data.staff.map((s) => {
           const day = s.days[date];
-          const mine = blocks.filter((b) => b.staffId === s.id);
+          const mine = blocks.filter((b) => worksOn(b, s.id));
           const preview = drag?.moved && drag.target?.staff === s.id ? drag.target : null;
           return (
             <div
@@ -444,15 +489,20 @@ function DayGrid({
               {data.today === date && data.nowMinute >= open && data.nowMinute < close && (
                 <span className="lws-cal-now" style={{ top: top(data.nowMinute) }} aria-hidden="true" />
               )}
+              {(data.extraBlocks ?? [])
+                .filter((x) => x.date === date && x.staffIds.includes(s.id))
+                .map((x) => (
+                  <Held key={x.id} block={x} top={top} />
+                ))}
               {mine.map((b) => (
                 <button
                   key={b.id}
                   type="button"
                   className={`lws-cal-appt lws-cal-appt--${tone(b.status)}`}
                   data-dragging={drag?.block.id === b.id && drag.moved ? 'true' : undefined}
-                  data-movable={editable && b.movable ? 'true' : undefined}
+                  data-movable={editable && b.movable && b.staffId === s.id ? 'true' : undefined}
                   style={{ top: top(b.start), height: Math.max(24, (b.end - b.start) * PX - 2) }}
-                  onPointerDown={(event) => down(event, b)}
+                  onPointerDown={(event) => (b.staffId === s.id ? down(event, b) : undefined)}
                   onPointerMove={moveTo}
                   onPointerUp={(event) => up(event, b)}
                   onPointerCancel={() => setDrag(null)}
@@ -466,7 +516,7 @@ function DayGrid({
                   <span className="lws-cal-appt-time">
                     {b.time} {b.client || t(config, 'walkInClient')}
                   </span>
-                  <span className="lws-cal-appt-meta">{b.services.join(', ')}</span>
+                  <span className="lws-cal-appt-meta">{meta(b)}</span>
                 </button>
               ))}
               {preview && drag && (
@@ -481,6 +531,74 @@ function DayGrid({
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Rooms view (ADR-069): one column per active room or device for the day, with the bookings that hold it. Moving and
+ * adding stay in the stylists' view, where the fit check runs; a tap opens the booking.
+ */
+function RoomGrid({ config, data, onSelect }: { config: Config; data: CalendarData; onSelect: (block: Block) => void }) {
+  const { open, close, date } = data;
+  const rooms = data.resources ?? [];
+  const height = (close - open) * PX;
+  const hours: number[] = [];
+  for (let m = Math.ceil(open / 60) * 60; m < close; m += 60) hours.push(m);
+  const top = (minute: number) => (minute - open) * PX;
+  const blocks = data.appointments.filter((a) => a.date === date);
+  return (
+    <div className="lws-cal-scroll">
+      <div className="lws-cal-grid" style={{ gridTemplateColumns: `76px repeat(${rooms.length}, minmax(160px, 1fr))` }}>
+        <div className="lws-cal-corner" />
+        {rooms.map((r) => (
+          <div key={r.id} className="lws-cal-staff">
+            <span>
+              <span className="lws-cal-name">{r.name}</span>
+              <br />
+              <span className="lws-muted">{fill(t(config, 'calBooked'), blocks.filter((b) => b.resourceId === r.id).length)}</span>
+            </span>
+          </div>
+        ))}
+        <div className="lws-cal-hours" style={{ height }} aria-hidden="true">
+          {hours.map((m) => (
+            <span key={m} className="lws-cal-hour" style={{ top: top(m) }}>
+              {clock(config.locale, m)}
+            </span>
+          ))}
+        </div>
+        {rooms.map((r) => (
+          <div key={r.id} className="lws-cal-col" style={{ height }} data-resource={r.id} aria-label={r.name} role="group">
+            {hours.map((m) => (
+              <span key={m} className="lws-cal-line" style={{ top: top(m) }} aria-hidden="true" />
+            ))}
+            {data.today === date && data.nowMinute >= open && data.nowMinute < close && (
+              <span className="lws-cal-now" style={{ top: top(data.nowMinute) }} aria-hidden="true" />
+            )}
+            {(data.extraBlocks ?? [])
+              .filter((x) => x.date === date && x.resourceId === r.id)
+              .map((x) => (
+                <Held key={x.id} block={x} top={top} />
+              ))}
+            {blocks
+              .filter((b) => b.resourceId === r.id)
+              .map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  className={`lws-cal-appt lws-cal-appt--${tone(b.status)}`}
+                  style={{ top: top(b.start), height: Math.max(24, (b.end - b.start) * PX - 2) }}
+                  onClick={() => onSelect(b)}
+                >
+                  <span className="lws-cal-appt-time">
+                    {b.time} {b.client || t(config, 'walkInClient')}
+                  </span>
+                  <span className="lws-cal-appt-meta">{[b.services.join(', '), (b.team ?? []).join(', ')].filter(Boolean).join(' · ')}</span>
+                </button>
+              ))}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -512,7 +630,7 @@ function WeekGrid({ config, data, onOpen }: { config: Config; data: CalendarData
               </Button>
               {data.staff.map((s) => {
                 const hours = s.days[d.date];
-                const mine = list.filter((a) => a.staffId === s.id);
+                const mine = list.filter((a) => worksOn(a, s.id));
                 const off = (hours?.work.length ?? 0) === 0;
                 const away = (hours?.leave.length ?? 0) > 0;
                 return (
@@ -653,7 +771,7 @@ function MoveSheet({
   const times: number[] = [];
   for (let m = data.open; m + length <= data.close; m += SNAP) times.push(m);
   const stylist = data.staff.find((s) => s.id === staff);
-  const others = data.appointments.filter((a) => a.staffId === staff && a.date === block.date && a.id !== block.id);
+  const others = data.appointments.filter((a) => worksOn(a, staff) && a.date === block.date && a.id !== block.id);
   const canMove = editable && block.movable;
   return (
     <Sheet

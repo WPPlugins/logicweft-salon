@@ -519,7 +519,7 @@ final class Notifications {
 			self::REMINDER_FIRST  => __( 'Hi {client_name}, this is a reminder of your appointment.', 'logicweft-salon' ) . "\n\n" . $details . "\n\n{policy}\n\n" . $manage,
 			self::REMINDER_SECOND => __( 'Hi {client_name}, we look forward to seeing you soon.', 'logicweft-salon' ) . "\n\n" . $details . "\n\n" . $manage,
 			self::RESCHEDULED     => __( 'Hi {client_name}, your appointment has a new time.', 'logicweft-salon' ) . "\n\n" . $details . "\n\n" . $manage,
-			self::CANCELLED       => __( 'Hi {client_name}, your {service} on {date} at {time} is cancelled. We hope to see you another time.', 'logicweft-salon' ),
+			self::CANCELLED       => __( 'Hi {client_name}, your {service} on {date} at {time} is cancelled. We hope to see you another time. {reason}', 'logicweft-salon' ),
 			self::CHAIR_READY     => __( 'Hi {client_name}, {staff} is ready for you now. Please come to the front desk.', 'logicweft-salon' ),
 			self::RUNNING_LATE    => __( 'Hi {client_name}, we are running about {minutes_late} minutes late. Your {time} appointment will start a little later. Sorry for the wait.', 'logicweft-salon' ),
 		);
@@ -547,6 +547,8 @@ final class Notifications {
 			'manage_url'   => home_url( '/' ),
 			'policy'       => '',
 			'minutes_late' => '15',
+			/* translators: %s: an example of why a salon declined a booking. */
+			'reason'       => sprintf( __( 'Reason: %s', 'logicweft-salon' ), __( 'The stylist is away that day.', 'logicweft-salon' ) ),
 		);
 		$samples += self::extra_fields( null, array_keys( $samples ) );
 		foreach ( $samples as $name => $sample ) {
@@ -555,7 +557,7 @@ final class Notifications {
 	}
 
 	/** The plugin's own merge field names, which an add-on cannot replace. */
-	private const OWN_FIELDS = array( 'client_name', 'service', 'staff', 'date', 'time', 'location', 'address', 'where', 'manage_url', 'policy', 'minutes_late', 'day' );
+	private const OWN_FIELDS = array( 'client_name', 'service', 'staff', 'date', 'time', 'location', 'address', 'where', 'manage_url', 'policy', 'minutes_late', 'day', 'reason' );
 
 	/**
 	 * Merge fields an add-on adds: with no appointment, a sample value per name (for the template editor and
@@ -761,8 +763,9 @@ final class Notifications {
 				$services[] = wp_specialchars_decode( $product->get_name(), ENT_QUOTES );
 			}
 		}
-		$staff = null === $appointment->staff_id ? null : ( new StaffRepository() )->find( $appointment->staff_id );
-		$order = wc_get_order( $appointment->order_id );
+		$staff  = null === $appointment->staff_id ? null : ( new StaffRepository() )->find( $appointment->staff_id );
+		$order  = wc_get_order( $appointment->order_id );
+		$reason = StatusMachine::CANCELLED === $appointment->status ? AppointmentRepository::reason( $appointment ) : '';
 		return array(
 			'service'    => implode( ', ', array_unique( $services ) ),
 			'staff'      => null === $staff ? __( 'your stylist', 'logicweft-salon' ) : $staff->display_name,
@@ -774,6 +777,9 @@ final class Notifications {
 			'manage_url' => $order instanceof WC_Order ? ManageLink::url( $order ) : '',
 			'policy'     => trim( (string) Settings::get( Settings::BOOKING_POLICY_TEXT ) ),
 			'day'        => $appointment->start_at->setTimezone( $zone )->format( 'Y-m-d' ),
+			// The salon's reason for a decline or cancellation, when it gave one (ADR-071).
+			/* translators: %s: why the salon declined or cancelled. */
+			'reason'     => '' === $reason ? '' : sprintf( __( 'Reason: %s', 'logicweft-salon' ), $reason ),
 		) + self::extra_fields( $appointment, array() );
 	}
 

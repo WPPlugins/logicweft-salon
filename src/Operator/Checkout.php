@@ -61,7 +61,7 @@ final class Checkout {
 	}
 
 	/**
-	 * Today's finished, unpaid appointments at a location, earliest first.
+	 * Today's finished, unpaid appointments at a location, earliest first, one per order.
 	 *
 	 * @param Location $location Location.
 	 * @return array<int, array<string, mixed>>
@@ -70,10 +70,13 @@ final class Checkout {
 		$zone  = $location->zone( wp_timezone() );
 		$start = ( new DateTimeImmutable( 'today', $zone ) )->setTimezone( new DateTimeZone( 'UTC' ) );
 		$open  = array();
+		$seen  = array();
 		foreach ( $this->appointments->starting_between( $location->id, $start, $start->modify( '+1 day' ) ) as $appointment ) {
-			if ( M::FINISHED === $appointment->status ) {
-				$ticket = $this->ticket( $appointment );
-				$open[] = array_intersect_key( $ticket, array_flip( array( 'id', 'client', 'staff', 'time', 'dueText' ) ) );
+			// A party shares one order: its ticket is listed once, and paying it pays every finished guest (ADR-070 §8).
+			if ( M::FINISHED === $appointment->status && ! isset( $seen[ $appointment->order_id ] ) ) {
+				$seen[ $appointment->order_id ] = true;
+				$ticket                         = $this->ticket( $appointment );
+				$open[]                         = array_intersect_key( $ticket, array_flip( array( 'id', 'client', 'staff', 'time', 'dueText' ) ) );
 			}
 		}
 		return $open;

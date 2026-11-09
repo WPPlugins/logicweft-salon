@@ -66,7 +66,7 @@ final class MyDay {
 		$next     = array();
 		foreach ( $list as $i => $appointment ) {
 			if ( $i !== $current && ! in_array( $appointment->status, MyDayRules::DONE, true ) ) {
-				$next[] = $this->row( $appointment, $zone );
+				$next[] = $this->row( $appointment, $zone, $staff->id );
 			}
 		}
 		return array(
@@ -81,7 +81,7 @@ final class MyDay {
 			),
 			'total'     => count( $list ),
 			'done'      => $done,
-			'current'   => null === $current ? null : $this->card( $list[ $current ], $zone ),
+			'current'   => null === $current ? null : $this->card( $list[ $current ], $zone, $staff->id ),
 			'next'      => $next,
 		);
 	}
@@ -91,10 +91,11 @@ final class MyDay {
 	 *
 	 * @param Appointment   $appointment Appointment.
 	 * @param \DateTimeZone $zone        Location zone.
+	 * @param int           $reader      The stylist reading My day, left out of "with" (0 for none).
 	 * @return array<string, mixed>
 	 */
-	public function card( Appointment $appointment, \DateTimeZone $zone ): array {
-		$row    = $this->row( $appointment, $zone );
+	public function card( Appointment $appointment, \DateTimeZone $zone, int $reader = 0 ): array {
+		$row    = $this->row( $appointment, $zone, $reader );
 		$client = null === $appointment->client_id ? null : $this->clients->find( $appointment->client_id );
 		$order  = wc_get_order( $appointment->order_id );
 		$notes  = array();
@@ -138,9 +139,11 @@ final class MyDay {
 	 *
 	 * @param Appointment   $appointment Appointment.
 	 * @param \DateTimeZone $zone        Location zone.
+	 * @param int           $reader      The stylist reading My day, left out of "with" (0 for none).
 	 * @return array<string, mixed>
 	 */
-	private function row( Appointment $appointment, \DateTimeZone $zone ): array {
+	private function row( Appointment $appointment, \DateTimeZone $zone, int $reader = 0 ): array {
+		$labels   = new TeamLabels();
 		$client   = null === $appointment->client_id ? null : $this->clients->find( $appointment->client_id );
 		$services = array();
 		foreach ( $appointment->items as $item ) {
@@ -158,6 +161,9 @@ final class MyDay {
 			'minutes'  => intdiv( $appointment->end_at->getTimestamp() - $appointment->start_at->getTimestamp(), 60 ),
 			'client'   => null === $client ? '' : $client->name,
 			'services' => $services,
+			// A team service: who else works on it; a room or device service: where (ADR-069).
+			'with'     => TeamLabels::join( $labels->names( $appointment, $reader ) ),
+			'room'     => $labels->room( $appointment ),
 			'action'   => MyDayRules::action( $appointment->status ),
 		);
 	}

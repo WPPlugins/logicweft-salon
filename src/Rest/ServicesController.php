@@ -155,6 +155,10 @@ final class ServicesController {
 							'price'       => $money,
 							'fromPrice'   => $money,
 							'from'        => array( 'type' => 'boolean' ),
+							'alone'       => array(
+								'description' => __( 'Booked on its own: a service that needs a team or a room.', 'logicweft-salon' ),
+								'type'        => 'boolean',
+							),
 							'staff'       => array(
 								'type'  => 'array',
 								'items' => $text,

@@ -14,15 +14,20 @@ use DateTimeZone;
 use InvalidArgumentException;
 use LogicWeft\Salon\Appointments\Appointment;
 use LogicWeft\Salon\Booking\Payment;
+use LogicWeft\Salon\Booking\SlotFinder;
 use LogicWeft\Salon\Appointments\AppointmentItem;
 use LogicWeft\Salon\Appointments\AppointmentRepository;
 use LogicWeft\Salon\Appointments\StatusMachine;
 use LogicWeft\Salon\Clients\ClientRepository;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Locations\Location;
 use LogicWeft\Salon\Products\ServiceProduct;
+use LogicWeft\Salon\Resources\ResourceRow;
+use LogicWeft\Salon\Resources\ResourceRepository;
 use LogicWeft\Salon\Scheduling\Interval;
 use LogicWeft\Salon\Staff\StaffProfile;
 use LogicWeft\Salon\Staff\StaffRepository;
+use LogicWeft\Salon\Storage\MysqlScheduleRepository;
 use WC_Product;
 
 /**
@@ -113,6 +118,20 @@ final class CalendarView {
 			}
 		}
 		[ $open, $close ] = CalendarRules::range( $work );
+		/**
+		 * Filters the calendar's extra blocks: time an add-on holds that is not an appointment, such as a class
+		 * session, drawn read-only in its stylists' and room's columns. Each block is `{id, date, start, end,
+		 * staffIds, resourceId, title, meta, tone}`: `id` a short key, `date` "Y-m-d", `start` and `end` minutes
+		 * after the date's midnight, `tone` one of info, success, warning or danger.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array  $blocks   Extra blocks, empty in Free.
+		 * @param int    $location Location.
+		 * @param string $from     First date, "Y-m-d".
+		 * @param int    $days     Number of dates.
+		 */
+		$extra = ExtensionData::calendar_blocks( apply_filters( 'logicweft_salon/calendar/blocks', array(), $location->id, $first->format( 'Y-m-d' ), $days ), array_column( $dates, 'date' ) );
 
 		return array(
 			'date'         => $first->format( 'Y-m-d' ),
@@ -130,7 +149,17 @@ final class CalendarView {
 			),
 			'latestSeq'    => $this->events->latest_seq( $location->id ),
 			'staff'        => $staff,
+			// Rooms and devices for the Rooms view; empty when the location has none, so the view is not offered (ADR-069).
+			'resources'    => array_map(
+				static fn( ResourceRow $row ): array => array(
+					'id'   => $row->id,
+					'name' => wp_specialchars_decode( $row->name, ENT_QUOTES ),
+					'type' => $row->type,
+				),
+				( new ResourceRepository() )->for_location( $location->id, true )
+			),
 			'appointments' => $list,
+			'extraBlocks'  => $extra,
 		);
 	}
 
@@ -152,20 +181,26 @@ final class CalendarView {
 				$services[] = $product->get_name();
 			}
 		}
+		$labels = new TeamLabels( $this->staff );
 		return array(
-			'id'       => $appointment->id,
-			'staffId'  => $appointment->staff_id,
-			'status'   => $appointment->status,
-			'source'   => $appointment->source,
-			'date'     => $start->format( 'Y-m-d' ),
-			'start'    => intdiv( $appointment->start_at->getTimestamp() - $midnight, 60 ),
-			'end'      => intdiv( $appointment->end_at->getTimestamp() - $midnight, 60 ),
-			'time'     => wp_date( (string) get_option( 'time_format' ), $appointment->start_at->getTimestamp(), $zone ),
-			'client'   => null === $client ? '' : $client->name,
-			'services' => $services,
-			'movable'  => CalendarRules::movable( $appointment->status ),
+			'id'         => $appointment->id,
+			'staffId'    => $appointment->staff_id,
+			// Every stylist on a team service, lead first, and the room or device it holds (ADR-069).
+			'staffIds'   => $appointment->team(),
+			'resourceId' => $appointment->room(),
+			'room'       => $labels->room( $appointment ),
+			'team'       => $labels->names( $appointment ),
+			'status'     => $appointment->status,
+			'source'     => $appointment->source,
+			'date'       => $start->format( 'Y-m-d' ),
+			'start'      => intdiv( $appointment->start_at->getTimestamp() - $midnight, 60 ),
+			'end'        => intdiv( $appointment->end_at->getTimestamp() - $midnight, 60 ),
+			'time'       => wp_date( (string) get_option( 'time_format' ), $appointment->start_at->getTimestamp(), $zone ),
+			'client'     => null === $client ? '' : $client->name,
+			'services'   => $services,
+			'movable'    => CalendarRules::movable( $appointment->status ),
 			// Only when an add-on describes payments: the calendar loads no orders otherwise.
-			'money'    => has_filter( 'logicweft_salon/payment/summary' ) ? Payment::summary( $appointment ) : null,
+			'money'      => has_filter( 'logicweft_salon/payment/summary' ) ? Payment::summary( $appointment ) : null,
 		);
 	}
 
@@ -226,7 +261,44 @@ final class CalendarView {
 				$busy[] = new Interval( $other->start_at->getTimestamp(), $other->end_at->getTimestamp() );
 			}
 		}
+		// What an add-on holds for the stylist (a class session they teach), ADR-070 §5.
+		array_push( $busy, ...( ( new MysqlScheduleRepository() )->extra( $stylist->location_id, $start->format( 'Y-m-d' ) )['staff'][ $stylist->id ] ?? array() ) );
 		return CalendarRules::fit( $day, $slot, $busy );
+	}
+
+	/**
+	 * Whether the room or device an appointment holds has a place left at a new time (it has none: true).
+	 *
+	 * @param Appointment       $appointment Appointment being moved.
+	 * @param DateTimeImmutable $start       New start.
+	 * @param int               $minutes     Duration.
+	 */
+	public function room_free( Appointment $appointment, DateTimeImmutable $start, int $minutes ): bool {
+		$room     = $appointment->room();
+		$resource = null === $room ? null : ( new ResourceRepository() )->find( $room );
+		if ( null === $resource ) {
+			return true;
+		}
+		$end = $start->modify( sprintf( '+%d minutes', $minutes ) );
+		return $resource->usable_at( $start ) && $this->holding( $resource->id, $appointment->location_id, $start, $end, $appointment->id ) < $resource->capacity;
+	}
+
+	/**
+	 * Places of a room or device taken during a time: bookings, and what an add-on holds (a class session).
+	 *
+	 * @param int               $resource_id Room or device.
+	 * @param int               $location_id Location.
+	 * @param DateTimeImmutable $start       Start, location time.
+	 * @param DateTimeImmutable $end         End.
+	 * @param int               $ignore      Appointment to leave out.
+	 */
+	private function holding( int $resource_id, int $location_id, DateTimeImmutable $start, DateTimeImmutable $end, int $ignore = 0 ): int {
+		$taken = $this->appointments->holding_resource( $resource_id, $start, $end, $ignore );
+		$slot  = new Interval( $start->getTimestamp(), $end->getTimestamp() );
+		foreach ( ( new MysqlScheduleRepository() )->extra( $location_id, $start->format( 'Y-m-d' ) )['resources'][ $resource_id ] ?? array() as $held ) {
+			$taken += $held->overlaps( $slot ) ? 1 : 0;
+		}
+		return $taken;
 	}
 
 	/**
@@ -241,6 +313,7 @@ final class CalendarView {
 	 * @param string            $name     Client name.
 	 * @throws InvalidArgumentException When the stylist does not offer the service.
 	 * @throws \LogicWeft\Salon\Appointments\DayLocked When that day is closed.
+	 * @throws NotFree When a team service has too few free stylists, or a room service no free room.
 	 */
 	public function book( Location $location, StaffProfile $stylist, ServiceProduct $service, DateTimeImmutable $start, string $source, string $phone, string $name ): Appointment {
 		$offered = array_map( static fn( array $s ): int => $s['id'], $this->services( $stylist ) );
@@ -248,14 +321,32 @@ final class CalendarView {
 			$error = new InvalidArgumentException( 'The stylist does not offer that service.' );
 			throw $error;
 		}
+		$minutes = self::minutes_for( $stylist, $service );
+		$end     = $start->modify( sprintf( '+%d minutes', $minutes ) );
+		// A team or room service gets its other stylists and its resource here too (ADR-069).
+		$spec   = SlotFinder::service_spec( $service );
+		$team   = $this->free_team( $location, $stylist, $service, $start, $minutes, $spec->staff_count - 1 );
+		$room   = $this->free_room( $location, $spec->resource_type, $start, $minutes );
+		$gap    = $spec->timing->has_gap() && $spec->duration() === $minutes * MINUTE_IN_SECONDS;
 		$client = '' === $phone ? null : $this->clients->find_or_create( $phone, $name );
-		$end    = $start->modify( sprintf( '+%d minutes', self::minutes_for( $stylist, $service ) ) );
 		$order  = new \WC_Order();
 		$order->set_created_via( 'logicweft-salon-operator' );
 		$order->set_billing_first_name( null === $client ? $name : ( '' === $client->name ? $name : $client->name ) );
 		$order->set_billing_phone( null === $client ? '' : $client->phone );
 		$order->set_status( 'pending' );
-		$utc = new DateTimeZone( 'UTC' );
+		$utc  = new DateTimeZone( 'UTC' );
+		$item = new AppointmentItem(
+			$service->get_id(),
+			$start->setTimezone( $utc ),
+			$end->setTimezone( $utc ),
+			$stylist->id,
+			null,
+			$room,
+			$service->get_buffer_before(),
+			$service->get_buffer_after(),
+			gap_start: $gap ? intdiv( $spec->timing->active, MINUTE_IN_SECONDS ) : 0,
+			gap_end: $gap ? intdiv( $spec->timing->active + $spec->timing->gap, MINUTE_IN_SECONDS ) : 0
+		);
 		return $this->appointments->create(
 			$order,
 			new Appointment(
@@ -268,18 +359,62 @@ final class CalendarView {
 				$source,
 				$client?->id,
 				$stylist->id,
-				items: array(
-					new AppointmentItem(
-						$service->get_id(),
-						$start->setTimezone( $utc ),
-						$end->setTimezone( $utc ),
-						$stylist->id,
-						buffer_before: $service->get_buffer_before(),
-						buffer_after: $service->get_buffer_after()
-					),
-				)
+				items: array( $item ),
+				assists: array_map( static fn( int $id ): AppointmentItem => $item->assist( $id ), $team )
 			)
 		);
+	}
+
+	/**
+	 * Other stylists free for a team service at a time, by name order: as many as it needs.
+	 *
+	 * @param Location          $location Location.
+	 * @param StaffProfile      $lead     The stylist booked.
+	 * @param ServiceProduct    $service  Service.
+	 * @param DateTimeImmutable $start    Start, location time.
+	 * @param int               $minutes  Duration.
+	 * @param int               $needed   Other stylists needed.
+	 * @return int[]
+	 * @throws NotFree When too few are free.
+	 */
+	private function free_team( Location $location, StaffProfile $lead, ServiceProduct $service, DateTimeImmutable $start, int $minutes, int $needed ): array {
+		if ( $needed <= 0 ) {
+			return array();
+		}
+		$team = array();
+		foreach ( $this->stylists( $location ) as $other ) {
+			if ( count( $team ) < $needed && $other->id !== $lead->id && in_array( $service->get_id(), array_column( $this->services( $other ), 'id' ), true ) && CalendarRules::FITS === $this->fit( $other, $start, $minutes ) ) {
+				$team[] = $other->id;
+			}
+		}
+		if ( count( $team ) < $needed ) {
+			$error = new NotFree( __( 'Not enough stylists are free for this service at that time.', 'logicweft-salon' ) );
+			throw $error;
+		}
+		return $team;
+	}
+
+	/**
+	 * A room or device of a type with a place left at a time, or null when the service needs none.
+	 *
+	 * @param Location          $location Location.
+	 * @param string|null       $type     Resource type, or null.
+	 * @param DateTimeImmutable $start    Start, location time.
+	 * @param int               $minutes  Duration.
+	 * @throws NotFree When none is free.
+	 */
+	private function free_room( Location $location, ?string $type, DateTimeImmutable $start, int $minutes ): ?int {
+		if ( null === $type ) {
+			return null;
+		}
+		$end = $start->modify( sprintf( '+%d minutes', $minutes ) );
+		foreach ( ( new ResourceRepository() )->for_location( $location->id, true ) as $row ) {
+			if ( $row->type === $type && $row->usable_at( $start ) && $this->holding( $row->id, $location->id, $start, $end ) < $row->capacity ) {
+				return $row->id;
+			}
+		}
+		$error = new NotFree( __( 'No room or device for this service is free at that time.', 'logicweft-salon' ) );
+		throw $error;
 	}
 
 	/**

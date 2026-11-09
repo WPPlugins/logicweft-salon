@@ -40,6 +40,13 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 	private const DATETIME = 'Y-m-d H:i:s';
 
 	/**
+	 * Add-on busy time read in this request, by "location|date".
+	 *
+	 * @var array<string, array{staff: array<int, Interval[]>, resources: array<int, Interval[]>}>
+	 */
+	private array $extra = array();
+
+	/**
 	 * Locations read in this request, by id.
 	 *
 	 * @var array<int, Location>
@@ -114,7 +121,7 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 		foreach ( is_array( $leave ) ? $leave : array() as $row ) {
 			$by_staff[ (int) $row['staff_id'] ]['leave'][] = StaffRepository::leave_row( $row );
 		}
-		$busy = $this->busy( $location->id, 'staff_id', $ids, $from, $to );
+		$busy = self::merge( $this->busy( $location->id, 'staff_id', $ids, $from, $to ), $this->extra( $location->id, $date )['staff'] );
 
 		$free = array();
 		foreach ( $ids as $id ) {
@@ -153,22 +160,30 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 			return array();
 		}
 		$rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table, cached by plan 1.12.
-			$wpdb->prepare( 'SELECT id, capacity FROM %i WHERE location_id = %d AND type = %s AND status = %s ORDER BY id', self::table( 'resources' ), $location->id, $type, 'active' ),
+			$wpdb->prepare( 'SELECT id, capacity, unavailable_until FROM %i WHERE location_id = %d AND type = %s AND status = %s ORDER BY id', self::table( 'resources' ), $location->id, $type, 'active' ),
 			ARRAY_A
 		);
+		$midnight = new DateTimeImmutable( $date . ' 00:00:00', $zone );
 		$capacity = array();
+		$open_for = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$capacity[ (int) $row['id'] ] = max( 1, min( self::UNITS, (int) $row['capacity'] ) );
+			$id = (int) $row['id'];
+			// Out of use until a time (86, ADR-069): closed from midnight to then.
+			$until = null === $row['unavailable_until'] ? 0 : (int) strtotime( (string) $row['unavailable_until'] . ' UTC' );
+			$mine  = $until > $midnight->getTimestamp() ? $open->subtract( new IntervalSet( new Interval( $midnight->getTimestamp(), $until ) ) ) : $open;
+			if ( ! $mine->is_empty() ) {
+				$capacity[ $id ] = max( 1, min( self::UNITS, (int) $row['capacity'] ) );
+				$open_for[ $id ] = $mine;
+			}
 		}
 		if ( array() === $capacity ) {
 			return array();
 		}
-		$midnight = new DateTimeImmutable( $date . ' 00:00:00', $zone );
-		$busy     = $this->busy( $location->id, 'resource_id', array_keys( $capacity ), $midnight->getTimestamp(), $midnight->modify( '+1 day' )->getTimestamp() );
+		$busy = self::merge( $this->busy( $location->id, 'resource_id', array_keys( $capacity ), $midnight->getTimestamp(), $midnight->modify( '+1 day' )->getTimestamp() ), $this->extra( $location->id, $date )['resources'] );
 
 		$units = array();
 		foreach ( $capacity as $id => $count ) {
-			$sets = array_fill( 0, $count, $open );
+			$sets = array_fill( 0, $count, $open_for[ $id ] );
 			$held = $busy[ $id ] ?? array();
 			usort( $held, static fn( Interval $a, Interval $b ): int => $a->start <=> $b->start );
 			// Each booking takes the first unit still free for all of it; an overbooked one takes unit 0.
@@ -193,7 +208,8 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 
 	/**
 	 * Booked time, buffers included, per staff member or resource, from live bookings near a range.
-	 * Items carry their own staff/resource; an appointment without items counts as one item.
+	 * Items carry their own staff/resource; an appointment without items counts as one item. A stylist is free
+	 * during an item's processing gap; the room or device is not (ADR-015, ADR-069).
 	 *
 	 * @param int    $location_id Location.
 	 * @param string $column      "staff_id" or "resource_id".
@@ -212,7 +228,7 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables, cached by plan 1.12; $in_staff and $in_res are only %d placeholders, passed in one array.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT COALESCE( i.staff_id, a.staff_id ) AS staff, COALESCE( i.resource_id, a.resource_id ) AS resource, COALESCE( i.start_at, a.start_at ) AS start_at, COALESCE( i.end_at, a.end_at ) AS end_at, COALESCE( i.buffer_before, 0 ) AS buffer_before, COALESCE( i.buffer_after, 0 ) AS buffer_after
+				"SELECT COALESCE( i.staff_id, a.staff_id ) AS staff, COALESCE( i.resource_id, a.resource_id ) AS resource, COALESCE( i.start_at, a.start_at ) AS start_at, COALESCE( i.end_at, a.end_at ) AS end_at, COALESCE( i.buffer_before, 0 ) AS buffer_before, COALESCE( i.buffer_after, 0 ) AS buffer_after, COALESCE( i.gap_start, 0 ) AS gap_start, COALESCE( i.gap_end, 0 ) AS gap_end
 				FROM %i a LEFT JOIN %i i ON i.appointment_id = a.id
 				WHERE a.location_id = %d AND a.status NOT IN ( %s, %s, %s )
 				AND COALESCE( i.start_at, a.start_at ) < %s AND COALESCE( i.end_at, a.end_at ) > %s
@@ -234,10 +250,85 @@ final class MysqlScheduleRepository implements ScheduleRepository {
 			$end   = (int) strtotime( $row['end_at'] . ' UTC' ) + (int) $row['buffer_after'] * MINUTE_IN_SECONDS;
 			if ( $end > $start && $end > $from && $start < $to ) {
 				$owner = (int) ( 'resource_id' === $column ? $row['resource'] : $row['staff'] );
-				if ( in_array( $owner, $ids, true ) ) {
+				if ( ! in_array( $owner, $ids, true ) ) {
+					continue;
+				}
+				$item_start = (int) strtotime( $row['start_at'] . ' UTC' );
+				$gap_from   = $item_start + (int) $row['gap_start'] * MINUTE_IN_SECONDS;
+				$gap_to     = $item_start + (int) $row['gap_end'] * MINUTE_IN_SECONDS;
+				if ( 'staff_id' === $column && $gap_to > $gap_from && $gap_from > $start && $gap_to < $end ) {
+					$busy[ $owner ][] = new Interval( $start, $gap_from );
+					$busy[ $owner ][] = new Interval( $gap_to, $end );
+				} else {
 					$busy[ $owner ][] = new Interval( $start, $end );
 				}
 			}
+		}
+		return $busy;
+	}
+
+	/**
+	 * Busy time an add-on adds for a location date (class sessions, waitlist holds), read once per request.
+	 *
+	 * @param int    $location_id Location.
+	 * @param string $date        "Y-m-d" in location time.
+	 * @return array{staff: array<int, Interval[]>, resources: array<int, Interval[]>}
+	 */
+	public function extra( int $location_id, string $date ): array {
+		$key = $location_id . '|' . $date;
+		if ( isset( $this->extra[ $key ] ) ) {
+			return $this->extra[ $key ];
+		}
+		/**
+		 * Filters the busy time an add-on adds on a location date, on top of bookings, leave and hours: a class
+		 * session holds its instructor and room, a waitlist offer holds a time for the client it went to. Each
+		 * interval is `[start, end]` in UTC seconds. When what it returns changes, the add-on calls
+		 * `do_action( 'logicweft_salon/schedule/changed' )` so cached slots are read again.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array  $busy        `array{staff: array<int, array<int, array{0: int, 1: int}>>, resources: array<int, array<int, array{0: int, 1: int}>>}`, empty in Free.
+		 * @param int    $location_id Location.
+		 * @param string $date        "Y-m-d" in location time.
+		 */
+		$raw = apply_filters(
+			'logicweft_salon/schedule/busy',
+			array(
+				'staff'     => array(),
+				'resources' => array(),
+			),
+			$location_id,
+			$date
+		);
+		$out = array(
+			'staff'     => array(),
+			'resources' => array(),
+		);
+		foreach ( array( 'staff', 'resources' ) as $kind ) {
+			foreach ( is_array( $raw ) && is_array( $raw[ $kind ] ?? null ) ? $raw[ $kind ] : array() as $id => $intervals ) {
+				foreach ( is_array( $intervals ) ? $intervals : array() as $pair ) {
+					$start = is_array( $pair ) && is_int( $pair[0] ?? null ) ? $pair[0] : 0;
+					$end   = is_array( $pair ) && is_int( $pair[1] ?? null ) ? $pair[1] : 0;
+					if ( is_int( $id ) && $id > 0 && $end > $start ) {
+						$out[ $kind ][ $id ][] = new Interval( $start, $end );
+					}
+				}
+			}
+		}
+		$this->extra[ $key ] = $out;
+		return $out;
+	}
+
+	/**
+	 * Booked time with an add-on's busy time added, per owner.
+	 *
+	 * @param array<int, Interval[]> $busy  Booked time.
+	 * @param array<int, Interval[]> $extra Added time.
+	 * @return array<int, Interval[]>
+	 */
+	private static function merge( array $busy, array $extra ): array {
+		foreach ( $extra as $id => $intervals ) {
+			$busy[ $id ] = array_merge( $busy[ $id ] ?? array(), $intervals );
 		}
 		return $busy;
 	}

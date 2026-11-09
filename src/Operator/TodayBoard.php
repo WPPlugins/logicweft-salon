@@ -122,7 +122,7 @@ final class TodayBoard {
 	 */
 	public function card( Appointment $appointment, string $column, int $late, string $total, DateTimeImmutable $now, \DateTimeZone $zone ): array {
 		$client   = null === $appointment->client_id ? null : $this->clients->find( $appointment->client_id );
-		$staff    = null === $appointment->staff_id ? null : $this->staff->find( $appointment->staff_id );
+		$labels   = new TeamLabels( $this->staff );
 		$services = array();
 		foreach ( $appointment->items as $item ) {
 			$product = wc_get_product( $item->variation_id ?? $item->product_id );
@@ -142,7 +142,8 @@ final class TodayBoard {
 			'minutes'   => $minutes,
 			'client'    => null === $client ? '' : $client->name,
 			'services'  => $services,
-			'staff'     => null === $staff ? '' : $staff->display_name,
+			'staff'     => $labels->staff( $appointment ),
+			'room'      => $labels->room( $appointment ),
 			'allergy'   => null !== $client && $client->has_allergies(),
 			'late'      => $late,
 			'total'     => $total,

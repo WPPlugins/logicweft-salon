@@ -54,71 +54,105 @@ final class AppointmentRepository {
 	 *                   the day is closed.
 	 */
 	public function create( WC_Order $order, Appointment $draft, array $extras = array() ): Appointment {
+		return $this->create_plan( new BookingPlan( array( $order ), array( new PlannedAppointment( 0, $draft, $extras ) ) ) )[0];
+	}
+
+	/**
+	 * Saves every order and appointment of a booking plan in one transaction (ADR-070 §3): each order gets a line
+	 * per service of its appointments and their extras, then its totals, then the appointment rows; appointments of
+	 * one order share its first's group id when the plan is a group. Status hooks fire after the commit, in plan
+	 * order. On any failure nothing is kept.
+	 *
+	 * @param BookingPlan $plan Plan; every status must be `requested` or `confirmed`.
+	 * @return Appointment[] The appointments as saved, in plan order.
+	 * @throws Throwable RuntimeException when a product is missing or a write fails; InvalidTransition when an
+	 *                   initial status is not requested or confirmed; DayLocked when a day is closed.
+	 */
+	public function create_plan( BookingPlan $plan ): array {
 		global $wpdb;
-		if ( ! in_array( $draft->status, array( StatusMachine::REQUESTED, StatusMachine::CONFIRMED ), true ) ) {
-			$error = new InvalidTransition( sprintf( 'A new appointment cannot start as "%s".', $draft->status ) );
-			throw $error;
+		foreach ( $plan->appointments as $planned ) {
+			if ( ! in_array( $planned->draft->status, array( StatusMachine::REQUESTED, StatusMachine::CONFIRMED ), true ) ) {
+				$error = new InvalidTransition( sprintf( 'A new appointment cannot start as "%s".', $planned->draft->status ) );
+				throw $error;
+			}
+			DayLock::assert_open( $planned->draft->location_id, $planned->draft->start_at );
 		}
-		DayLock::assert_open( $draft->location_id, $draft->start_at );
 		$now = gmdate( self::DATETIME );
+		$ids = array();
 		$wpdb->query( 'START TRANSACTION' );
 		try {
-			$item_ids = array();
-			foreach ( $draft->items as $item ) {
-				$product = wc_get_product( $item->variation_id ?? $item->product_id );
-				if ( ! $product instanceof WC_Product ) {
-					$error = new RuntimeException( 'A service on the appointment no longer exists.' );
+			$lines = array();
+			foreach ( $plan->orders as $key => $order ) {
+				$mine = array_filter( $plan->appointments, static fn( PlannedAppointment $p ): bool => $p->order === $key );
+				if ( array() === $mine ) {
+					continue;
+				}
+				foreach ( $mine as $i => $planned ) {
+					$lines[ $i ] = array();
+					foreach ( $planned->draft->items as $item ) {
+						$product = wc_get_product( $item->variation_id ?? $item->product_id );
+						if ( ! $product instanceof WC_Product ) {
+							$error = new RuntimeException( 'A service on the appointment no longer exists.' );
+							throw $error;
+						}
+						$lines[ $i ][] = (int) $order->add_product( $product, 1 );
+					}
+					foreach ( $planned->extras as $extra ) {
+						$order->add_product( $extra, 1 );
+					}
+				}
+				$order->calculate_totals();
+				$order_id = (int) $order->save();
+				if ( $order_id <= 0 ) {
+					$error = new RuntimeException( 'The order could not be saved.' );
 					throw $error;
 				}
-				$item_ids[] = (int) $order->add_product( $product, 1 );
-			}
-			foreach ( $extras as $extra ) {
-				$order->add_product( $extra, 1 );
-			}
-			$order->calculate_totals();
-			$order_id = (int) $order->save();
-			$ok       = $order_id > 0 && false !== $wpdb->insert(
-				self::table( 'appointments' ),
-				array(
-					'order_id'       => $order_id,
-					'location_id'    => $draft->location_id,
-					'client_id'      => $draft->client_id,
-					'staff_id'       => $draft->staff_id,
-					'resource_id'    => $draft->resource_id,
-					'series_id'      => $draft->series_id,
-					'start_at'       => self::column( $draft->start_at ),
-					'end_at'         => self::column( $draft->end_at ),
-					'status'         => $draft->status,
-					'source'         => $draft->source,
-					'client_notes'   => $draft->client_notes,
-					'internal_notes' => $draft->internal_notes,
-					'created_at'     => $now,
-					'updated_at'     => $now,
-				)
-			);
-			$id       = (int) $wpdb->insert_id;
-			foreach ( array_values( $draft->items ) as $i => $item ) {
-				$ok = $ok && false !== $wpdb->insert(
-					self::table( 'appointment_items' ),
-					array(
-						'appointment_id' => $id,
-						'order_item_id'  => $item_ids[ $i ],
-						'product_id'     => $item->product_id,
-						'variation_id'   => $item->variation_id,
-						'staff_id'       => $item->staff_id,
-						'resource_id'    => $item->resource_id,
-						'start_at'       => self::column( $item->start_at ),
-						'end_at'         => self::column( $item->end_at ),
-						'buffer_before'  => $item->buffer_before,
-						'buffer_after'   => $item->buffer_after,
-						'created_at'     => $now,
-						'updated_at'     => $now,
-					)
-				);
-			}
-			if ( ! $ok ) {
-				$error = new RuntimeException( 'The appointment could not be saved.' );
-				throw $error;
+				$lead = 0;
+				foreach ( $mine as $i => $planned ) {
+					$draft = $planned->draft;
+					$group = null !== $draft->group_id ? $draft->group_id : ( $plan->group && $lead > 0 ? $lead : null );
+					$ok    = false !== $wpdb->insert(
+						self::table( 'appointments' ),
+						array(
+							'order_id'       => $order_id,
+							'location_id'    => $draft->location_id,
+							'client_id'      => $draft->client_id,
+							'staff_id'       => $draft->staff_id,
+							'resource_id'    => $draft->resource_id,
+							'series_id'      => $draft->series_id,
+							'group_id'       => $group,
+							'kind'           => $draft->kind,
+							'seats'          => max( 1, $draft->seats ),
+							'start_at'       => self::column( $draft->start_at ),
+							'end_at'         => self::column( $draft->end_at ),
+							'status'         => $draft->status,
+							'source'         => $draft->source,
+							'client_notes'   => $draft->client_notes,
+							'internal_notes' => $draft->internal_notes,
+							'created_at'     => $now,
+							'updated_at'     => $now,
+						)
+					);
+					$id    = (int) $wpdb->insert_id;
+					foreach ( array_values( $draft->items ) as $k => $item ) {
+						$ok = $ok && $this->insert_item( $id, $item, $lines[ $i ][ $k ], AppointmentItem::LEAD, $item->staff_id, $item->start_at, $item->end_at, $now );
+					}
+					foreach ( $draft->assists as $assist ) {
+						$ok = $ok && $this->insert_item( $id, $assist, self::lead_line( $draft->items, $lines[ $i ], $assist ), AppointmentItem::ASSIST, $assist->staff_id, $assist->start_at, $assist->end_at, $now );
+					}
+					if ( ! $ok || $id <= 0 ) {
+						$error = new RuntimeException( 'The appointment could not be saved.' );
+						throw $error;
+					}
+					if ( $plan->group && null === $draft->group_id && 0 === $lead && count( $mine ) > 1 ) {
+						$lead = $id;
+						if ( false === $wpdb->update( self::table( 'appointments' ), array( 'group_id' => $id ), array( 'id' => $id ) ) ) {
+							$error = new RuntimeException( 'The group could not be saved.' );
+							throw $error;
+						}
+					}
+					$ids[ $i ] = $id;
+				}
 			}
 		} catch ( Throwable $e ) {
 			$wpdb->query( 'ROLLBACK' );
@@ -128,13 +162,19 @@ final class AppointmentRepository {
 		}
 		$wpdb->query( 'COMMIT' );
 		SlotCacheStore::bump();
-		$appointment = $this->find( $id );
-		if ( null === $appointment ) {
-			$error = new RuntimeException( 'The appointment could not be read back.' );
-			throw $error;
+		$saved = array();
+		foreach ( array_keys( $plan->appointments ) as $i ) {
+			$appointment = $this->find( $ids[ $i ] ?? 0 );
+			if ( null === $appointment ) {
+				$error = new RuntimeException( 'The appointment could not be read back.' );
+				throw $error;
+			}
+			$saved[] = $appointment;
 		}
-		self::fire( $appointment, '', array() );
-		return $appointment;
+		foreach ( $saved as $appointment ) {
+			self::fire( $appointment, '', array() );
+		}
+		return $saved;
 	}
 
 	/**
@@ -314,6 +354,12 @@ final class AppointmentRepository {
 		}
 		$order = wc_get_order( $appointment->order_id );
 		if ( $order instanceof WC_Order ) {
+			$reason = StatusMachine::CANCELLED === $to && is_string( $context['reason'] ?? null ) ? trim( $context['reason'] ) : '';
+			if ( '' !== $reason ) {
+				// Kept per appointment, since a party's guests share the order (ADR-071).
+				$order->update_meta_data( self::reason_key( $appointment->id ), $reason );
+				$order->save();
+			}
 			$order->add_order_note( self::note( $appointment->status, $to, $context ) );
 		}
 		$wpdb->query( 'COMMIT' );
@@ -391,11 +437,13 @@ final class AppointmentRepository {
 	 * @param Appointment       $appointment Appointment as last read.
 	 * @param DateTimeImmutable $start       New start.
 	 * @param int|null          $staff_id    New stylist.
+	 * @param int[]|null        $assists     New assisting stylists in their rows' order, or null to keep them.
+	 * @param int|null          $resource_id New room for the items that hold one, or null to keep it.
 	 * @throws Throwable InvalidTransition when the status cannot be rescheduled; StaleStatus when the stored status
 	 *                   is no longer $appointment->status; RuntimeException when a write fails (nothing is kept);
 	 *                   DayLocked when the old or the new day is closed.
 	 */
-	public function reschedule( Appointment $appointment, DateTimeImmutable $start, ?int $staff_id ): Appointment {
+	public function reschedule( Appointment $appointment, DateTimeImmutable $start, ?int $staff_id, ?array $assists = null, ?int $resource_id = null ): Appointment {
 		global $wpdb;
 		StatusMachine::assert( $appointment->status, StatusMachine::RESCHEDULED );
 		DayLock::assert_open( $appointment->location_id, $appointment->start_at );
@@ -422,7 +470,7 @@ final class AppointmentRepository {
 					: new StaleStatus( 'The appointment was changed on another device. Reload and try again.' );
 				throw $error;
 			}
-			$ok = false !== $wpdb->insert(
+			$ok   = false !== $wpdb->insert(
 				self::table( 'appointments' ),
 				array(
 					'order_id'       => $appointment->order_id,
@@ -431,6 +479,9 @@ final class AppointmentRepository {
 					'staff_id'       => $staff_id,
 					'resource_id'    => $appointment->resource_id,
 					'series_id'      => $appointment->series_id,
+					'group_id'       => $appointment->group_id,
+					'kind'           => $appointment->kind,
+					'seats'          => $appointment->seats,
 					'start_at'       => $shift( $appointment->start_at ),
 					'end_at'         => $shift( $appointment->end_at ),
 					'status'         => $appointment->status,
@@ -441,25 +492,13 @@ final class AppointmentRepository {
 					'updated_at'     => $now,
 				)
 			);
-			$id = (int) $wpdb->insert_id;
+			$id   = (int) $wpdb->insert_id;
+			$room = static fn( AppointmentItem $item ): AppointmentItem => null === $resource_id || null === $item->resource_id ? $item : new AppointmentItem( $item->product_id, $item->start_at, $item->end_at, $item->staff_id, $item->variation_id, $resource_id, $item->buffer_before, $item->buffer_after, $item->order_item_id, $item->id, $item->role, $item->gap_start, $item->gap_end );
 			foreach ( $appointment->items as $item ) {
-				$ok = $ok && false !== $wpdb->insert(
-					self::table( 'appointment_items' ),
-					array(
-						'appointment_id' => $id,
-						'order_item_id'  => $item->order_item_id,
-						'product_id'     => $item->product_id,
-						'variation_id'   => $item->variation_id,
-						'staff_id'       => $item->staff_id === $appointment->staff_id ? $staff_id : $item->staff_id,
-						'resource_id'    => $item->resource_id,
-						'start_at'       => $shift( $item->start_at ),
-						'end_at'         => $shift( $item->end_at ),
-						'buffer_before'  => $item->buffer_before,
-						'buffer_after'   => $item->buffer_after,
-						'created_at'     => $now,
-						'updated_at'     => $now,
-					)
-				);
+				$ok = $ok && $this->insert_item( $id, $room( $item ), $item->order_item_id, AppointmentItem::LEAD, $item->staff_id === $appointment->staff_id ? $staff_id : $item->staff_id, $item->start_at->modify( sprintf( '%+d seconds', $offset ) ), $item->end_at->modify( sprintf( '%+d seconds', $offset ) ), $now );
+			}
+			foreach ( array_values( $appointment->assists ) as $k => $assist ) {
+				$ok = $ok && $this->insert_item( $id, $room( $assist ), $assist->order_item_id, AppointmentItem::ASSIST, null === $assists ? $assist->staff_id : (int) ( $assists[ $k ] ?? $assist->staff_id ), $assist->start_at->modify( sprintf( '%+d seconds', $offset ) ), $assist->end_at->modify( sprintf( '%+d seconds', $offset ) ), $now );
 			}
 			if ( ! $ok ) {
 				$error = new RuntimeException( 'The appointment could not be rescheduled.' );
@@ -489,7 +528,8 @@ final class AppointmentRepository {
 	}
 
 	/**
-	 * A stylist's active appointments overlapping a UTC range (the calendar's fit check).
+	 * A stylist's active appointments overlapping a UTC range (the calendar's fit check, My day): those they lead and
+	 * those they assist on (ADR-069).
 	 *
 	 * @param int               $staff_id Staff id.
 	 * @param DateTimeImmutable $from     Range start.
@@ -501,8 +541,10 @@ final class AppointmentRepository {
 		$utc  = new DateTimeZone( 'UTC' );
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT * FROM %i WHERE staff_id = %d AND start_at < %s AND end_at > %s AND status NOT IN (%s, %s, %s) ORDER BY start_at, id',
+				'SELECT a.* FROM %i a WHERE ( a.staff_id = %d OR EXISTS ( SELECT 1 FROM %i i WHERE i.appointment_id = a.id AND i.staff_id = %d ) ) AND a.start_at < %s AND a.end_at > %s AND a.status NOT IN (%s, %s, %s) ORDER BY a.start_at, a.id',
 				self::table( 'appointments' ),
+				$staff_id,
+				self::table( 'appointment_items' ),
 				$staff_id,
 				$to->setTimezone( $utc )->format( self::DATETIME ),
 				$from->setTimezone( $utc )->format( self::DATETIME ),
@@ -513,6 +555,33 @@ final class AppointmentRepository {
 			ARRAY_A
 		);
 		return array_map( array( $this, 'hydrate' ), is_array( $rows ) ? array_values( $rows ) : array() );
+	}
+
+	/**
+	 * How many live appointments hold a room or device during a UTC range, leaving one out (the one being moved).
+	 *
+	 * @param int               $resource_id Room or device.
+	 * @param DateTimeImmutable $from        Range start.
+	 * @param DateTimeImmutable $to          Range end.
+	 * @param int               $ignore      Appointment id to leave out.
+	 */
+	public function holding_resource( int $resource_id, DateTimeImmutable $from, DateTimeImmutable $to, int $ignore = 0 ): int {
+		global $wpdb;
+		$utc = new DateTimeZone( 'UTC' );
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT( DISTINCT a.id ) FROM %i a JOIN %i i ON i.appointment_id = a.id WHERE i.resource_id = %d AND a.id <> %d AND i.start_at < %s AND i.end_at > %s AND a.status NOT IN (%s, %s, %s)',
+				self::table( 'appointments' ),
+				self::table( 'appointment_items' ),
+				$resource_id,
+				$ignore,
+				$to->setTimezone( $utc )->format( self::DATETIME ),
+				$from->setTimezone( $utc )->format( self::DATETIME ),
+				StatusMachine::CANCELLED,
+				StatusMachine::RESCHEDULED,
+				StatusMachine::NO_SHOW
+			)
+		);
 	}
 
 	/**
@@ -527,8 +596,31 @@ final class AppointmentRepository {
 		$note = sprintf( __( 'Appointment status changed from %1$s to %2$s.', 'logicweft-salon' ), $from, $to );
 		if ( StatusMachine::CANCELLED === $to ) {
 			$note .= ' ' . ( StatusMachine::BY_CLIENT === $context['by'] ? __( 'Cancelled by the client.', 'logicweft-salon' ) : __( 'Cancelled by the salon.', 'logicweft-salon' ) );
+			if ( is_string( $context['reason'] ?? null ) && '' !== trim( $context['reason'] ) ) {
+				/* translators: %s: why the salon declined or cancelled. */
+				$note .= ' ' . sprintf( __( 'Reason: %s', 'logicweft-salon' ), trim( $context['reason'] ) );
+			}
 		}
 		return $note;
+	}
+
+	/**
+	 * The order meta key of an appointment's cancellation reason.
+	 *
+	 * @param int $appointment_id Appointment.
+	 */
+	public static function reason_key( int $appointment_id ): string {
+		return '_logicweft_salon_cancel_reason_' . $appointment_id;
+	}
+
+	/**
+	 * Why the salon declined or cancelled an appointment, or ''.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 */
+	public static function reason( Appointment $appointment ): string {
+		$order = wc_get_order( $appointment->order_id );
+		return $order instanceof WC_Order ? (string) $order->get_meta( self::reason_key( $appointment->id ) ) : '';
 	}
 
 	/**
@@ -553,13 +645,84 @@ final class AppointmentRepository {
 	}
 
 	/**
+	 * Inserts one item row.
+	 *
+	 * @param int               $appointment_id Appointment.
+	 * @param AppointmentItem   $item           Item (product, room, buffers, gap).
+	 * @param int|null          $order_item_id  Its order line.
+	 * @param string            $role           AppointmentItem::LEAD or ::ASSIST.
+	 * @param int|null          $staff_id       Stylist.
+	 * @param DateTimeImmutable $start          Start (UTC).
+	 * @param DateTimeImmutable $end            End (UTC).
+	 * @param string            $now            Row time.
+	 */
+	private function insert_item( int $appointment_id, AppointmentItem $item, ?int $order_item_id, string $role, ?int $staff_id, DateTimeImmutable $start, DateTimeImmutable $end, string $now ): bool {
+		global $wpdb;
+		return false !== $wpdb->insert(
+			self::table( 'appointment_items' ),
+			array(
+				'appointment_id' => $appointment_id,
+				'order_item_id'  => $order_item_id,
+				'product_id'     => $item->product_id,
+				'variation_id'   => $item->variation_id,
+				'staff_id'       => $staff_id,
+				'resource_id'    => $item->resource_id,
+				'role'           => $role,
+				'start_at'       => self::column( $start ),
+				'end_at'         => self::column( $end ),
+				'buffer_before'  => $item->buffer_before,
+				'buffer_after'   => $item->buffer_after,
+				'gap_start'      => $item->gap_start,
+				'gap_end'        => $item->gap_end,
+				'created_at'     => $now,
+				'updated_at'     => $now,
+			)
+		);
+	}
+
+	/**
+	 * The order line of the lead item an assisting row belongs to: the lead row with the same service and start.
+	 *
+	 * @param AppointmentItem[] $items    Lead items, in the order their lines were added.
+	 * @param int[]             $item_ids Their order line ids.
+	 * @param AppointmentItem   $assist   The assisting row.
+	 */
+	private static function lead_line( array $items, array $item_ids, AppointmentItem $assist ): ?int {
+		foreach ( array_values( $items ) as $i => $item ) {
+			if ( $item->product_id === $assist->product_id && $item->start_at->getTimestamp() === $assist->start_at->getTimestamp() ) {
+				return $item_ids[ $i ] ?? null;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Builds an appointment from its row and items.
 	 *
 	 * @param array<string, mixed> $row Row.
 	 */
 	private function hydrate( array $row ): Appointment {
 		global $wpdb;
-		$items = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE appointment_id = %d ORDER BY start_at, id', self::table( 'appointment_items' ), (int) $row['id'] ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE appointment_id = %d ORDER BY start_at, id', self::table( 'appointment_items' ), (int) $row['id'] ), ARRAY_A );
+		$items = array_map(
+			static fn( array $item ): AppointmentItem => new AppointmentItem(
+				(int) $item['product_id'],
+				self::utc( (string) $item['start_at'] ),
+				self::utc( (string) $item['end_at'] ),
+				self::id( $item['staff_id'] ),
+				self::id( $item['variation_id'] ),
+				self::id( $item['resource_id'] ),
+				(int) $item['buffer_before'],
+				(int) $item['buffer_after'],
+				self::id( $item['order_item_id'] ),
+				(int) $item['id'],
+				self::role( $item['role'] ?? null ),
+				(int) ( $item['gap_start'] ?? 0 ),
+				(int) ( $item['gap_end'] ?? 0 )
+			),
+			is_array( $rows ) ? array_values( $rows ) : array()
+		);
+		$lead  = array_values( array_filter( $items, static fn( AppointmentItem $item ): bool => AppointmentItem::LEAD === $item->role ) );
 		return new Appointment(
 			(int) $row['id'],
 			(int) $row['order_id'],
@@ -574,22 +737,21 @@ final class AppointmentRepository {
 			self::id( $row['series_id'] ),
 			(string) $row['client_notes'],
 			(string) $row['internal_notes'],
-			array_map(
-				static fn( array $item ): AppointmentItem => new AppointmentItem(
-					(int) $item['product_id'],
-					self::utc( (string) $item['start_at'] ),
-					self::utc( (string) $item['end_at'] ),
-					self::id( $item['staff_id'] ),
-					self::id( $item['variation_id'] ),
-					self::id( $item['resource_id'] ),
-					(int) $item['buffer_before'],
-					(int) $item['buffer_after'],
-					self::id( $item['order_item_id'] ),
-					(int) $item['id']
-				),
-				is_array( $items ) ? array_values( $items ) : array()
-			)
+			$lead,
+			array_values( array_filter( $items, static fn( AppointmentItem $item ): bool => AppointmentItem::ASSIST === $item->role ) ),
+			self::id( $row['group_id'] ?? null ),
+			Appointment::KIND_CLASS === ( $row['kind'] ?? '' ) ? Appointment::KIND_CLASS : Appointment::KIND_APPOINTMENT,
+			max( 1, (int) ( $row['seats'] ?? 1 ) )
 		);
+	}
+
+	/**
+	 * An item row's role: assisting, else lead.
+	 *
+	 * @param mixed $value Column value.
+	 */
+	private static function role( mixed $value ): string {
+		return AppointmentItem::ASSIST === $value ? AppointmentItem::ASSIST : AppointmentItem::LEAD;
 	}
 
 	/**

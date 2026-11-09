@@ -16,6 +16,7 @@ use LogicWeft\Salon\Appointments\StatusMachine;
 use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Locations\LocationRepository;
 use LogicWeft\Salon\Settings\PaymentSettings;
+use LogicWeft\Salon\Storage\MysqlScheduleRepository;
 use WC_Order;
 
 /**
@@ -209,10 +210,35 @@ final class Manager {
 				$error = new BookingRefused( 'logicweft_salon_slot_taken', __( 'Sorry, that time was just taken. Choose another time.', 'logicweft-salon' ), 409 );
 				throw $error;
 			}
-			return $this->appointments->reschedule( $appointment, new DateTimeImmutable( '@' . $start ), $lead );
+			[ $assists, $room ] = self::team_and_room( $appointment, $slot, (int) $lead );
+			return $this->appointments->reschedule( $appointment, new DateTimeImmutable( '@' . $start ), $lead, $assists, $room );
 		} finally {
 			$this->appointments->unlock();
 		}
+	}
+
+	/**
+	 * The assisting stylists and the room at the new time (ADR-069): those already booked when they are free again,
+	 * else others free at that start; null keeps what the appointment has.
+	 *
+	 * @param Appointment                           $appointment Appointment being moved.
+	 * @param array{staff: int[], resources: int[]} $slot        The new start's match.
+	 * @param int                                   $lead        The lead stylist at the new time.
+	 * @return array{0: int[]|null, 1: int|null}
+	 */
+	private static function team_and_room( Appointment $appointment, array $slot, int $lead ): array {
+		$assists = null;
+		if ( array() !== $appointment->assists ) {
+			$free    = array_values( array_diff( array_map( 'intval', $slot['staff'] ), array( $lead ) ) );
+			$kept    = array_values( array_intersect( array_map( static fn( $item ): int => (int) $item->staff_id, $appointment->assists ), $free ) );
+			$assists = array_slice( array_values( array_unique( array_merge( $kept, $free ) ) ), 0, count( $appointment->assists ) );
+		}
+		$room = null;
+		if ( null !== $appointment->room() && array() !== $slot['resources'] ) {
+			$ids  = array_map( static fn( int $unit ): int => intdiv( $unit, MysqlScheduleRepository::UNITS ), $slot['resources'] );
+			$room = in_array( $appointment->room(), $ids, true ) ? $appointment->room() : Booker::resource( $slot['resources'] );
+		}
+		return array( $assists, $room );
 	}
 
 	/**

@@ -8,6 +8,8 @@ import { formatAmount } from './money';
 import { fetchQuote, mustChoose, OWN, type PayOption } from './quote';
 import { formatTime } from './slots';
 import type { Choice } from './Time';
+import type { Options } from './addons/registry';
+import { Slot } from './addons/Slot';
 
 
 /**
@@ -29,6 +31,8 @@ export function Confirm({
   total,
   onBooked,
   onTaken,
+  addonOptions = {},
+  setAddonOptions = () => undefined,
 }: {
   restRoot: string;
   storeApi: string;
@@ -45,6 +49,9 @@ export function Confirm({
   total: string;
   onBooked: (booked: Booked, name: string) => void;
   onTaken: () => void;
+  /** An add-on's choices for this booking (ADR-070 §7). */
+  addonOptions?: Options;
+  setAddonOptions?: (change: Options) => void;
 }) {
   const cx = useClasses();
   const [guest, setGuest] = useState<Guest>({ name: '', phone: '', email: '', notes: '', policy: false, payment: payments[0] ?? 'salon' });
@@ -90,7 +97,7 @@ export function Confirm({
     setFailure(null);
     if (Object.keys(missing).length > 0) return;
     setBusy(true);
-    book(storeApi, nonce, basket, choice.staff, choice.slot.start, guest, locale)
+    book(storeApi, nonce, basket, choice.staff, choice.slot.start, guest, locale, addonOptions)
       .then((booked) => onBooked(booked, guest.name.trim()))
       .catch((error: unknown) => {
         const code = error instanceof BookingError ? error.code : 'logicweft_salon_not_saved';
@@ -119,6 +126,7 @@ export function Confirm({
         <dt>{labels.total}</dt>
         <dd className={cx('tnum')}>{total}</dd>
       </dl>
+      <Slot name="confirm.summary" props={{ basket, choice, options: addonOptions, setOptions: setAddonOptions, locale }} />
       <fieldset className={cx('booking__details')}>
         <legend className={cx('subtitle')}>{labels.details}</legend>
         <Field label={labels.phone} hint={labels.phoneHint} error={errors.phone} required>

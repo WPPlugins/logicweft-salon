@@ -2,7 +2,7 @@ import { FeedPoller, memoryQueue, replay, runner, type FeedEvent, type FeedPage,
 import { ExtraActions, Flags, MoneyNote, type ExtraAction, type Flag, type Money } from '../extensions';
 import { opId } from '../opId';
 import { TakePayment } from './Checkout';
-import { Alert, Badge, Button, type Tone } from '@logicweft/wc-ops-core-ui/components';
+import { Alert, Badge, Button, Field, Sheet, useClasses, type Tone } from '@logicweft/wc-ops-core-ui/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { chime } from '../chime';
@@ -20,7 +20,10 @@ export interface Card {
   minutes: number;
   client: string;
   services: string[];
+  /** The stylist, or every stylist of a team service ("Priya and Dev"). */
   staff: string;
+  /** The room or device the booking holds, or '' (ADR-069). */
+  room?: string;
   allergy: boolean;
   late: number;
   total: string;
@@ -112,6 +115,7 @@ export function Today({ config }: { config: Config }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [fresh, setFresh] = useState<Card | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
+  const [declining, setDeclining] = useState<Card | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const pending = useRef<number | null>(null);
   const location = board?.location.id;
@@ -204,14 +208,14 @@ export function Today({ config }: { config: Config }) {
     };
   }, [store, send, load, config]);
 
-  const act = async (card: Card, to: string) => {
+  const act = async (card: Card, to: string, reason = '') => {
     setBusy(card.id);
     setNotice(null);
     try {
       const result = await run({
         path: `logicweft-salon/v1/appointments/${card.id}/status`,
         method: 'POST',
-        body: { from: card.status, to },
+        body: reason ? { from: card.status, to, by: 'salon', reason } : { from: card.status, to },
       });
       if ((result as { queued?: boolean } | null)?.queued) {
         setNotice(t(config, 'queued'));
@@ -340,7 +344,7 @@ export function Today({ config }: { config: Config }) {
                       </div>
                       <p className="lws-today-client">{card.client || t(config, 'walkInClient')}</p>
                       <p className="lws-muted">
-                        {[card.services.join(', '), fill(t(config, 'minutes'), card.minutes), card.staff].filter(Boolean).join(' · ')}
+                        {[card.services.join(', '), fill(t(config, 'minutes'), card.minutes), card.room ?? '', card.staff].filter(Boolean).join(' · ')}
                       </p>
                       {card.allergy && <p className="lws-today-allergy">{t(config, 'allergy')}</p>}
                       <Flags flags={card.flags} />
@@ -355,7 +359,8 @@ export function Today({ config }: { config: Config }) {
                               block
                               variant={i === 0 ? 'primary' : to === 'no_show' || to === 'cancelled' ? 'danger' : 'secondary'}
                               disabled={busy === card.id}
-                              onClick={() => void act(card, to)}
+                              // Declining a request asks for an optional reason for the client (ADR-071).
+                              onClick={() => (card.status === 'requested' && to === 'cancelled' ? setDeclining(card) : void act(card, to))}
                             >
                               {t(config, ACTION_WORDS[to] ?? to)}
                             </Button>
@@ -371,7 +376,48 @@ export function Today({ config }: { config: Config }) {
           })}
         </div>
       )}
+      {declining && (
+        <DeclineSheet
+          config={config}
+          card={declining}
+          onClose={() => setDeclining(null)}
+          onDecline={(reason) => {
+            const card = declining;
+            setDeclining(null);
+            void act(card, 'cancelled', reason);
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+/** Declining a requested booking: an optional reason, sent in the client's email (ADR-071). */
+function DeclineSheet({ config, card, onClose, onDecline }: { config: Config; card: Card; onClose: () => void; onDecline: (reason: string) => void }) {
+  const cx = useClasses();
+  const [reason, setReason] = useState('');
+  return (
+    <Sheet
+      open
+      title={t(config, 'declineTitle')}
+      closeLabel={t(config, 'declineClose')}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="ghost" size="staff" onClick={onClose}>
+            {t(config, 'declineKeep')}
+          </Button>
+          <Button variant="danger" size="staff" onClick={() => onDecline(reason.trim())}>
+            {t(config, 'declineDo')}
+          </Button>
+        </>
+      }
+    >
+      <p className="lws-muted">{[card.client || t(config, 'walkInClient'), card.services.join(', '), card.time].filter(Boolean).join(' · ')}</p>
+      <Field label={t(config, 'declineReason')} hint={t(config, 'declineHint')}>
+        <textarea className={cx('input')} rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
+      </Field>
+    </Sheet>
   );
 }
 

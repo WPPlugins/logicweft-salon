@@ -69,6 +69,22 @@ final class BookingApp {
 		}
 		$assets->config( self::APP, self::CONFIG_GLOBAL, self::page_config() );
 		AppearanceStyle::enqueue();
+		/**
+		 * Filters the script modules the booking widget loads for add-ons: ids an add-on registered with
+		 * wp_register_script_module(). Each fills the widget's slots through `window.logicweftSalonBooking` (the slots
+		 * and the API are described in `apps/booking/src/addons/registry.ts`), keeps its choices in the booking's
+		 * options, and never imports LogicWeft Salon or its shared core.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string[] $modules Script module ids.
+		 */
+		$modules = (array) apply_filters( 'logicweft_salon/booking/modules', array() );
+		foreach ( $modules as $module ) {
+			if ( is_string( $module ) && 1 === preg_match( '/^[a-z0-9@\/._-]{1,100}$/', $module ) ) {
+				wp_enqueue_script_module( $module );
+			}
+		}
 	}
 
 	/**
@@ -256,6 +272,11 @@ final class BookingApp {
 			'removeLabel'    => __( 'Remove %s', 'logicweft-salon' ),
 			'addons'         => __( 'Add-ons', 'logicweft-salon' ),
 			'variant'        => __( 'Option', 'logicweft-salon' ),
+			// A team or room service is booked on its own (ADR-069 §6).
+			'alone'          => __( 'Booked on its own', 'logicweft-salon' ),
+			'aloneBlocked'   => __( 'Booked on its own: remove your other services to add it.', 'logicweft-salon' ),
+			/* translators: %s: a service name. */
+			'aloneInBasket'  => __( '%s is booked on its own, so other services can’t be added with it.', 'logicweft-salon' ),
 			/* translators: %d: duration in minutes. */
 			'minutes'        => __( '%d min', 'logicweft-salon' ),
 			/* translators: %d: extra minutes. */

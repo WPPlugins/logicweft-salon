@@ -26,9 +26,11 @@ final class Schema {
 	 * Schema version, stored in the `logicweft_salon_db_version` option after a successful install. 2: staff languages
 	 * and show-on-website (A4). 3: staff lead time (ADR-049). 4: staff user_id optional, for staff without a login
 	 * (ADR-051; Installer changes the column, which dbDelta leaves as it is). 5: no table change; client cards linked
-	 * to a staff account are unlinked once (1.3.0, ADR-060 as amended).
+	 * to a staff account are unlinked once (1.3.0, ADR-060 as amended). 6 (1.5.0, ADR-069): items carry a role (`lead`
+	 * or `assist`, one row per stylist of a team service) and their processing gap; appointments a group id, a kind
+	 * and seats; resources an "out of use until" time; waitlist entries a basket and their offer.
 	 */
-	public const VERSION = 5;
+	public const VERSION = 6;
 
 	/**
 	 * Short table names, without `$wpdb->prefix` and the plugin prefix.
@@ -95,6 +97,9 @@ final class Schema {
   staff_id bigint(20) unsigned NULL,
   resource_id bigint(20) unsigned NULL,
   series_id bigint(20) unsigned NULL,
+  group_id bigint(20) unsigned NULL,
+  kind varchar(16) NOT NULL DEFAULT 'appointment',
+  seats smallint(5) unsigned NOT NULL DEFAULT 1,
   start_at datetime NOT NULL,
   end_at datetime NOT NULL,
   status varchar(20) NOT NULL DEFAULT 'requested',
@@ -107,7 +112,9 @@ final class Schema {
   KEY location_start (location_id,start_at),
   KEY staff_start (staff_id,start_at),
   KEY client_id (client_id),
-  KEY order_id (order_id)
+  KEY order_id (order_id),
+  KEY series_id (series_id),
+  KEY group_id (group_id)
 ) {$c};",
 				"CREATE TABLE {$t['appointment_items']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -117,15 +124,19 @@ final class Schema {
   variation_id bigint(20) unsigned NULL,
   staff_id bigint(20) unsigned NULL,
   resource_id bigint(20) unsigned NULL,
+  role varchar(10) NOT NULL DEFAULT 'lead',
   start_at datetime NOT NULL,
   end_at datetime NOT NULL,
   buffer_before smallint(5) unsigned NOT NULL DEFAULT 0,
   buffer_after smallint(5) unsigned NOT NULL DEFAULT 0,
+  gap_start smallint(5) unsigned NOT NULL DEFAULT 0,
+  gap_end smallint(5) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY appointment_id (appointment_id),
   KEY staff_start (staff_id,start_at),
+  KEY resource_start (resource_id,start_at),
   KEY order_item_id (order_item_id)
 ) {$c};",
 				"CREATE TABLE {$t['clients']} (
@@ -228,6 +239,7 @@ final class Schema {
   type varchar(32) NOT NULL,
   capacity smallint(5) unsigned NOT NULL DEFAULT 1,
   status varchar(16) NOT NULL DEFAULT 'active',
+  unavailable_until datetime NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -242,8 +254,12 @@ final class Schema {
   wanted_date date NOT NULL,
   window_start time NULL,
   window_end time NULL,
+  basket longtext NULL,
   status varchar(16) NOT NULL DEFAULT 'waiting',
   offered_appointment_id bigint(20) unsigned NULL,
+  offered_start datetime NULL,
+  offer_expires_at datetime NULL,
+  offers smallint(5) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),

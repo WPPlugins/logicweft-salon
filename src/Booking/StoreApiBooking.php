@@ -146,6 +146,8 @@ final class StoreApiBooking {
 					'type' => 'text',
 					'max'  => 20,
 				),
+				// An add-on's options, by the schema it declares (ADR-070).
+				'options' => BookingOptions::field(),
 			),
 		);
 	}
@@ -222,7 +224,9 @@ final class StoreApiBooking {
 					'email' => (string) ( $value['email'] ?? '' ),
 					'notes' => (string) ( $value['notes'] ?? '' ),
 				),
-				self::account( (string) ( $value['email'] ?? '' ) )
+				self::account( (string) ( $value['email'] ?? '' ) ),
+				null,
+				is_array( $value['options'] ?? null ) ? $value['options'] : array()
 			);
 		} catch ( BookingRefused $e ) {
 			$error = new RouteException( $e->error_code, $e->getMessage(), $e->status );

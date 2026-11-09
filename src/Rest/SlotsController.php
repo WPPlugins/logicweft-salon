@@ -11,6 +11,7 @@ namespace LogicWeft\Salon\Rest;
 
 use LogicWeft\Salon\Booking\SlotFinder;
 use LogicWeft\Salon\Settings\Settings;
+use LogicWeft\Salon\Booking\BookingOptions;
 use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
 use WP_Error;
 use WP_REST_Request;
@@ -61,7 +62,7 @@ final class SlotsController {
 	public static function args(): array {
 		$args = Input::rest_args(
 			array(
-				'basket' => array(
+				'basket'  => array(
 					'type'     => 'json',
 					'required' => true,
 					'max'      => 4096,
@@ -92,18 +93,24 @@ final class SlotsController {
 						),
 					),
 				),
-				'staff'  => array(
+				'staff'   => array(
 					'type' => 'int',
 					'min'  => 0,
 				),
-				'date'   => array(
+				'date'    => array(
 					'type' => 'key',
 					'max'  => 10,
 				),
-				'days'   => array(
+				'days'    => array(
 					'type' => 'int',
 					'min'  => 1,
 					'max'  => SlotFinder::MAX_DAYS,
+				),
+				// An add-on's options (party, repeat, session), sanitized by the schema it declares (ADR-070).
+				'options' => array(
+					'type'   => 'json',
+					'max'    => BookingOptions::MAX_BYTES,
+					'schema' => BookingOptions::field(),
 				),
 			)
 		);
@@ -162,8 +169,9 @@ final class SlotsController {
 		if ( array() === $lines ) {
 			return new WP_Error( 'logicweft_salon_empty_basket', __( 'Choose a service first.', 'logicweft-salon' ), array( 'status' => 400 ) );
 		}
-		$date  = $request->get_param( 'date' );
-		$found = ( new SlotFinder() )->find( $lines, (int) $request->get_param( 'staff' ), is_string( $date ) ? $date : '', (int) $request->get_param( 'days' ) );
+		$date    = $request->get_param( 'date' );
+		$options = BookingOptions::sanitize( $request->get_param( 'options' ) );
+		$found   = ( new SlotFinder() )->find( $lines, (int) $request->get_param( 'staff' ), is_string( $date ) ? $date : '', (int) $request->get_param( 'days' ), null, $options ?? array() );
 		if ( null === $found ) {
 			return new WP_Error( 'logicweft_salon_not_bookable', __( 'A service in your basket cannot be booked online.', 'logicweft-salon' ), array( 'status' => 404 ) );
 		}
@@ -234,6 +242,10 @@ final class SlotsController {
 							),
 						),
 					),
+				),
+				'extra'      => array(
+					'description' => __( 'Plain data an add-on returned with its own slot search.', 'logicweft-salon' ),
+					'type'        => 'object',
 				),
 			),
 		);

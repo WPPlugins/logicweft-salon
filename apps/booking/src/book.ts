@@ -1,4 +1,5 @@
 import type { PaymentMethod } from './config';
+import type { Options } from './addons/registry';
 import type { BasketLine } from './menu';
 
 /** What the client types in step 3. */
@@ -73,6 +74,7 @@ export async function book(
   start: string,
   guest: Guest,
   locale = '',
+  options: Options = {},
 ): Promise<Booked> {
   const response = await fetch(`${storeApi}cart/extensions`, {
     method: 'POST',
@@ -94,6 +96,8 @@ export async function book(
         page: window.location.href.split('#')[0],
         // Answers and emails in the page's language (ADR-046).
         locale,
+        // An add-on's choices, sanitized by the schema it declared (ADR-070).
+        ...(Object.keys(options).length > 0 ? { options } : {}),
       },
     }),
   });

@@ -3,7 +3,7 @@
  * Plugin Name: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce
  * Plugin URI:  https://salon.logicweft.com
  * Description: Online booking, front desk Operator App, stylist screens, client cards and day close for salons, spas and beauty parlours on WooCommerce.
- * Version:     1.4.1
+ * Version:     1.5.0
  * Author:      LogicWeft
  * Author URI:  https://logicweft.com
  * License:     GPL-2.0-or-later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LOGICWEFT_SALON_VERSION', '1.4.1' );
+define( 'LOGICWEFT_SALON_VERSION', '1.5.0' );
 define( 'LOGICWEFT_SALON_FILE', __FILE__ );
 define( 'LOGICWEFT_SALON_PATH', plugin_dir_path( __FILE__ ) );
 define( 'LOGICWEFT_SALON_URL', plugin_dir_url( __FILE__ ) );

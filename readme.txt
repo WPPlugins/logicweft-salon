@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,14 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.5.0 =
+* New: declining a booking request on the Today board asks for an optional reason, which goes in the cancellation email (the new `{reason}` merge field) and the order notes.
+* New: the calendar has a Rooms view, one column per room or device, when your salon has rooms.
+* New: services that need two stylists, or a room or device, hold every stylist and the room when booked online or at the front desk, and are booked on their own. Assisting stylists see these appointments in My day and the calendar. These services are set up by an add-on.
+* New: a colour service's processing time leaves the stylist free for another client while the colour processes, but keeps its room.
+* Database update: appointments and their services gain columns for teams, rooms, processing time, groups and the waitlist. It runs once on updating.
+* Developers: add-ons can answer the booking widget's slot search, write several orders and appointments in one booking, ask the front desk to accept a booking first, hold time for staff and rooms, add calendar blocks and fill slots in the booking widget with their own script module. New hooks: `booking/options`, `booking/search`, `booking/initial_status`, `booking/plan`, `schedule/busy`, `calendar/blocks` and `booking/modules`. See docs/hooks.md.
+
 = 1.4.1 =
 * Fix: retail added to a ticket at the counter or on My day now leaves stock at once when the booking's stock was already taken (an on-hold or paid order). Before, it never left stock, and a refund or cancellation could not put it back. Changing its quantity or removing it gives the difference back.
 
@@ -135,6 +143,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+A reason when you decline a booking, a Rooms view in the calendar, and the groundwork for team, room, group and class bookings. Includes a database update.
 
 = 1.4.1 =
 Retail sold at the counter now leaves stock, and goes back on a refund. Recommended if you sell products at the counter.

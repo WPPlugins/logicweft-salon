@@ -45,7 +45,7 @@ final class CachedAvailability {
 	 * @param int|null      $staff       Staff member the client asked for, or null for anyone.
 	 * @param int           $now         Current instant (UTC seconds).
 	 * @param int|null      $step        The first service's own step in seconds, or null.
-	 * @return array<int, array{start: int, end: int, staff: int[]}>
+	 * @return array<int, array{start: int, end: int, staff: int[], resources?: int[]}>
 	 */
 	public function day( int $location_id, string $date, array $basket, array $eligible, ?int $staff, int $now, ?int $step = null ): array {
 		$key  = self::key( $location_id, $date, $this->store->version(), $basket, $eligible, $staff, $this->rules->step_for( $step ) );
