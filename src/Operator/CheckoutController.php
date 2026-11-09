@@ -22,6 +22,7 @@ use LogicWeft\Salon\Staff\Role;
 use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
 use WC_Order;
 use WP_Error;
+use WC_Product;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -95,6 +96,105 @@ final class CheckoutController {
 							'enum' => M::statuses(),
 						),
 					)
+				),
+			)
+		);
+		register_rest_route(
+			App::REST_NAMESPACE,
+			'/checkout/products',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'products' ),
+				'permission_callback' => array( $this, 'can' ),
+				'args'                => Input::rest_args(
+					array(
+						'search' => array(
+							'type' => 'text',
+							'max'  => 100,
+						),
+					)
+				),
+			)
+		);
+		register_rest_route(
+			App::REST_NAMESPACE,
+			'/checkout/(?P<id>\d+)/lines',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'add_line' ),
+				'permission_callback' => array( $this, 'can' ),
+				'args'                => Input::rest_args(
+					$id + array(
+						'product'  => array(
+							'type'     => 'int',
+							'min'      => 1,
+							'required' => true,
+						),
+						'quantity' => array(
+							'type' => 'int',
+							'min'  => 1,
+							'max'  => CounterLines::MAX_QUANTITY,
+						),
+					)
+				),
+			)
+		);
+		$line = $id + array(
+			'item' => array(
+				'type'     => 'int',
+				'min'      => 1,
+				'required' => true,
+			),
+		);
+		register_rest_route(
+			App::REST_NAMESPACE,
+			'/checkout/(?P<id>\d+)/lines/(?P<item>\d+)',
+			array(
+				array(
+					'methods'             => 'PATCH',
+					'callback'            => array( $this, 'quantity' ),
+					'permission_callback' => array( $this, 'can' ),
+					'args'                => Input::rest_args(
+						$line + array(
+							'quantity' => array(
+								'type'     => 'int',
+								'min'      => 1,
+								'max'      => CounterLines::MAX_QUANTITY,
+								'required' => true,
+							),
+						)
+					),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'remove_line' ),
+					'permission_callback' => array( $this, 'can' ),
+					'args'                => Input::rest_args( $line ),
+				),
+			)
+		);
+		$coupon = $id + array(
+			'code' => array(
+				'type'     => 'text',
+				'max'      => 50,
+				'required' => true,
+			),
+		);
+		register_rest_route(
+			App::REST_NAMESPACE,
+			'/checkout/(?P<id>\d+)/coupon',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'apply_coupon' ),
+					'permission_callback' => array( $this, 'can' ),
+					'args'                => Input::rest_args( $coupon ),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'remove_coupon' ),
+					'permission_callback' => array( $this, 'can' ),
+					'args'                => Input::rest_args( $coupon ),
 				),
 			)
 		);
@@ -193,6 +293,93 @@ final class CheckoutController {
 			return new WP_Error( 'logicweft_salon_invalid_transition', __( 'The appointment cannot move to that status.', 'logicweft-salon' ), array( 'status' => 422 ) );
 		}
 		return new WP_REST_Response( $checkout->ticket( $paid ) + array( 'replayed' => false ) );
+	}
+
+	/**
+	 * `GET checkout/products`: what the counter can add, by name, SKU or GTIN.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function products( WP_REST_Request $request ): WP_REST_Response {
+		$search = (string) ( $request->get_param( 'search' ) ?? '' );
+		$exact  = ProductSearch::exact( $search );
+		return new WP_REST_Response(
+			array(
+				'products' => ProductSearch::search( $search ),
+				'exact'    => null === $exact ? 0 : $exact->get_id(),
+			)
+		);
+	}
+
+	/**
+	 * `POST checkout/<id>/lines`: adds a product.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function add_line( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$appointment = self::appointment( $request );
+		if ( $appointment instanceof WP_Error ) {
+			return $appointment;
+		}
+		$product = wc_get_product( (int) $request->get_param( 'product' ) );
+		if ( ! $product instanceof WC_Product ) {
+			return new WP_Error( 'logicweft_salon_no_product', __( 'That product does not exist.', 'logicweft-salon' ), array( 'status' => 404 ) );
+		}
+		return self::after( $appointment, ( new CounterLines() )->add( $appointment, $product, (int) ( $request->get_param( 'quantity' ) ?? 1 ) ) );
+	}
+
+	/**
+	 * `PATCH checkout/<id>/lines/<item>`: a counter-added line's quantity.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function quantity( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$appointment = self::appointment( $request );
+		return $appointment instanceof WP_Error ? $appointment : self::after( $appointment, ( new CounterLines() )->quantity( $appointment, (int) $request->get_param( 'item' ), (int) $request->get_param( 'quantity' ) ) );
+	}
+
+	/**
+	 * `DELETE checkout/<id>/lines/<item>`: removes a counter-added line.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function remove_line( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$appointment = self::appointment( $request );
+		return $appointment instanceof WP_Error ? $appointment : self::after( $appointment, ( new CounterLines() )->remove( $appointment, (int) $request->get_param( 'item' ) ) );
+	}
+
+	/**
+	 * `POST checkout/<id>/coupon`.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function apply_coupon( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$appointment = self::appointment( $request );
+		return $appointment instanceof WP_Error ? $appointment : self::after( $appointment, ( new CounterLines() )->apply_coupon( $appointment, (string) $request->get_param( 'code' ) ) );
+	}
+
+	/**
+	 * `DELETE checkout/<id>/coupon`.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function remove_coupon( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$appointment = self::appointment( $request );
+		return $appointment instanceof WP_Error ? $appointment : self::after( $appointment, ( new CounterLines() )->remove_coupon( $appointment, (string) $request->get_param( 'code' ) ) );
+	}
+
+	/**
+	 * The ticket after a change, or why it was refused.
+	 *
+	 * @param Appointment $appointment The appointment.
+	 * @param mixed       $outcome     The change's outcome.
+	 */
+	private static function after( Appointment $appointment, mixed $outcome ): WP_REST_Response|WP_Error {
+		if ( $outcome instanceof WP_Error ) {
+			return $outcome;
+		}
+		$fresh = ( new AppointmentRepository() )->find( $appointment->id ) ?? $appointment;
+		return new WP_REST_Response( ( new Checkout() )->ticket( $fresh ) );
 	}
 
 	/**

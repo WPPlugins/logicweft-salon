@@ -11,6 +11,9 @@ namespace LogicWeft\Salon\DayClose;
 
 use LogicWeft\Salon\Extensions\ExtensionData;
 use DateTimeImmutable;
+use LogicWeft\Salon\Staff\Role;
+use LogicWeft\Salon\Staff\StaffRepository;
+use LogicWeft\Salon\Vendor\WcOpsCore\DayClose\DayStore;
 
 /**
  * Turns the core's preview or close result into what the Operator App shows: formatted money, worded checks.
@@ -44,6 +47,19 @@ final class DayCloseView {
 		}
 		$checks = array();
 		foreach ( (array) ( $result['checks'] ?? array() ) as $check ) {
+			if ( str_starts_with( (string) $check['id'], AddonsSource::PREFIX ) ) {
+				$item     = is_array( $check['items'][0] ?? null ) ? $check['items'][0] : array();
+				$checks[] = array(
+					'id'       => (string) $check['id'],
+					'severity' => (string) $check['severity'],
+					'count'    => (int) $check['count'],
+					'label'    => (string) ( $item['label'] ?? '' ),
+					'detail'   => (string) ( $item['detail'] ?? '' ),
+					'items'    => array(),
+					'override' => null,
+				);
+				continue;
+			}
 			$checks[] = array(
 				'id'       => (string) $check['id'],
 				'severity' => (string) $check['severity'],
@@ -59,6 +75,15 @@ final class DayCloseView {
 					(array) $check['items']
 				),
 				'override' => $check['override'],
+				'detail'   => '',
+			);
+		}
+		$tips = array();
+		foreach ( (array) ( $money['tips_staff'] ?? array() ) as $tip ) {
+			$staff  = ( new StaffRepository() )->find( (int) $tip['staff'] );
+			$tips[] = array(
+				'staff'      => null === $staff ? '' : $staff->display_name,
+				'amountText' => self::price( (string) $tip['amount'] ),
 			);
 		}
 		return array(
@@ -70,6 +95,9 @@ final class DayCloseView {
 			'salesText'       => self::price( (string) ( $money['sales'] ?? '0' ) ),
 			'outstandingText' => self::price( (string) ( $money['outstanding'] ?? '0' ) ),
 			'refundsText'     => self::price( (string) ( $money['refunds']['amount'] ?? '0' ) ),
+			'tipsText'        => self::price( (string) ( $money['tips'] ?? '0' ) ),
+			'tips'            => $tips,
+			'canReopen'       => DayStore::CLOSED === (string) $result['state'] && current_user_can( Role::CAP_OWNER ),
 			'payments'        => $payments,
 			'checks'          => $checks,
 			'sections'        => self::sections( $location_id, $date ),

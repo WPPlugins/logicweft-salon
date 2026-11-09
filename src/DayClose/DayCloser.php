@@ -50,21 +50,31 @@ final class DayCloser {
 	private DayClose $close;
 
 	/**
+	 * Add-ons' checks and closing, holding what the close screen sent them.
+	 *
+	 * @var AddonsSource
+	 */
+	private AddonsSource $addons;
+
+	/**
 	 * Builds it.
 	 */
 	public function __construct() {
-		$active      = fn(): bool => $this->active;
-		$event       = function ( string $type, int $scope, int $id, array $payload ): void {
+		$active       = fn(): bool => $this->active;
+		$event        = function ( string $type, int $scope, int $id, array $payload ): void {
 			$this->pending[] = array( $type, $scope, $id, $payload );
 		};
-		$days        = new BusinessDays( DayLock::store(), static fn( int $scope ) => DayLock::day_start( $scope ), static fn(): bool => true, $active, $event );
-		$this->close = new DayClose(
+		$days         = new BusinessDays( DayLock::store(), static fn( int $scope ) => DayLock::day_start( $scope ), static fn(): bool => true, $active, $event );
+		$this->addons = new AddonsSource();
+		$addons       = $this->addons;
+		$this->close  = new DayClose(
 			$days,
 			new AuditWriter( new NullAuditStore(), $days, $active ),
-			static function ( LedgerSources $sources ): void {
+			static function ( LedgerSources $sources ) use ( $addons ): void {
 				$appointments = new AppointmentsSource();
 				$sources->register( $appointments );
 				$sources->register( new MoneySource( $appointments ) );
+				$sources->register( $addons );
 				/**
 				 * Fires when the day close ledger sources are registered (`LogicWeft\Salon\Vendor\WcOpsCore\DayClose\LedgerSource`):
 				 * checks, summary sections and what a close marks.
@@ -104,21 +114,50 @@ final class DayCloser {
 	/**
 	 * Closes a day.
 	 *
-	 * @param int    $location_id   Location.
-	 * @param string $business_date Y-m-d.
-	 * @param bool   $mark_due      Close with unpaid tickets left due.
+	 * @param int                   $location_id   Location.
+	 * @param string                $business_date Y-m-d.
+	 * @param bool                  $mark_due      Close with unpaid tickets left due.
+	 * @param array<string, string> $input         What the close screen sent for add-ons (a cash count, a note).
 	 * @return array<string, mixed> The core's result, plus `emailed`.
 	 * @throws \LogicWeft\Salon\Vendor\WcOpsCore\DayClose\DayCloseConflict When the core refuses the close.
 	 */
-	public function close( int $location_id, string $business_date, bool $mark_due ): array {
-		$this->pending = array();
-		$result        = $this->close->close(
+	public function close( int $location_id, string $business_date, bool $mark_due, array $input = array() ): array {
+		$this->pending       = array();
+		$this->addons->input = $input;
+		$result              = $this->close->close(
 			new AuditContext( $location_id, get_current_user_id(), new DateTimeImmutable( 'now' ) ),
 			$business_date,
 			array( AppointmentsSource::MARK_DUE => $mark_due )
 		);
 		$this->flush();
 		return $result + array( 'emailed' => DayCloseSettings::email() && self::email( $location_id, $result ) );
+	}
+
+	/**
+	 * Reopens a closed day with a reason, so its tickets can change again; it closes again later with a fresh
+	 * summary (ADR-067, core ADR-012).
+	 *
+	 * @param int    $location_id   Location.
+	 * @param string $business_date Y-m-d.
+	 * @param string $reason        Why.
+	 * @return array<string, mixed> The core's result.
+	 * @throws \LogicWeft\Salon\Vendor\WcOpsCore\DayClose\DayCloseConflict When the core refuses (not closed, no reason).
+	 */
+	public function reopen( int $location_id, string $business_date, string $reason ): array {
+		$this->pending = array();
+		$result        = $this->close->reopen( new AuditContext( $location_id, get_current_user_id(), new DateTimeImmutable( 'now' ) ), $business_date, $reason );
+		$this->flush();
+		/**
+		 * Fires after a closed day was reopened.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param int    $location_id   Location.
+		 * @param string $business_date The business date, Y-m-d.
+		 * @param string $reason        Why.
+		 */
+		do_action( 'logicweft_salon/day_close/reopened', $location_id, $business_date, $reason );
+		return $result;
 	}
 
 	/**

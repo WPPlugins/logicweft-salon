@@ -40,7 +40,7 @@ final class Screens {
 			'busy'      => self::screen( '/busy', Role::CAP_FRONT_DESK, Screen::MORE, 45 ),
 			'clients'   => self::screen( '/clients', Role::CAP_FRONT_DESK, Screen::BAR, 40 ),
 			'checkout'  => self::screen( '/checkout', Role::CAP_FRONT_DESK, Screen::MORE, 50 ),
-			'day-close' => self::screen( '/day-close', Role::CAP_OWNER, Screen::MORE, 60 ),
+			'day-close' => self::screen( '/day-close', Role::CAP_DAY_CLOSE, Screen::MORE, 60 ),
 			'account'   => self::screen( '/account', Role::CAP_OPERATOR, Screen::BAR, 900 ),
 		);
 	}

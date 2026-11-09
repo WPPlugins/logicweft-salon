@@ -399,6 +399,75 @@ final class ExtensionData {
 	}
 
 	/**
+	 * An add-on's day close checks (`logicweft_salon/day_close/checks`): `{id, label, detail, blocking}`, at most 10.
+	 *
+	 * @param mixed $value Checks.
+	 * @return array<int, array{id: string, label: string, detail: string, blocking: bool}>
+	 */
+	public static function checks( mixed $value ): array {
+		$checks = array();
+		foreach ( is_array( $value ) ? $value : array() as $check ) {
+			if ( ! is_array( $check ) ) {
+				continue;
+			}
+			$id    = is_string( $check['id'] ?? null ) ? sanitize_key( $check['id'] ) : '';
+			$label = self::text( $check['label'] ?? '' );
+			if ( '' === $id || '' === $label || isset( $checks[ $id ] ) ) {
+				continue;
+			}
+			$checks[ $id ] = array(
+				'id'       => $id,
+				'label'    => $label,
+				'detail'   => self::text( $check['detail'] ?? '', 500 ),
+				'blocking' => true === ( $check['blocking'] ?? false ),
+			);
+		}
+		return array_slice( array_values( $checks ), 0, 10 );
+	}
+
+	/**
+	 * How an order was paid, part by part (`logicweft_salon/day_close/order_payments`): `{method, label, amount}`
+	 * with a short-key method and a decimal-string amount, at most 10.
+	 *
+	 * @param mixed $value Rows.
+	 * @return array<int, array{method: string, label: string, amount: string}>
+	 */
+	public static function payments( mixed $value ): array {
+		$rows = array();
+		foreach ( is_array( $value ) ? $value : array() as $row ) {
+			$method = is_array( $row ) && is_string( $row['method'] ?? null ) ? sanitize_key( $row['method'] ) : '';
+			$amount = is_array( $row ) && is_string( $row['amount'] ?? null ) ? (string) wc_format_decimal( $row['amount'], wc_get_price_decimals() ) : '';
+			if ( '' === $method || ! is_numeric( $amount ) || count( $rows ) >= 10 ) {
+				continue;
+			}
+			$rows[] = array(
+				'method' => $method,
+				'label'  => self::text( $row['label'] ?? $method, 60 ),
+				'amount' => $amount,
+			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * What the day close screen sends for add-ons (`input`): `{key, value}` pairs, already sanitized by the route,
+	 * as key => plain text, at most 20.
+	 *
+	 * @param mixed $value Pairs.
+	 * @return array<string, string>
+	 */
+	public static function close_input( mixed $value ): array {
+		$out = array();
+		foreach ( is_array( $value ) ? $value : array() as $pair ) {
+			$key = is_array( $pair ) && is_string( $pair['key'] ?? null ) ? sanitize_key( $pair['key'] ) : '';
+			if ( '' !== $key && count( $out ) < 20 ) {
+				$out[ $key ] = self::text( $pair['value'] ?? '', 500 );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * A late-cancel quote (`logicweft_salon/manage/late_cancel`).
 	 *
 	 * @param mixed $value {allowed, feeText, note}.

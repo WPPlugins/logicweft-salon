@@ -16,7 +16,7 @@ use wpdb;
  * Plattivo keeps `wp_plattivo_business_days` with `location_id` and new plugins use `scope_id`. Times are
  * stored in UTC.
  */
-final class WpdbDayStore implements DayStore {
+final class WpdbDayStore implements DayStore, ReopensDays {
 
 	/**
 	 * Creates the store.
@@ -94,6 +94,19 @@ final class WpdbDayStore implements DayStore {
 	public function close_if_open( int $scope, string $business_date, string $summary_json, int $closed_by, int $now ): bool {
 		$at = gmdate( 'Y-m-d H:i:s', $now );
 		return 1 === $this->db->query( $this->db->prepare( 'UPDATE %i SET state = %s, summary_json = %s, closed_at = %s, closed_by = %d, updated_at = %s WHERE %i = %d AND business_date = %s AND state = %s', $this->table, self::CLOSED, $summary_json, $at, $closed_by, $at, $this->scope_column, $scope, $business_date, self::OPEN ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The plugin's own table.
+	}
+
+	/**
+	 * Reopens a closed day: open again, the close's time and user cleared, the summary kept.
+	 *
+	 * @param int    $scope         Scope.
+	 * @param string $business_date Y-m-d.
+	 * @param int    $reopened_by   User (kept in the audit entry).
+	 * @param int    $now           Unix time.
+	 */
+	public function reopen_if_closed( int $scope, string $business_date, int $reopened_by, int $now ): bool {
+		$at = gmdate( 'Y-m-d H:i:s', $now );
+		return 1 === $this->db->query( $this->db->prepare( 'UPDATE %i SET state = %s, closed_at = NULL, closed_by = NULL, updated_at = %s WHERE %i = %d AND business_date = %s AND state = %s', $this->table, self::OPEN, $at, $this->scope_column, $scope, $business_date, self::CLOSED ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The plugin's own table.
 	}
 
 	/**

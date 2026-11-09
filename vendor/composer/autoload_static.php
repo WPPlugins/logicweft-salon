@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInite8ee8356520e09823be94a5630b782b0
+class ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -70,6 +70,7 @@ class ComposerStaticInite8ee8356520e09823be94a5630b782b0
         'LogicWeft\\Salon\\Clients\\ClientNote' => __DIR__ . '/../..' . '/src/Clients/ClientNote.php',
         'LogicWeft\\Salon\\Clients\\ClientRepository' => __DIR__ . '/../..' . '/src/Clients/ClientRepository.php',
         'LogicWeft\\Salon\\Clients\\Phone' => __DIR__ . '/../..' . '/src/Clients/Phone.php',
+        'LogicWeft\\Salon\\DayClose\\AddonsSource' => __DIR__ . '/../..' . '/src/DayClose/AddonsSource.php',
         'LogicWeft\\Salon\\DayClose\\AppointmentsSource' => __DIR__ . '/../..' . '/src/DayClose/AppointmentsSource.php',
         'LogicWeft\\Salon\\DayClose\\DayCloseController' => __DIR__ . '/../..' . '/src/DayClose/DayCloseController.php',
         'LogicWeft\\Salon\\DayClose\\DayCloseView' => __DIR__ . '/../..' . '/src/DayClose/DayCloseView.php',
@@ -104,10 +105,13 @@ class ComposerStaticInite8ee8356520e09823be94a5630b782b0
         'LogicWeft\\Salon\\Operator\\CheckoutController' => __DIR__ . '/../..' . '/src/Operator/CheckoutController.php',
         'LogicWeft\\Salon\\Operator\\ClientCard' => __DIR__ . '/../..' . '/src/Operator/ClientCard.php',
         'LogicWeft\\Salon\\Operator\\ClientCardController' => __DIR__ . '/../..' . '/src/Operator/ClientCardController.php',
+        'LogicWeft\\Salon\\Operator\\CounterLines' => __DIR__ . '/../..' . '/src/Operator/CounterLines.php',
         'LogicWeft\\Salon\\Operator\\EventRepository' => __DIR__ . '/../..' . '/src/Operator/EventRepository.php',
         'LogicWeft\\Salon\\Operator\\MyDay' => __DIR__ . '/../..' . '/src/Operator/MyDay.php',
         'LogicWeft\\Salon\\Operator\\MyDayController' => __DIR__ . '/../..' . '/src/Operator/MyDayController.php',
         'LogicWeft\\Salon\\Operator\\MyDayRules' => __DIR__ . '/../..' . '/src/Operator/MyDayRules.php',
+        'LogicWeft\\Salon\\Operator\\OrderTotals' => __DIR__ . '/../..' . '/src/Operator/OrderTotals.php',
+        'LogicWeft\\Salon\\Operator\\ProductSearch' => __DIR__ . '/../..' . '/src/Operator/ProductSearch.php',
         'LogicWeft\\Salon\\Operator\\Push\\HostCheck' => __DIR__ . '/../..' . '/src/Operator/Push/HostCheck.php',
         'LogicWeft\\Salon\\Operator\\Push\\Push' => __DIR__ . '/../..' . '/src/Operator/Push/Push.php',
         'LogicWeft\\Salon\\Operator\\Push\\SseTransport' => __DIR__ . '/../..' . '/src/Operator/Push/SseTransport.php',
@@ -207,9 +211,9 @@ class ComposerStaticInite8ee8356520e09823be94a5630b782b0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInite8ee8356520e09823be94a5630b782b0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInite8ee8356520e09823be94a5630b782b0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInite8ee8356520e09823be94a5630b782b0::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$classMap;
 
         }, null, ClassLoader::class);
     }

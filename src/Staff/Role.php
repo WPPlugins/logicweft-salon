@@ -41,6 +41,14 @@ final class Role {
 	public const CAP_OWNER = 'logicweft_salon_owner';
 
 	/**
+	 * Closing (and reopening) the business day. Owners and managers have it; an add-on can give it to a cashier
+	 * without the rest of the owner screens (ADR-067).
+	 *
+	 * @since 1.4.0
+	 */
+	public const CAP_DAY_CLOSE = 'logicweft_salon_day_close';
+
+	/**
 	 * Capability to edit staff profiles, hours, skills and leave, and to approve leave.
 	 */
 	public const CAP_MANAGE = 'logicweft_salon_manage_staff';
@@ -53,7 +61,7 @@ final class Role {
 	/**
 	 * Bump when the roles or capabilities change; sites re-run install() once.
 	 */
-	public const VERSION = 2;
+	public const VERSION = 3;
 
 	public const VERSION_OPTION = 'logicweft_salon_roles_version';
 
@@ -63,7 +71,7 @@ final class Role {
 	 * @return array<string, array<string>> Role => capabilities.
 	 */
 	public static function capabilities(): array {
-		$owner = array( self::CAP_OPERATOR, self::CAP_STAFF, self::CAP_FRONT_DESK, self::CAP_OWNER, self::CAP_MANAGE );
+		$owner = array( self::CAP_OPERATOR, self::CAP_STAFF, self::CAP_FRONT_DESK, self::CAP_OWNER, self::CAP_MANAGE, self::CAP_DAY_CLOSE );
 		return array(
 			self::ROLE         => array( 'read', self::CAP_OPERATOR, self::CAP_STAFF ),
 			self::RECEPTIONIST => array( 'read', self::CAP_OPERATOR, self::CAP_FRONT_DESK ),

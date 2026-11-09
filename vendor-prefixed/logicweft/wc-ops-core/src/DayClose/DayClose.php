@@ -184,6 +184,63 @@ final class DayClose {
 	}
 
 	/**
+	 * Reopens a closed day with a reason: the day is open again, so its records can change, and it can be closed
+	 * again later (with a fresh summary). Audited as `day_reopened` with the reason, and recorded as the event
+	 * `day.reopened`.
+	 *
+	 * @param AuditContext $context       Who reopens it, where, when.
+	 * @param string       $business_date Y-m-d.
+	 * @param string       $reason        Why (required).
+	 * @return array{business_date: string, state: string, day_id: int}
+	 * @throws DayCloseConflict When the date is malformed, there is no reason, the store cannot reopen, or the day is
+	 *                          not closed.
+	 */
+	public function reopen( AuditContext $context, string $business_date, string $reason ): array {
+		self::check_date( $business_date );
+		$reason = trim( $reason );
+		if ( '' === $reason ) {
+			$conflict = new DayCloseConflict( DayCloseConflict::NO_REASON, array( 'business_date' => $business_date ) ); // Its message is a fixed literal; the data is never printed.
+			throw $conflict;
+		}
+		$store = $this->days->store();
+		if ( ! $store instanceof ReopensDays ) {
+			$conflict = new DayCloseConflict( DayCloseConflict::NO_REOPEN, array( 'business_date' => $business_date ) ); // Its message is a fixed literal; the data is never printed.
+			throw $conflict;
+		}
+		$result = ( $this->transaction )(
+			function () use ( $context, $business_date, $reason, $store ): array {
+				$scope = $context->scope_id;
+				$row   = $this->days->store()->find( $scope, $business_date );
+				if ( null === $row || DayStore::CLOSED !== ( $row['state'] ?? null ) || ! $store->reopen_if_closed( $scope, $business_date, $context->user_id, $context->now->getTimestamp() ) ) {
+					$conflict = new DayCloseConflict( DayCloseConflict::NOT_CLOSED, array( 'business_date' => $business_date ) ); // Its message is a fixed literal; the data is never printed.
+					throw $conflict;
+				}
+				$day_id = (int) $row['id'];
+				$this->audit->record(
+					$context,
+					'day_reopened',
+					'business_day',
+					$day_id,
+					array( 'state' => DayStore::CLOSED ),
+					array(
+						'state'         => DayStore::OPEN,
+						'business_date' => $business_date,
+					),
+					null,
+					mb_substr( $reason, 0, 255 )
+				);
+				( $this->on_event )( 'day.reopened', $scope, $day_id, array( 'business_date' => $business_date ) );
+				return array(
+					'business_date' => $business_date,
+					'state'         => DayStore::OPEN,
+					'day_id'        => $day_id,
+				);
+			}
+		);
+		return $result;
+	}
+
+	/**
 	 * Refuses a date that is not a real Y-m-d date.
 	 *
 	 * @param string $business_date Date.

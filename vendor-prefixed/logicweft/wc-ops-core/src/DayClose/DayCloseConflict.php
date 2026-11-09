@@ -21,11 +21,15 @@ final class DayCloseConflict extends RuntimeException {
 	public const NOT_STARTED  = 'not_started';
 	public const CLOSED       = 'day_closed';
 	public const BLOCKED      = 'blocked';
+	public const NOT_CLOSED   = 'day_not_closed';
+	public const NO_REOPEN    = 'not_reopenable';
+	public const NO_REASON    = 'reason_required';
 
 	/**
 	 * Creates the conflict.
 	 *
-	 * @param string               $reason INVALID_DATE, NOT_STARTED, CLOSED or BLOCKED.
+	 * @param string               $reason INVALID_DATE, NOT_STARTED, CLOSED or BLOCKED; for a reopen, NOT_CLOSED,
+	 *                                     NO_REOPEN (the store cannot) or NO_REASON.
 	 * @param array<string, mixed> $data   E.g. the blocking checks.
 	 */
 	public function __construct( public readonly string $reason, public readonly array $data = array() ) {

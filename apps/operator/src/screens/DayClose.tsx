@@ -3,6 +3,7 @@ import { DaySections, type DaySection } from '../extensions';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
+import { Slot } from '../addons/Slot';
 
 export interface DayCheck {
   id: string;
@@ -11,6 +12,8 @@ export interface DayCheck {
   label: string;
   items: { id: number; client: string; time: string; dueText: string }[];
   override: string | null;
+  /** An add-on's check (`addon_` ids, ADR-067): a line under the label. */
+  detail?: string;
 }
 export interface Day {
   date: string;
@@ -25,6 +28,10 @@ export interface Day {
   checks: DayCheck[];
   sections?: DaySection[];
   emailed?: boolean;
+  tipsText?: string;
+  tips?: { staff: string; amountText: string }[];
+  /** A closed day this user may reopen with a reason. */
+  canReopen?: boolean;
 }
 
 const fill = (text: string, ...values: (string | number)[]) => {
@@ -42,6 +49,10 @@ export function DayClose({ config }: { config: Config }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [input, setInputs] = useState<Record<string, string>>({});
+  const [reopening, setReopening] = useState(false);
+  const [reason, setReason] = useState('');
+  const setInput = useCallback((key: string, value: string) => setInputs((current) => ({ ...current, [key]: value })), []);
 
   const load = useCallback(async () => {
     try {
@@ -73,12 +84,31 @@ export function DayClose({ config }: { config: Config }) {
     setBusy(true);
     setNotice(null);
     try {
-      const next = await api<Day>(config, 'logicweft-salon/v1/day-close', { method: 'POST', body: { date: day.date, mark_due: markDue } });
+      const pairs = Object.entries(input).map(([key, value]) => ({ key, value }));
+      const body = { date: day.date, mark_due: markDue, ...(pairs.length > 0 ? { input: pairs } : {}) };
+      const next = await api<Day>(config, 'logicweft-salon/v1/day-close', { method: 'POST', body });
       if (next) setDay(next);
       setNotice({ tone: 'info', text: t(config, next?.emailed ? 'dcEmailed' : 'dcClosedNotice') });
     } catch (e) {
       setNotice({ tone: 'danger', text: `${t(config, 'dcCloseFailed')}: ${e instanceof Error ? e.message : String(e)}` });
       void load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reopen = async () => {
+    if (!day) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const next = await api<Day>(config, 'logicweft-salon/v1/day-close/reopen', { method: 'POST', body: { date: day.date, reason: reason.trim() } });
+      if (next) setDay(next);
+      setReopening(false);
+      setReason('');
+      setNotice({ tone: 'info', text: t(config, 'dcReopened') });
+    } catch (e) {
+      setNotice({ tone: 'danger', text: `${t(config, 'dcReopenFailed')}: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       setBusy(false);
     }
@@ -107,7 +137,9 @@ export function DayClose({ config }: { config: Config }) {
   }
 
   const closed = day.state === 'closed';
-  const blocked = day.checks.some((c) => c.severity === 'block' && c.count > 0 && !(c.override === 'mark_due' && markDue));
+  // Add-on checks are judged again on what the screen sends (ADR-067), so only Free's own block the button here.
+  const blocked = day.checks.some((c) => !c.id.startsWith('addon_') && c.severity === 'block' && c.count > 0 && !(c.override === 'mark_due' && markDue));
+  const fillProps = { config, day, reload: () => void load(), setInput };
   const hasUnpaid = day.checks.some((c) => c.override === 'mark_due' && c.count > 0);
 
   return (
@@ -172,6 +204,30 @@ export function DayClose({ config }: { config: Config }) {
         </table>
       )}
 
+      <Slot name="dayClose.payments" props={fillProps} />
+
+      {day.tipsText && (day.tips?.length ?? 0) > 0 && (
+        <>
+          <h2 className="lws-dayclose-sub">{t(config, 'dcTips')}</h2>
+          <table className="lws-checkout-lines">
+            <tbody>
+              {day.tips?.map((tip) => (
+                <tr key={tip.staff}>
+                  <td>{tip.staff}</td>
+                  <td className="lws-checkout-num">{tip.amountText}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{t(config, 'koTotal')}</th>
+                <td className="lws-checkout-num">{day.tipsText}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </>
+      )}
+
       <DaySections sections={day.sections} />
 
       {!closed && (
@@ -181,6 +237,7 @@ export function DayClose({ config }: { config: Config }) {
             {day.checks.map((c) => (
               <li key={c.id}>
                 <Badge tone={c.count === 0 ? 'success' : c.severity === 'block' ? 'danger' : 'warn'}>{c.label}</Badge>
+                {c.detail && <p className="lws-muted">{c.detail}</p>}
                 {c.items.length > 0 && (
                   <ul className="lws-muted">
                     {c.items.map((item) => (
@@ -191,6 +248,7 @@ export function DayClose({ config }: { config: Config }) {
               </li>
             ))}
           </ul>
+          <Slot name="dayClose.checks" props={fillProps} />
           {hasUnpaid && (
             <label className="lws-dayclose-due">
               <input type="checkbox" checked={markDue} onChange={(e) => setMarkDue(e.target.checked)} /> {t(config, 'dcMarkDue')}
@@ -202,6 +260,25 @@ export function DayClose({ config }: { config: Config }) {
           </Button>
           <p className="lws-muted">{t(config, 'dcLocks')}</p>
         </>
+      )}
+
+      {closed && day.canReopen && !reopening && (
+        <Button variant="secondary" size="staff" onClick={() => setReopening(true)}>
+          {t(config, 'dcReopen')}
+        </Button>
+      )}
+      {closed && reopening && (
+        <div className="lws-dayclose-reopen">
+          <Field label={t(config, 'dcReopenReason')} hint={t(config, 'dcReopenHint')} required>
+            <input className={cx('input')} maxLength={250} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <Button variant="ghost" size="staff" onClick={() => setReopening(false)}>
+            {t(config, 'calCancel')}
+          </Button>
+          <Button size="staff" disabled={busy || !online || !reason.trim()} onClick={() => void reopen()}>
+            {t(config, 'dcReopen')}
+          </Button>
+        </div>
       )}
     </section>
   );

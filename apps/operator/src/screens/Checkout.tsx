@@ -3,6 +3,8 @@ import { hasMoneyDetail, MoneyNote, TicketActions, type Money, type TicketAction
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
+import { Slot } from '../addons/Slot';
+import { AddSheet, Coupons, LineControls } from './TicketEdit';
 
 export interface OpenTicket {
   id: number;
@@ -19,7 +21,7 @@ export interface Ticket {
   client: string;
   staff: string;
   time: string;
-  lines: { name: string; quantity: number; totalText: string }[];
+  lines: { id: number; name: string; quantity: number; totalText: string; kind: '' | 'service' | 'addon' | 'retail'; counter: boolean }[];
   subtotalText: string;
   taxText: string;
   totalText: string;
@@ -31,6 +33,9 @@ export interface Ticket {
   actions?: TicketAction[];
   email: string;
   methods: { id: string; label: string }[];
+  /** Whether the counter can still change it (ADR-064). */
+  editable: boolean;
+  coupons: string[];
 }
 
 const fill = (text: string, ...values: (string | number)[]) => {
@@ -121,6 +126,7 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
   const [notice, setNotice] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
   const [email, setEmail] = useState('');
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -237,8 +243,19 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
         </thead>
         <tbody>
           {ticket.lines.map((line, i) => (
-            <tr key={i}>
-              <td>{line.quantity > 1 ? `${line.name} × ${line.quantity}` : line.name}</td>
+            <tr key={line.id || i}>
+              <td>
+                {line.quantity > 1 ? `${line.name} × ${line.quantity}` : line.name}
+                {ticket.editable && line.counter && (
+                  <LineControls
+                    config={config}
+                    ticket={ticket}
+                    line={line}
+                    onChanged={setTicket}
+                    onProblem={(text) => setNotice({ tone: 'danger', text })}
+                  />
+                )}
+              </td>
               <td className="lws-checkout-num">{line.totalText}</td>
             </tr>
           ))}
@@ -268,6 +285,28 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
         </tfoot>
       </table>
 
+      {ticket.editable && (
+        <div className="lws-checkout-edit lws-noprint">
+          <Button variant="secondary" size="staff" onClick={() => setAdding(true)}>
+            {t(config, 'koAdd')}
+          </Button>
+          <Coupons config={config} ticket={ticket} onChanged={setTicket} onProblem={(text) => setNotice({ tone: 'danger', text })} />
+        </div>
+      )}
+      {adding && (
+        <AddSheet
+          config={config}
+          ticket={ticket}
+          onClose={() => setAdding(false)}
+          onChanged={(next, name) => {
+            setTicket(next);
+            setNotice({ tone: 'info', text: fill(t(config, 'koAdded'), name) });
+          }}
+        />
+      )}
+
+      <Slot name="checkout.summary" props={{ config, ticket, reload: () => void load() }} />
+
       {hasMoneyDetail(ticket.money) && ticket.money.notes.length > 0 && <MoneyNote config={config} money={{ ...ticket.money, lines: [], due: '0' }} />}
       {notice && <Alert tone={notice.tone} title={notice.text} />}
 
@@ -277,7 +316,8 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
         </p>
       )}
 
-      {payable && !ticket.paid && (
+      {/* Add-ons decide what fits the ticket's state: credits while unpaid, a refund once paid (1.4.0). */}
+      {(ticket.actions?.length ?? 0) > 0 && (
         <TicketActions
           config={config}
           actions={ticket.actions}
@@ -289,20 +329,26 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
       )}
 
       {payable && (
-        <div className="lws-checkout-pay lws-noprint">
-          {!ticket.paid && (
-            <SegmentedControl
-              label={t(config, 'koMethod')}
-              value={method}
-              onChange={(next) => setMethod(next)}
-              items={ticket.methods.map((m) => ({ id: m.id, label: m.label }))}
-            />
-          )}
-          {!online && <Alert tone="warn" title={t(config, 'koOffline')} />}
-          <Button size="staff" block disabled={busy || !online || !method} onClick={() => void pay()}>
-            {ticket.paid ? t(config, 'koMarkPaid') : fill(t(config, 'koTakePayment'), ticket.dueText)}
-          </Button>
-        </div>
+        <Slot
+          name="checkout.payment"
+          props={{ config, ticket, reload: () => void load(), setTicket }}
+          fallback={
+            <div className="lws-checkout-pay lws-noprint">
+              {!ticket.paid && (
+                <SegmentedControl
+                  label={t(config, 'koMethod')}
+                  value={method}
+                  onChange={(next) => setMethod(next)}
+                  items={ticket.methods.map((m) => ({ id: m.id, label: m.label }))}
+                />
+              )}
+              {!online && <Alert tone="warn" title={t(config, 'koOffline')} />}
+              <Button size="staff" block disabled={busy || !online || !method} onClick={() => void pay()}>
+                {ticket.paid ? t(config, 'koMarkPaid') : fill(t(config, 'koTakePayment'), ticket.dueText)}
+              </Button>
+            </div>
+          }
+        />
       )}
 
       {ticket.status !== 'finished' && !done && <Alert tone="warn" title={t(config, 'koNotFinished')} />}
@@ -320,6 +366,7 @@ function TicketView({ config, id, onBack }: { config: Config; id: number; onBack
           <Button size="staff" variant="secondary" onClick={() => window.print()}>
             {t(config, 'koPrintReceipt')}
           </Button>
+          <Slot name="checkout.paid" props={{ config, ticket, reload: () => void load() }} />
         </div>
       )}
     </section>

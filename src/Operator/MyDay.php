@@ -247,8 +247,15 @@ final class MyDay {
 			$error = new \RuntimeException( 'The appointment has no order.' );
 			throw $error;
 		}
-		$order->add_product( $product, $quantity );
-		$order->calculate_totals();
+		$item = $order->get_item( (int) $order->add_product( $product, $quantity ), false );
+		if ( $item instanceof \WC_Order_Item_Product ) {
+			// Editable at the counter, like a line added there.
+			$item->update_meta_data( CounterLines::LINE_META, (string) get_current_user_id() );
+			OrderTotals::tax_line( $order, $item );
+			$item->save();
+		}
+		// Not calculate_totals(): it would undo an add-on's deposit or credit on the order (OrderTotals).
+		OrderTotals::retotal( $order );
 		/* translators: 1: quantity, 2: product name, 3: stylist name. */
 		$order->add_order_note( sprintf( __( '%1$d × %2$s added by %3$s.', 'logicweft-salon' ), $quantity, $product->get_name(), $by ) );
 		$order->save();

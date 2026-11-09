@@ -108,9 +108,10 @@ final class App {
 	 * @return array<string, mixed>
 	 */
 	public static function config(): array {
+		self::enqueue_addon_modules();
 		$user = wp_get_current_user();
 		$caps = array();
-		foreach ( array( Role::CAP_OPERATOR, Role::CAP_STAFF, Role::CAP_FRONT_DESK, Role::CAP_OWNER ) as $cap ) {
+		foreach ( array( Role::CAP_OPERATOR, Role::CAP_STAFF, Role::CAP_FRONT_DESK, Role::CAP_OWNER, Role::CAP_DAY_CLOSE ) as $cap ) {
 			if ( current_user_can( $cap ) ) {
 				$caps[] = $cap;
 			}
@@ -132,6 +133,29 @@ final class App {
 			),
 			'strings'    => self::words(),
 		);
+	}
+
+	/**
+	 * Enqueues the script modules add-ons registered for the Operator App (ADR-065), so the shell prints them with
+	 * its own; nothing goes in the config. An add-on's module fills the app's slots through
+	 * `window.logicweftSalonOperator`. The shell asks for the config just before it prints its scripts.
+	 */
+	private static function enqueue_addon_modules(): void {
+		/**
+		 * Filters the script modules the Operator App loads for add-ons: ids an add-on registered with
+		 * wp_register_script_module(). Each fills the app's slots through `window.logicweftSalonOperator` (see
+		 * `docs/hooks.md`, "Operator App slots"), and never imports LogicWeft Salon or its shared core.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param string[] $modules Script module ids.
+		 */
+		$modules = (array) apply_filters( 'logicweft_salon/operator/modules', array() );
+		foreach ( $modules as $module ) {
+			if ( is_string( $module ) && 1 === preg_match( '/^[a-z0-9@\/._-]{1,100}$/', $module ) ) {
+				wp_enqueue_script_module( $module );
+			}
+		}
 	}
 
 	/**
@@ -383,6 +407,36 @@ final class App {
 			'koEmail'          => __( 'Client email for the receipt', 'logicweft-salon' ),
 			'koEmailReceipt'   => __( 'Email receipt', 'logicweft-salon' ),
 			'koPrintReceipt'   => __( 'Print receipt', 'logicweft-salon' ),
+			'koAdd'            => __( 'Add service or product', 'logicweft-salon' ),
+			'koAddTitle'       => __( 'Add to the ticket', 'logicweft-salon' ),
+			'koSearch'         => __( 'Search by name, SKU or barcode', 'logicweft-salon' ),
+			'koSearchHint'     => __( 'A barcode scanner adds the product at once.', 'logicweft-salon' ),
+			'koNoResults'      => __( 'Nothing matches.', 'logicweft-salon' ),
+			'koAddItem'        => __( 'Add', 'logicweft-salon' ),
+			/* translators: %s: a service or product name. */
+			'koAddNamed'       => __( 'Add %s', 'logicweft-salon' ),
+			/* translators: %s: product name. */
+			'koAdded'          => __( '%s added.', 'logicweft-salon' ),
+			/* translators: %d: items in stock. */
+			'koStock'          => __( '%d in stock', 'logicweft-salon' ),
+			'koScan'           => __( 'Scan barcode', 'logicweft-salon' ),
+			'koScanStop'       => __( 'Stop scanning', 'logicweft-salon' ),
+			'koScanNone'       => __( 'No product has that code.', 'logicweft-salon' ),
+			'koScanFailed'     => __( 'The camera could not be opened. Type the code instead.', 'logicweft-salon' ),
+			'koKindService'    => __( 'Service', 'logicweft-salon' ),
+			'koKindAddon'      => __( 'Add-on', 'logicweft-salon' ),
+			'koKindRetail'     => __( 'Retail', 'logicweft-salon' ),
+			/* translators: %s: product name. */
+			'koQuantity'       => __( 'Quantity of %s', 'logicweft-salon' ),
+			'koLess'           => __( 'One fewer', 'logicweft-salon' ),
+			'koMore'           => __( 'One more', 'logicweft-salon' ),
+			/* translators: %s: a service or product name. */
+			'koRemoveLine'     => __( 'Remove %s', 'logicweft-salon' ),
+			'koCoupon'         => __( 'Coupon code', 'logicweft-salon' ),
+			'koApplyCoupon'    => __( 'Apply coupon', 'logicweft-salon' ),
+			/* translators: %s: coupon code. */
+			'koRemoveCoupon'   => __( 'Remove coupon %s', 'logicweft-salon' ),
+			'koEditFailed'     => __( 'The ticket did not change', 'logicweft-salon' ),
 			/* translators: %s: email address. */
 			'koReceiptSent'    => __( 'Receipt sent to %s', 'logicweft-salon' ),
 			'koReceiptFailed'  => __( 'The receipt was not sent', 'logicweft-salon' ),
@@ -408,6 +462,12 @@ final class App {
 			'dcMarkDue'        => __( 'Leave unpaid tickets as due', 'logicweft-salon' ),
 			'dcClose'          => __( 'Close the day', 'logicweft-salon' ),
 			'dcLocks'          => __( 'Closing locks this day\'s appointments and tickets.', 'logicweft-salon' ),
+			'dcTips'           => __( 'Tips', 'logicweft-salon' ),
+			'dcReopen'         => __( 'Reopen the day', 'logicweft-salon' ),
+			'dcReopenReason'   => __( 'Why reopen it?', 'logicweft-salon' ),
+			'dcReopenHint'     => __( 'Saved with the day. Its tickets can change again until it is closed again.', 'logicweft-salon' ),
+			'dcReopened'       => __( 'The day is open again.', 'logicweft-salon' ),
+			'dcReopenFailed'   => __( 'The day could not be reopened', 'logicweft-salon' ),
 			'dcLocked'         => __( 'This day is locked. Its appointments and tickets can no longer be changed.', 'logicweft-salon' ),
 			'dcClosedNotice'   => __( 'Day closed.', 'logicweft-salon' ),
 			'dcEmailed'        => __( 'Day closed. The summary was emailed to the owner.', 'logicweft-salon' ),

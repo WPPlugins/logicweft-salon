@@ -4,7 +4,7 @@
 
 namespace LogicWeft\Salon\Vendor\Composer\Autoload;
 
-class ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01
+class ComposerStaticInited4e1d9b94871f5140b47e9c62532754
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -44,6 +44,7 @@ class ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\LedgerSource' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/LedgerSource.php',
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\LedgerSources' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/LedgerSources.php',
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\NullAuditStore' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/NullAuditStore.php',
+        'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\ReopensDays' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/ReopensDays.php',
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\Schema' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/Schema.php',
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\WooMoneySummary' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/WooMoneySummary.php',
         'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\WpdbAuditStore' => __DIR__ . '/..' . '/logicweft/wc-ops-core/src/DayClose/WpdbAuditStore.php',
@@ -108,9 +109,9 @@ class ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitaad444c2ecfe48f1a59db8ff2c54ed01::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInited4e1d9b94871f5140b47e9c62532754::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInited4e1d9b94871f5140b47e9c62532754::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInited4e1d9b94871f5140b47e9c62532754::$classMap;
 
         }, null, ClassLoader::class);
     }

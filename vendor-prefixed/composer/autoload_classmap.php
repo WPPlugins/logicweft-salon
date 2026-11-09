@@ -29,6 +29,7 @@ return array(
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\LedgerSource' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/LedgerSource.php',
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\LedgerSources' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/LedgerSources.php',
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\NullAuditStore' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/NullAuditStore.php',
+    'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\ReopensDays' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/ReopensDays.php',
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\Schema' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/Schema.php',
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\WooMoneySummary' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/WooMoneySummary.php',
     'LogicWeft\\Salon\\Vendor\\WcOpsCore\\DayClose\\WpdbAuditStore' => $vendorDir . '/logicweft/wc-ops-core/src/DayClose/WpdbAuditStore.php',

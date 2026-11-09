@@ -37,6 +37,14 @@ final class Checkout {
 	public const META = '_logicweft_salon_counter_method';
 
 	/**
+	 * Fee line meta that makes a fee a tip: the id of the staff member it is for (ADR-066). Day close counts these
+	 * fees as tips, in total and per staff, not as the salon's charges.
+	 *
+	 * @since 1.4.0
+	 */
+	public const TIP_META = '_logicweft_salon_tip_staff';
+
+	/**
 	 * Appointments.
 	 *
 	 * @var AppointmentRepository
@@ -86,10 +94,14 @@ final class Checkout {
 		if ( $order instanceof WC_Order ) {
 			foreach ( $order->get_items() as $item ) {
 				if ( $item instanceof WC_Order_Item_Product ) {
+					$product = $item->get_product();
 					$lines[] = array(
+						'id'        => (int) $item->get_id(),
 						'name'      => $item->get_name(),
 						'quantity'  => $item->get_quantity(),
 						'totalText' => self::price( (string) $item->get_total(), $order ),
+						'kind'      => $product instanceof \WC_Product ? (string) ProductSearch::kind( $product ) : '',
+						'counter'   => '' !== (string) $item->get_meta( CounterLines::LINE_META ),
 					);
 				}
 			}
@@ -127,12 +139,15 @@ final class Checkout {
 			'actions'      => self::actions( $appointment ),
 			'email'        => $order instanceof WC_Order ? $order->get_billing_email() : '',
 			'methods'      => array_map(
-				static fn ( string $method ): array => array(
-					'id'    => $method,
-					'label' => CheckoutSettings::label( $method ),
+				static fn ( string $id, string $label ): array => array(
+					'id'    => $id,
+					'label' => $label,
 				),
-				CheckoutSettings::methods()
+				array_keys( CheckoutSettings::offered() ),
+				CheckoutSettings::offered()
 			),
+			'editable'     => CheckoutSettings::editable() && $order instanceof WC_Order && ! $paid && in_array( $appointment->status, array( M::ARRIVED, M::IN_CHAIR, M::FINISHED ), true ) && ! DayLock::is_closed( $appointment->location_id, $appointment->start_at ),
+			'coupons'      => $order instanceof WC_Order ? array_values( $order->get_coupon_codes() ) : array(),
 		);
 	}
 
@@ -150,7 +165,8 @@ final class Checkout {
 		 * `{type: 'none'}` (the default), `{type: 'code', label, hint, mode}` (sent as `code`; `mode` 'text' when it has letters, 'numeric' by default, since 1.3.0) or `{type: 'amount',
 		 * label, hint, max}` (a decimal string, sent as `amount`). The app reloads the ticket after a success; when
 		 * the route answers with `{next: action}`, the app opens that action next (send a code, then ask for it).
-		 * The route checks its own capability and changes the order itself.
+		 * The route checks its own capability and changes the order itself. Since 1.4.0 the app shows actions on
+		 * paid tickets too (a refund, reopening): check `$appointment->status` and offer only what fits.
 		 *
 		 * @since 1.2.0
 		 *
@@ -181,6 +197,86 @@ final class Checkout {
 			$order->save();
 			$order->payment_complete();
 		}
+		return $this->paid( $appointment );
+	}
+
+	/**
+	 * Records a ticket as paid by an add-on's own means (a split payment, a method it added): the order gets the
+	 * method and title and WooCommerce's payment_complete(), and every finished appointment on it moves to paid. The
+	 * add-on has taken the money itself and keeps its own record of it.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Appointment $appointment Appointment, finished.
+	 * @param string      $method_id   A short key (`a-z`, `0-9`, `_`), e.g. `split`.
+	 * @param string      $title       What the order shows, e.g. "Split: Card $80.00 + Cash $52.20".
+	 * @return Appointment The appointment, paid.
+	 * @throws \LogicWeft\Salon\Appointments\DayLocked When the appointment's day is closed (nothing is recorded).
+	 * @throws \LogicWeft\Salon\Appointments\StaleStatus When another device moved it first.
+	 * @throws \LogicWeft\Salon\Appointments\InvalidTransition When it is not finished.
+	 * @throws \InvalidArgumentException When the method id is not a short key.
+	 */
+	public function settle( Appointment $appointment, string $method_id, string $title ): Appointment {
+		if ( 1 !== preg_match( '/^[a-z0-9_]{1,32}$/', $method_id ) ) {
+			$error = new \InvalidArgumentException( 'The method id must be a short key.' );
+			throw $error;
+		}
+		M::assert( $appointment->status, M::PAID );
+		DayLock::assert_open( $appointment->location_id, $appointment->start_at );
+		$order = wc_get_order( $appointment->order_id );
+		if ( $order instanceof WC_Order && ! $order->is_paid() ) {
+			$order->set_payment_method( 'logicweft_salon_' . $method_id );
+			$order->set_payment_method_title( mb_substr( wp_strip_all_tags( $title ), 0, 190 ) );
+			$order->update_meta_data( self::META, $method_id );
+			$order->save();
+			$order->payment_complete();
+		}
+		return $this->paid( $appointment );
+	}
+
+	/**
+	 * Reopens a ticket paid at the counter, while its day is open: the order goes back to pending payment and every
+	 * paid appointment on it back to finished, firing `logicweft_salon/appointment/reopened` (not `finished`, so
+	 * nothing applied when it finished runs twice). An add-on reverses its own payment records first; an order a
+	 * gateway charged online is refunded instead.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Appointment $appointment Appointment, paid.
+	 * @param string      $reason      Why, for the order note.
+	 * @return Appointment The appointment, finished again.
+	 * @throws \LogicWeft\Salon\Appointments\DayLocked When the appointment's day is closed.
+	 * @throws \LogicWeft\Salon\Appointments\InvalidTransition When it is not paid, or was not paid at the counter.
+	 * @throws \LogicWeft\Salon\Appointments\StaleStatus When another device moved it first.
+	 */
+	public function reopen( Appointment $appointment, string $reason ): Appointment {
+		DayLock::assert_open( $appointment->location_id, $appointment->start_at );
+		$order = wc_get_order( $appointment->order_id );
+		if ( M::PAID !== $appointment->status || ! $order instanceof WC_Order || '' === (string) $order->get_meta( self::META ) ) {
+			$error = new \LogicWeft\Salon\Appointments\InvalidTransition( 'Only a ticket paid at the counter can be reopened.' );
+			throw $error;
+		}
+		$order->set_date_paid( null );
+		$order->delete_meta_data( self::META );
+		$order->set_payment_method( '' );
+		$order->set_payment_method_title( '' );
+		/* translators: %s: why it was reopened. */
+		$order->update_status( 'pending', sprintf( __( 'Ticket reopened at the counter: %s', 'logicweft-salon' ), $reason ) );
+		$reopened = $this->appointments->reopen( $appointment, $reason );
+		foreach ( $this->appointments->for_order( $appointment->order_id ) as $other ) {
+			if ( $other->id !== $appointment->id && M::PAID === $other->status ) {
+				$this->appointments->reopen( $other, $reason );
+			}
+		}
+		return $reopened;
+	}
+
+	/**
+	 * Moves the appointment and the order's other finished appointments to paid.
+	 *
+	 * @param Appointment $appointment Appointment.
+	 */
+	private function paid( Appointment $appointment ): Appointment {
 		$paid = $this->appointments->transition( $appointment, M::PAID );
 		foreach ( $this->appointments->for_order( $appointment->order_id ) as $other ) {
 			if ( $other->id !== $appointment->id && M::FINISHED === $other->status ) {

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\DayClose;
 
 use LogicWeft\Salon\Locations\Location;
+use LogicWeft\Salon\Extensions\ExtensionData;
 use LogicWeft\Salon\Locations\LocationRepository;
 use LogicWeft\Salon\Operator\App;
 use LogicWeft\Salon\Staff\Role;
@@ -63,18 +64,53 @@ final class DayCloseController {
 					'args'                => Input::rest_args(
 						$args + array(
 							'mark_due' => array( 'type' => 'bool' ),
+							'input'    => array(
+								'type'  => 'list',
+								'max'   => 20,
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										'key'   => array(
+											'type'     => 'key',
+											'required' => true,
+										),
+										'value' => array(
+											'type' => 'textarea',
+											'max'  => 500,
+										),
+									),
+								),
+							),
 						)
 					),
+				),
+			)
+		);
+		register_rest_route(
+			App::REST_NAMESPACE,
+			'/day-close/reopen',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'reopen' ),
+				'permission_callback' => static fn(): bool => current_user_can( Role::CAP_OWNER ),
+				'args'                => Input::rest_args(
+					$args + array(
+						'reason' => array(
+							'type'     => 'text',
+							'max'      => 250,
+							'required' => true,
+						),
+					)
 				),
 			)
 		);
 	}
 
 	/**
-	 * Owner only.
+	 * Whoever may close the day: owners and managers, or a role an add-on gave it to (ADR-067).
 	 */
 	public function can(): bool {
-		return current_user_can( Role::CAP_OWNER );
+		return current_user_can( Role::CAP_DAY_CLOSE );
 	}
 
 	/**
@@ -123,11 +159,31 @@ final class DayCloseController {
 		}
 		[ $location, $date ] = $target;
 		try {
-			$result = ( new DayCloser() )->close( $location->id, $date, true === $request->get_param( 'mark_due' ) );
+			$result = ( new DayCloser() )->close( $location->id, $date, true === $request->get_param( 'mark_due' ), ExtensionData::close_input( $request->get_param( 'input' ) ) );
 		} catch ( DayCloseConflict $e ) {
 			return self::conflict( $e );
 		}
 		return new WP_REST_Response( DayCloseView::build( $location->id, $result ) );
+	}
+
+	/**
+	 * `POST day-close/reopen`: owners and managers, with a reason.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function reopen( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$target = self::target( $request );
+		if ( $target instanceof WP_Error ) {
+			return $target;
+		}
+		[ $location, $date ] = $target;
+		$closer              = new DayCloser();
+		try {
+			$closer->reopen( $location->id, $date, (string) $request->get_param( 'reason' ) );
+			return new WP_REST_Response( DayCloseView::build( $location->id, $closer->preview( $location->id, $date ) ) );
+		} catch ( DayCloseConflict $e ) {
+			return self::conflict( $e );
+		}
 	}
 
 	/**
@@ -140,6 +196,9 @@ final class DayCloseController {
 			DayCloseConflict::INVALID_DATE => new WP_Error( 'logicweft_salon_bad_date', __( 'Pick a valid date.', 'logicweft-salon' ), array( 'status' => 422 ) ),
 			DayCloseConflict::NOT_STARTED  => new WP_Error( 'logicweft_salon_day_not_started', __( 'A day cannot be closed before it starts.', 'logicweft-salon' ), array( 'status' => 422 ) ),
 			DayCloseConflict::CLOSED       => new WP_Error( 'logicweft_salon_day_closed', __( 'This day is already closed.', 'logicweft-salon' ), array( 'status' => 409 ) ),
+			DayCloseConflict::NOT_CLOSED   => new WP_Error( 'logicweft_salon_day_open', __( 'This day is not closed.', 'logicweft-salon' ), array( 'status' => 409 ) ),
+			DayCloseConflict::NO_REASON    => new WP_Error( 'logicweft_salon_reason_required', __( 'Say why the day is reopened.', 'logicweft-salon' ), array( 'status' => 422 ) ),
+			DayCloseConflict::NO_REOPEN    => new WP_Error( 'logicweft_salon_cannot_reopen', __( 'This day cannot be reopened.', 'logicweft-salon' ), array( 'status' => 409 ) ),
 			default                        => new WP_Error( 'logicweft_salon_day_blocked', __( 'Resolve the items under "Before closing" first.', 'logicweft-salon' ), array( 'status' => 409 ) ),
 		};
 	}

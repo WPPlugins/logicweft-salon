@@ -145,6 +145,7 @@ final class Schema {
 				'label'    => __( 'Counter payment methods', 'logicweft-salon' ),
 				'help'     => __( 'Methods the front desk can mark a visit paid with.', 'logicweft-salon' ),
 			),
+			CheckoutSettings::EDIT                      => self::checkbox( self::TAB_PAYMENTS, true, __( 'Edit tickets at the counter', 'logicweft-salon' ), __( 'The front desk can add services, add-ons and retail to a ticket and apply a coupon before taking payment.', 'logicweft-salon' ), true ),
 
 			// Staff.
 			StaffSettings::DEFAULT_HOURS                => array(

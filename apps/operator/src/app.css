@@ -181,6 +181,15 @@
 .lws-checkout-lines .lws-checkout-num { text-align: end; font-variant-numeric: tabular-nums; }
 .lws-checkout-due th, .lws-checkout-due td { font-weight: 600; font-size: 1.125em; border-bottom: 0; }
 .lws-checkout-pay, .lws-checkout-receipt { display: flex; flex-direction: column; gap: var(--lws-space-3); max-width: 32rem; }
+.lws-checkout-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--lws-space-3); }
+.lws-checkout-coupon { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--lws-space-2); }
+.lws-checkout-coupons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lws-space-2); margin: 0; }
+.lws-checkout-linectl { display: inline-flex; align-items: center; gap: var(--lws-space-2); margin-inline-start: var(--lws-space-3); }
+.lws-checkout-results { list-style: none; margin: var(--lws-space-3) 0 0; padding: 0; display: grid; gap: var(--lws-space-2); }
+.lws-checkout-results li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--lws-space-3); padding: var(--lws-space-2) 0; border-bottom: 1px solid var(--lws-line); }
+.lws-checkout-results li > span:first-child { display: grid; }
+.lws-checkout-scan { width: 100%; max-height: 16rem; border-radius: var(--lws-radius-md); background: var(--lws-ink); }
+.lws-dayclose-reopen { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--lws-space-3); max-width: 40rem; }
 .lws-checkout-receipt { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 @media print {
   .lws-op-tabs, .lws-noprint { display: none !important; }

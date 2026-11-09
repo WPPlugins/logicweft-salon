@@ -328,6 +328,61 @@ final class AppointmentRepository {
 	}
 
 	/**
+	 * Reopens a paid appointment: back to finished, so its ticket can change and be paid again (ADR-067). It is not a
+	 * transition of the status machine (nothing else may go back), and it fires only
+	 * `logicweft_salon/appointment/reopened`, never `finished`, so what ran when it finished does not run twice.
+	 *
+	 * @param Appointment $appointment Appointment as last read, paid.
+	 * @param string      $reason      Why, for the order note.
+	 * @throws InvalidTransition When it is not paid.
+	 * @throws StaleStatus When the stored status changed.
+	 * @throws RuntimeException When the write fails.
+	 * @throws \LogicWeft\Salon\Appointments\DayLocked When its day is closed.
+	 */
+	public function reopen( Appointment $appointment, string $reason ): Appointment {
+		global $wpdb;
+		if ( StatusMachine::PAID !== $appointment->status ) {
+			$error = new InvalidTransition( sprintf( 'Only a paid appointment can be reopened, not "%s".', $appointment->status ) );
+			throw $error;
+		}
+		DayLock::assert_open( $appointment->location_id, $appointment->start_at );
+		$changed = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET status = %s, updated_at = %s WHERE id = %d AND status = %s',
+				self::table( 'appointments' ),
+				StatusMachine::FINISHED,
+				gmdate( self::DATETIME ),
+				$appointment->id,
+				StatusMachine::PAID
+			)
+		);
+		if ( 1 !== $changed ) {
+			$error = false === $changed
+				? new RuntimeException( 'The appointment status could not be saved.' )
+				: new StaleStatus( 'The appointment was changed on another device. Reload and try again.' );
+			throw $error;
+		}
+		SlotCacheStore::bump();
+		$moved = $this->find( $appointment->id );
+		if ( null === $moved ) {
+			$error = new RuntimeException( 'The appointment could not be read back.' );
+			throw $error;
+		}
+		/**
+		 * Fires after a paid appointment was reopened at the counter (back to finished, its order pending payment
+		 * again). `logicweft_salon/appointment/finished` does not fire again.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param Appointment          $appointment The appointment, finished again.
+		 * @param string               $from        Always `paid`.
+		 * @param array<string, mixed> $context     `reason`.
+		 */
+		do_action( 'logicweft_salon/appointment/reopened', $moved, StatusMachine::PAID, array( 'reason' => $reason ) );
+		return $moved;
+	}
+
+	/**
 	 * Reschedules: the old row becomes `rescheduled` and a new row on the same order takes the new start and
 	 * stylist with the old status, its items shifted by the same offset, in one transaction (ADR-010, ADR-020).
 	 * `logicweft_salon/appointment/rescheduled` fires for the old row (context `to`), then the new row's status action

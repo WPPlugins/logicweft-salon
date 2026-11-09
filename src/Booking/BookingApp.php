@@ -250,9 +250,9 @@ final class BookingApp {
 			'all'            => __( 'All', 'logicweft-salon' ),
 			'add'            => __( 'Add', 'logicweft-salon' ),
 			'added'          => __( 'Added', 'logicweft-salon' ),
-			/* translators: %s: service name. */
+			/* translators: %s: a service or product name. */
 			'addLabel'       => __( 'Add %s', 'logicweft-salon' ),
-			/* translators: %s: service name. */
+			/* translators: %s: a service or product name. */
 			'removeLabel'    => __( 'Remove %s', 'logicweft-salon' ),
 			'addons'         => __( 'Add-ons', 'logicweft-salon' ),
 			'variant'        => __( 'Option', 'logicweft-salon' ),
