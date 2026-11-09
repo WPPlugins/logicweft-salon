@@ -143,8 +143,9 @@ final class App {
 	private static function enqueue_addon_modules(): void {
 		/**
 		 * Filters the script modules the Operator App loads for add-ons: ids an add-on registered with
-		 * wp_register_script_module(). Each fills the app's slots through `window.logicweftSalonOperator` (see
-		 * `docs/hooks.md`, "Operator App slots"), and never imports LogicWeft Salon or its shared core.
+		 * wp_register_script_module(). Each fills the app's slots through `window.logicweftSalonOperator` (the slots and
+		 * the API are described in `apps/operator/src/addons/registry.ts`), and never imports LogicWeft Salon or its
+		 * shared core.
 		 *
 		 * @since 1.4.0
 		 *

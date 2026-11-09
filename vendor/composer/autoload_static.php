@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4
+class ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -106,6 +106,7 @@ class ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4
         'LogicWeft\\Salon\\Operator\\ClientCard' => __DIR__ . '/../..' . '/src/Operator/ClientCard.php',
         'LogicWeft\\Salon\\Operator\\ClientCardController' => __DIR__ . '/../..' . '/src/Operator/ClientCardController.php',
         'LogicWeft\\Salon\\Operator\\CounterLines' => __DIR__ . '/../..' . '/src/Operator/CounterLines.php',
+        'LogicWeft\\Salon\\Operator\\CounterStock' => __DIR__ . '/../..' . '/src/Operator/CounterStock.php',
         'LogicWeft\\Salon\\Operator\\EventRepository' => __DIR__ . '/../..' . '/src/Operator/EventRepository.php',
         'LogicWeft\\Salon\\Operator\\MyDay' => __DIR__ . '/../..' . '/src/Operator/MyDay.php',
         'LogicWeft\\Salon\\Operator\\MyDayController' => __DIR__ . '/../..' . '/src/Operator/MyDayController.php',
@@ -211,9 +212,9 @@ class ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitfd24ea15e2b4305a5fe6da953a430cd4::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7ca55abf685318782bc0d0d6d6e27624::$classMap;
 
         }, null, ClassLoader::class);
     }

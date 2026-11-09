@@ -252,6 +252,7 @@ final class MyDay {
 			// Editable at the counter, like a line added there.
 			$item->update_meta_data( CounterLines::LINE_META, (string) get_current_user_id() );
 			OrderTotals::tax_line( $order, $item );
+			CounterStock::sync( $order, $item, $quantity );
 			$item->save();
 		}
 		// Not calculate_totals(): it would undo an add-on's deposit or credit on the order (OrderTotals).

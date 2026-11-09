@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.4.1 =
+* Fix: retail added to a ticket at the counter or on My day now leaves stock at once when the booking's stock was already taken (an on-hold or paid order). Before, it never left stock, and a refund or cancellation could not put it back. Changing its quantity or removing it gives the difference back.
+
 = 1.4.0 =
 * New: edit a ticket at the counter. Add services, add-ons and retail by name, SKU or barcode (a barcode scanner, or the camera on Android tablets), change quantities and apply a coupon. A setting turns it off.
 * New: the day close shows tips, in total and for each stylist.
@@ -132,6 +135,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Retail sold at the counter now leaves stock, and goes back on a refund. Recommended if you sell products at the counter.
 
 = 1.4.0 =
 Edit tickets at the counter (services, retail by barcode, coupons), tips in the day close, and reopening a closed day.

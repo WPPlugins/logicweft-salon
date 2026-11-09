@@ -69,6 +69,7 @@ final class CounterLines {
 		}
 		$item->update_meta_data( self::LINE_META, (string) get_current_user_id() );
 		OrderTotals::tax_line( $order, $item );
+		CounterStock::sync( $order, $item, $quantity );
 		$item->save();
 		/* translators: 1: quantity, 2: product name. */
 		$this->changed( $appointment, $order, sprintf( __( '%1$d × %2$s added at the counter.', 'logicweft-salon' ), $quantity, $product->get_name() ) );
@@ -94,6 +95,7 @@ final class CounterLines {
 		$item->set_subtotal( wc_format_decimal( $unit * $quantity ) );
 		$item->set_total( wc_format_decimal( $unit * $quantity ) );
 		OrderTotals::tax_line( $order, $item );
+		CounterStock::sync( $order, $item, $quantity );
 		$item->save();
 		/* translators: 1: product name, 2: quantity. */
 		$this->changed( $appointment, $order, sprintf( __( 'Quantity of %1$s changed to %2$d at the counter.', 'logicweft-salon' ), $item->get_name(), $quantity ) );
@@ -113,6 +115,7 @@ final class CounterLines {
 			return $item;
 		}
 		$name = $item->get_name();
+		CounterStock::sync( $order, $item, 0 );
 		$order->remove_item( $item_id );
 		/* translators: %s: product name. */
 		$this->changed( $appointment, $order, sprintf( __( '%s removed at the counter.', 'logicweft-salon' ), $name ) );

@@ -91,6 +91,7 @@ return array(
     'LogicWeft\\Salon\\Operator\\ClientCard' => $baseDir . '/src/Operator/ClientCard.php',
     'LogicWeft\\Salon\\Operator\\ClientCardController' => $baseDir . '/src/Operator/ClientCardController.php',
     'LogicWeft\\Salon\\Operator\\CounterLines' => $baseDir . '/src/Operator/CounterLines.php',
+    'LogicWeft\\Salon\\Operator\\CounterStock' => $baseDir . '/src/Operator/CounterStock.php',
     'LogicWeft\\Salon\\Operator\\EventRepository' => $baseDir . '/src/Operator/EventRepository.php',
     'LogicWeft\\Salon\\Operator\\MyDay' => $baseDir . '/src/Operator/MyDay.php',
     'LogicWeft\\Salon\\Operator\\MyDayController' => $baseDir . '/src/Operator/MyDayController.php',
