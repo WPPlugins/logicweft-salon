@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Rest;
 
+use LogicWeft\Salon\Booking\BookingOptions;
 use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\Booking\StoreApiBooking;
 use LogicWeft\Salon\Clients\ClientRepository;
@@ -64,8 +65,10 @@ final class QuoteController {
 	public static function args(): array {
 		$slots = SlotsController::args();
 		$args  = array(
-			'basket' => $slots['basket'],
-			'staff'  => $slots['staff'],
+			'basket'  => $slots['basket'],
+			'staff'   => $slots['staff'],
+			// An add-on's options, as with the slot search (ADR-070).
+			'options' => $slots['options'],
 		);
 		$start = Input::rest_args(
 			array(
@@ -111,7 +114,7 @@ final class QuoteController {
 		if ( array() === $lines ) {
 			return new WP_Error( 'logicweft_salon_empty_basket', __( 'Choose a service first.', 'logicweft-salon' ), array( 'status' => 400 ) );
 		}
-		$quote    = Payment::quote( $lines, (int) $request->get_param( 'staff' ), $start, self::client_id() );
+		$quote    = Payment::quote( $lines, (int) $request->get_param( 'staff' ), $start, self::client_id(), null, BookingOptions::sanitize( $request->get_param( 'options' ) ) ?? array() );
 		$response = new WP_REST_Response(
 			array(
 				'subtotal'     => $quote['subtotal'],

@@ -4,7 +4,7 @@ import { book, BookingError, fieldOf, type Booked, type Guest } from './book';
 import { format, type ConfirmLabels, type ManageLabels, type PaymentMethod } from './config';
 import { CalendarButtons, NextSessionNote } from './Manage';
 import type { BasketLine, Menu } from './menu';
-import { formatAmount } from './money';
+import { formatAmount, toMinor } from './money';
 import { fetchQuote, mustChoose, OWN, type PayOption } from './quote';
 import { formatTime } from './slots';
 import type { Choice } from './Time';
@@ -29,6 +29,7 @@ export function Confirm({
   basket,
   choice,
   total,
+  totalMinor = -1,
   onBooked,
   onTaken,
   addonOptions = {},
@@ -47,6 +48,8 @@ export function Confirm({
   basket: BasketLine[];
   choice: Choice;
   total: string;
+  /** The basket's total in minor units, to tell when the quote's differs. */
+  totalMinor?: number;
   onBooked: (booked: Booked, name: string) => void;
   onTaken: () => void;
   /** An add-on's choices for this booking (ADR-070 §7). */
@@ -61,11 +64,15 @@ export function Confirm({
   // The payment options with amounts (ADR-056); until they arrive, or if they cannot, the salon's own methods.
   const [options, setOptions] = useState<PayOption[] | null>(null);
   const [policy, setPolicy] = useState<string[]>(labels.policyText);
+  // The quote's total when an add-on's options change it (a party of three); else the basket's own.
+  const [quoted, setQuoted] = useState<string | null>(null);
+  const optionsKey = JSON.stringify(addonOptions);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchQuote(restRoot, basket, choice.staff, choice.slot.start, controller.signal, quoteNonce)
+    fetchQuote(restRoot, basket, choice.staff, choice.slot.start, controller.signal, quoteNonce, JSON.parse(optionsKey) as Options)
       .then((quote) => {
+        setQuoted(typeof quote.subtotal === 'string' && toMinor(quote.subtotal, menu.currency.decimals) !== totalMinor ? quote.subtotalText : null);
         if (!Array.isArray(quote.options) || quote.options.length === 0) return;
         setOptions(quote.options);
         setPolicy(quote.policy);
@@ -74,7 +81,7 @@ export function Confirm({
       .catch(() => undefined);
     return () => controller.abort();
     // The basket by value, not by reference.
-  }, [restRoot, quoteNonce, JSON.stringify(basket), choice.staff, choice.slot.start]);
+  }, [restRoot, quoteNonce, JSON.stringify(basket), choice.staff, choice.slot.start, optionsKey]);
 
   const offered: PayOption[] =
     options ??
@@ -124,7 +131,7 @@ export function Confirm({
         <dt>{labels.services}</dt>
         <dd>{names.join(', ')}</dd>
         <dt>{labels.total}</dt>
-        <dd className={cx('tnum')}>{total}</dd>
+        <dd className={cx('tnum')}>{quoted ?? total}</dd>
       </dl>
       <Slot name="confirm.summary" props={{ basket, choice, options: addonOptions, setOptions: setAddonOptions, locale }} />
       <fieldset className={cx('booking__details')}>

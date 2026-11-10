@@ -1,3 +1,4 @@
+import type { Options } from './addons/registry';
 import type { BasketLine } from './menu';
 
 /** One way to pay (`Payment::options()`): what is paid now and what is left, with plain-text notes. */
@@ -27,11 +28,21 @@ export const OWN = ['online', 'salon'];
  * add-on can offer them their own options (their packages, their wallet); without it they are asked as a guest. A
  * nonce gone stale on a cached page is refused (403): the quote is then asked again without it.
  */
-export async function fetchQuote(restRoot: string, basket: BasketLine[], staff: number, start: string, signal?: AbortSignal, restNonce = ''): Promise<Quote> {
+export async function fetchQuote(
+  restRoot: string,
+  basket: BasketLine[],
+  staff: number,
+  start: string,
+  signal?: AbortSignal,
+  restNonce = '',
+  options: Options = {},
+): Promise<Quote> {
   const url = new URL('public/quote', restRoot);
   url.searchParams.set('basket', JSON.stringify(basket.map((line) => ({ service: line.service, variant: line.variant, addons: line.addons }))));
   url.searchParams.set('staff', String(staff));
   url.searchParams.set('start', start);
+  // An add-on's choices (a party, places in a class) can change the price (1.5.1).
+  if (Object.keys(options).length > 0) url.searchParams.set('options', JSON.stringify(options));
   let response = await fetch(url, { signal, credentials: 'same-origin', headers: restNonce ? { 'X-WP-Nonce': restNonce } : {} });
   if (restNonce && response.status === 403) response = await fetch(url, { signal, credentials: 'same-origin' });
   if (!response.ok) throw new Error(String(response.status));

@@ -192,6 +192,7 @@ function Booking({ page, mount }: { page: PageConfig; mount: MountConfig }) {
             basket={basket}
             choice={choice}
             total={formatMoney(totals.minor, menu.currency)}
+            totalMinor={totals.minor}
             onBooked={(result, name) => {
               setBooked({ booked: result, name, timezone: choice.timezone });
               // Prepay goes straight to the WooCommerce pay page; the booked screen keeps a link if it does not.

@@ -4,7 +4,7 @@ Tags: salon, spa, booking, appointments, woocommerce
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,10 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.5.1 =
+* The booking widget's confirm step shows the price an add-on works out for the booking, such as a party of three, and its payment choices are for that price.
+* Developers: add-on options reach the payment quote, and the new `payment/quote` hook lets an add-on set a booking's price before it is booked. See docs/hooks.md.
+
 = 1.5.0 =
 * New: declining a booking request on the Today board asks for an optional reason, which goes in the cancellation email (the new `{reason}` merge field) and the order notes.
 * New: the calendar has a Rooms view, one column per room or device, when your salon has rooms.
@@ -143,6 +147,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Lets add-ons price a booking for a party or several places. Nothing changes for salons that use none.
 
 = 1.5.0 =
 A reason when you decline a booking, a Rooms view in the calendar, and the groundwork for team, room, group and class bookings. Includes a database update.

@@ -249,7 +249,7 @@ final class StoreApiBooking {
 			}
 			$order->update_meta_data( ManageLink::META_BASKET, (string) wp_json_encode( $basket ) );
 			BookingLocale::store( $order, $locale );
-			$quote  = Payment::quote( $basket, (int) ( $value['staff'] ?? 0 ), $start, (int) $appointment->client_id, (string) $order->get_total() );
+			$quote  = Payment::quote( $basket, (int) ( $value['staff'] ?? 0 ), $start, (int) $appointment->client_id, (string) $order->get_total(), is_array( $value['options'] ?? null ) ? $value['options'] : array() );
 			$method = Payment::resolve( (string) ( $value['payment'] ?? '' ), (string) $order->get_total(), $quote );
 			$pay    = Payment::apply( $order, $method, $appointment );
 			$view   = ( new Manager() )->view( $order, $appointment );

@@ -85,9 +85,10 @@ final class Payment {
 	 * @param int                                                          $start     Start, UTC seconds; 0 when not chosen.
 	 * @param int                                                          $client_id Client, at booking; 0 in public.
 	 * @param string|null                                                  $total     The order's total, at booking.
-	 * @return array{basket: array<int, array{service: int, variant: int, addons: int[], price: string, addonsPrice: string}>, staff: int, start: int, clientId: int, subtotal: string, total: string}
+	 * @param array<string, mixed>                                         $options   Add-on options (BookingOptions), sanitized.
+	 * @return array{basket: array<int, array{service: int, variant: int, addons: int[], price: string, addonsPrice: string}>, staff: int, start: int, clientId: int, subtotal: string, total: string, options: array<string, mixed>, booked: bool}
 	 */
-	public static function quote( array $basket, int $staff, int $start, int $client_id = 0, ?string $total = null ): array {
+	public static function quote( array $basket, int $staff, int $start, int $client_id = 0, ?string $total = null, array $options = array() ): array {
 		$lines = array();
 		$sum   = array();
 		foreach ( $basket as $line ) {
@@ -109,14 +110,31 @@ final class Payment {
 			);
 		}
 		$subtotal = ExtensionData::sum( ...$sum );
-		return array(
+		$quote    = array(
 			'basket'   => $lines,
 			'staff'    => $staff,
 			'start'    => $start,
 			'clientId' => $client_id,
 			'subtotal' => $subtotal,
 			'total'    => null === $total ? $subtotal : ExtensionData::money( $total ),
+			'options'  => $options,
+			'booked'   => null !== $total,
 		);
+		/**
+		 * Filters a booking's quote before its payment options are worked out: an add-on whose options change the
+		 * price (a party of three, two places in a class) sets `subtotal` and, before booking, `total`. At booking
+		 * (`booked`), `total` is the order's, already right. Only those two decimal strings are kept.
+		 *
+		 * @since 1.5.1
+		 *
+		 * @param array $quote Basket lines with prices, staff, start, clientId, subtotal, total, options and booked.
+		 */
+		$filtered = apply_filters( 'logicweft_salon/payment/quote', $quote );
+		if ( is_array( $filtered ) ) {
+			$quote['subtotal'] = ExtensionData::money( $filtered['subtotal'] ?? $quote['subtotal'] );
+			$quote['total']    = $quote['booked'] ? $quote['total'] : ExtensionData::money( $filtered['total'] ?? $quote['total'] );
+		}
+		return $quote;
 	}
 
 	/**
@@ -176,7 +194,7 @@ final class Payment {
 		 * @since 1.1.0
 		 *
 		 * @param array<int, array<string, mixed>> $options Options, in the order offered.
-		 * @param array<string, mixed>             $quote   Basket lines with prices, staff, start, clientId, subtotal and total.
+		 * @param array<string, mixed>             $quote   Basket lines with prices, staff, start, clientId, subtotal, total, options (an add-on's, 1.5.1) and booked.
 		 */
 		$options = ExtensionData::options( apply_filters( 'logicweft_salon/payment/options', $defaults, $quote ) );
 		if ( array() === $options ) {
