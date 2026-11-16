@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 
 /**
- * For a plugin whose audit log is not part of it (LogicWeft Salon Free): commands still call the writer, which still
+ * For a plugin that keeps no audit log: commands still call the writer, which still
  * refuses to run outside a transaction, and an add-on can swap in a real store.
  */
 final class NullAuditStore implements AuditStore {

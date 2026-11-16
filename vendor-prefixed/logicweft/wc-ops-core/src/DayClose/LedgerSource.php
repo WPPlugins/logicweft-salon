@@ -12,7 +12,7 @@ namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 /**
  * The plan's `register_ledger_source()`, as a registry the plugin hands out through its own hook
  * (`plattivo_day_close_sources`, `logicweft_salon/day_close/sources`), ADR-003 §3. Plattivo's orders, kitchen and cash and
- * LogicWeft Salon's appointments and tickets are sources; an add-on adds its own (deposits, tips, cash count).
+ * A plugin registers one source per kind of activity it records.
  */
 interface LedgerSource {
 

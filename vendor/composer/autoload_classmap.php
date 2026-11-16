@@ -15,6 +15,7 @@ return array(
     'LogicWeft\\Salon\\Admin\\ListQuery' => $baseDir . '/src/Admin/ListQuery.php',
     'LogicWeft\\Salon\\Admin\\LocationPage' => $baseDir . '/src/Admin/LocationPage.php',
     'LogicWeft\\Salon\\Admin\\Menu' => $baseDir . '/src/Admin/Menu.php',
+    'LogicWeft\\Salon\\Admin\\ProPage' => $baseDir . '/src/Admin/ProPage.php',
     'LogicWeft\\Salon\\Admin\\ProductPanels' => $baseDir . '/src/Admin/ProductPanels.php',
     'LogicWeft\\Salon\\Admin\\QrScreen' => $baseDir . '/src/Admin/QrScreen.php',
     'LogicWeft\\Salon\\Admin\\ServicesListTable' => $baseDir . '/src/Admin/ServicesListTable.php',

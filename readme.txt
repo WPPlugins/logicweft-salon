@@ -4,7 +4,7 @@ Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,10 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.7.0 =
+* New: the Plugins screen row has a Settings link, and a link to LogicWeft Salon Pro.
+* New: LogicWeft Salon → Free vs Pro shows what this plugin does and what the separate paid LogicWeft Salon Pro adds. The setup wizard's last screen links to it, and Settings → Payments says that deposits and late-cancel or no-show fees need Pro. Nothing in this plugin is limited or locked, and these links are hidden when Pro is active.
+
 = 1.6.0 =
 * New: a birthday on the client card (day and month; the year if the client gives it).
 * New: client cards keep each client's visits, last visit and spend as appointments are paid and refunded, so client lists can filter by them; existing clients' figures fill in once after the update.
@@ -162,6 +166,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds a Settings link on the Plugins screen and a Free vs Pro page. No database or settings changes.
 
 = 1.6.0 =
 Birthdays, visit and spend figures on client cards, and personal data export and erase for clients. Includes a database update; existing clients' figures fill in the background.

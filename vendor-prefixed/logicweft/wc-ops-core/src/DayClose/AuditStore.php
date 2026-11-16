@@ -10,8 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 
 /**
- * NullAuditStore keeps nothing (LogicWeft Salon Free, whose audit log is Pro); WpdbAuditStore keeps rows in the
- * plugin's table (Plattivo Free; LogicWeft Salon Pro supplies one through a LogicWeft Salon hook). ADR-003 §5, resolved 1.
+ * NullAuditStore keeps nothing; WpdbAuditStore keeps rows in the plugin's own table (ADR-003 §5).
  */
 interface AuditStore {
 

@@ -4,7 +4,7 @@
 
 namespace LogicWeft\Salon\Vendor\Composer\Autoload;
 
-class ComposerStaticInit69bae3e8823c535244cb48744e43231f
+class ComposerStaticInitfac6a8087bbc72d41702936872d8f766
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -109,9 +109,9 @@ class ComposerStaticInit69bae3e8823c535244cb48744e43231f
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit69bae3e8823c535244cb48744e43231f::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit69bae3e8823c535244cb48744e43231f::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit69bae3e8823c535244cb48744e43231f::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfac6a8087bbc72d41702936872d8f766::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfac6a8087bbc72d41702936872d8f766::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfac6a8087bbc72d41702936872d8f766::$classMap;
 
         }, null, ClassLoader::class);
     }

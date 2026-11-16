@@ -13,7 +13,7 @@ use wpdb;
 
 /**
  * Over a business-days table (Schema::business_days()). The table and scope column are the plugin's, so
- * Plattivo keeps `wp_plattivo_business_days` with `location_id` and new plugins use `scope_id`. Times are
+ * The scope column is the plugin's choice; `scope_id` by default. Times are
  * stored in UTC.
  */
 final class WpdbDayStore implements DayStore, ReopensDays {
@@ -23,7 +23,7 @@ final class WpdbDayStore implements DayStore, ReopensDays {
 	 *
 	 * @param wpdb   $db           Database.
 	 * @param string $table        Full table name.
-	 * @param string $scope_column Scope column, "scope_id" or Plattivo's "location_id".
+	 * @param string $scope_column Scope column, "scope_id" by default.
 	 */
 	public function __construct(
 		private readonly wpdb $db,

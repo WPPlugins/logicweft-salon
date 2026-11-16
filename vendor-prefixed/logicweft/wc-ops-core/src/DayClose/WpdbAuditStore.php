@@ -22,7 +22,7 @@ final class WpdbAuditStore implements AuditStore {
 	 *
 	 * @param wpdb   $db           Database.
 	 * @param string $table        Full table name.
-	 * @param string $scope_column "scope_id" or Plattivo's "location_id".
+	 * @param string $scope_column Scope column name, "scope_id" by default.
 	 */
 	public function __construct(
 		private readonly wpdb $db,

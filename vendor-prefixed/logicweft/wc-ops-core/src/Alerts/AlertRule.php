@@ -24,7 +24,7 @@ interface AlertRule {
 	/**
 	 * The alert for a scope now, or null.
 	 *
-	 * @param int               $scope Scope (location).
+	 * @param int               $scope Scope (the plugin's partition key).
 	 * @param DateTimeImmutable $now   Now.
 	 */
 	public function evaluate( int $scope, DateTimeImmutable $now ): ?Alert;

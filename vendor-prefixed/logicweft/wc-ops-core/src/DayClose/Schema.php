@@ -14,7 +14,7 @@ use InvalidArgumentException;
 /**
  * `CREATE TABLE` statements for the plugin's own migration through dbDelta (ADR-003 §2, §5); the core runs no
  * migrations. The columns are Plattivo's; the table name and the scope column are the plugin's, so Plattivo's
- * existing tables (with `location_id`) need no change. States are VARCHAR, never ENUM.
+ * existing tables need no change. States are VARCHAR, never ENUM.
  */
 final class Schema {
 
@@ -23,7 +23,7 @@ final class Schema {
 	 *
 	 * @param string $table           Full table name, e.g. "wp_slv_business_days".
 	 * @param string $charset_collate `$wpdb->get_charset_collate()`.
-	 * @param string $scope_column    "scope_id" or "location_id".
+	 * @param string $scope_column    Scope column, "scope_id" by default.
 	 * @throws InvalidArgumentException On a table or column name that is not a plain identifier.
 	 */
 	public static function business_days( string $table, string $charset_collate, string $scope_column = 'scope_id' ): string {
@@ -52,7 +52,7 @@ final class Schema {
 	 *
 	 * @param string $table           Full table name, e.g. "wp_slv_audit".
 	 * @param string $charset_collate `$wpdb->get_charset_collate()`.
-	 * @param string $scope_column    "scope_id" or "location_id".
+	 * @param string $scope_column    Scope column, "scope_id" by default.
 	 * @throws InvalidArgumentException On a table or column name that is not a plain identifier.
 	 */
 	public static function audit_log( string $table, string $charset_collate, string $scope_column = 'scope_id' ): string {
@@ -84,8 +84,8 @@ final class Schema {
 	}
 
 	/**
-	 * Index name prefix from the scope column: "location_id" gives Plattivo's existing "location_date" and
-	 * "location_created", so dbDelta never adds a second key to its tables; "scope_id" gives "scope_…".
+	 * Index name prefix from the scope column ("scope_id" gives "scope_date" and "scope_created"), so dbDelta
+	 * never adds a second key to an existing table.
 	 *
 	 * @param string $scope_column Column name.
 	 */

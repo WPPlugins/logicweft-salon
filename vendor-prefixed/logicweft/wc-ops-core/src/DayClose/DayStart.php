@@ -12,7 +12,7 @@ namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 use DateTimeZone;
 
 /**
- * The time zone and day start of a scope (a location), from the plugin's own location settings.
+ * The time zone and day start of a scope, from the plugin's own settings.
  */
 final class DayStart {
 

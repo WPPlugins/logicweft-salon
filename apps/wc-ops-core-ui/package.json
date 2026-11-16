@@ -2,7 +2,7 @@
   "name": "@logicweft/wc-ops-core-ui",
   "private": true,
   "version": "0.3.0",
-  "description": "Shared Operator App shell (feed, offline queue, service worker, tabs), React components and design tokens for Plattivo and LogicWeft Salon.",
+  "description": "Shared Operator App shell (feed, offline queue, service worker, tabs), React components and design tokens for LogicWeft plugins.",
   "license": "GPL-2.0-or-later",
   "type": "module",
   "exports": {

@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 
 /**
- * Kept apart from DayStore so stores a plugin wrote itself (Plattivo's LocationDayStore) keep working unchanged;
+ * Kept apart from DayStore so stores a plugin wrote itself (written by a plugin itself) keep working unchanged;
  * DayClose::reopen() refuses with `not_reopenable` when the store does not implement it.
  */
 interface ReopensDays {

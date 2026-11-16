@@ -11,6 +11,7 @@ namespace LogicWeft\Salon\Admin;
 
 use LogicWeft\Salon\Appearance\Appearance;
 use LogicWeft\Salon\Notifications\Notifications;
+use LogicWeft\Salon\Settings\PaymentSettings;
 use LogicWeft\Salon\Settings\Schema;
 use LogicWeft\Salon\Settings\Settings;
 use LogicWeft\Salon\Vendor\WcOpsCore\Assets\Assets;
@@ -391,6 +392,12 @@ final class SettingsPage {
 			self::render_control( $key, $id, $field, Settings::get( $key ) );
 			if ( '' !== $field['help'] ) {
 				echo '<p class="description">' . esc_html( (string) $field['help'] ) . '</p>';
+			}
+			if ( PaymentSettings::NO_SHOW_TEXT === $key ) {
+				$note = ProPage::payments_note();
+				if ( '' !== $note ) {
+					echo '<p class="description">' . wp_kses( $note, ProPage::ALLOWED ) . '</p>';
+				}
 			}
 			echo '</td></tr>';
 		}

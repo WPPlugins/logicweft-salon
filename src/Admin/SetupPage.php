@@ -472,6 +472,10 @@ final class SetupPage {
 		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $app['url'] ), esc_html( $app['label'] ) );
 		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( admin_url( 'admin.php?page=' . StaffScreen::SLUG ) ), esc_html__( 'Fine-tune staff skills and hours', 'logicweft-salon' ) );
 		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( admin_url( 'admin.php?page=' . LocationPage::SLUG ) ), esc_html__( 'Review the settings', 'logicweft-salon' ) );
+		$pro = ProPage::wizard_link();
+		if ( null !== $pro ) {
+			printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $pro['url'] ), esc_html( $pro['label'] ) );
+		}
 		echo '</ul>';
 	}
 

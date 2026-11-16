@@ -19,7 +19,7 @@ final class AuditContext {
 	/**
 	 * Creates the context.
 	 *
-	 * @param int               $scope_id  Scope (location).
+	 * @param int               $scope_id  Scope (the plugin's partition key).
 	 * @param int               $user_id   Acting user; 0 for the system.
 	 * @param DateTimeImmutable $now       When.
 	 * @param int|null          $device_id The plugin's device, if known.

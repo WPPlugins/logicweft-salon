@@ -44,7 +44,7 @@ interface SetupStep {
 	/**
 	 * Current values from live configuration.
 	 *
-	 * @param int $scope Scope (location).
+	 * @param int $scope Scope (the plugin's partition key).
 	 * @return array<string, mixed>
 	 */
 	public function values( int $scope ): array;

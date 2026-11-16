@@ -19,7 +19,7 @@ interface FeedSource {
 	 * The highest sequence number in a scope, 0 when there is none. The 304 path runs only this, so it
 	 * must be one indexed query.
 	 *
-	 * @param int $scope Scope, e.g. a location id.
+	 * @param int $scope Scope (the plugin's partition key).
 	 */
 	public function latest_seq( int $scope ): int;
 

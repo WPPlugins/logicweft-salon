@@ -12,7 +12,7 @@ namespace LogicWeft\Salon\Vendor\WcOpsCore\DayClose;
 use DateTimeImmutable;
 
 /**
- * What changed, by whom, on which business day (Plattivo ADR-017 §3's fields, with a scope for the location).
+ * What changed, by whom, on which business day (ADR-003 fields, with the plugin's scope).
  */
 final class AuditEntry {
 

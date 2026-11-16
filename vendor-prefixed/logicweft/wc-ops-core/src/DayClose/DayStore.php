@@ -21,7 +21,7 @@ interface DayStore {
 	/**
 	 * State of a day, or null when no row exists.
 	 *
-	 * @param int    $scope         Scope (location).
+	 * @param int    $scope         Scope (the plugin's partition key).
 	 * @param string $business_date Y-m-d.
 	 */
 	public function state( int $scope, string $business_date ): ?string;

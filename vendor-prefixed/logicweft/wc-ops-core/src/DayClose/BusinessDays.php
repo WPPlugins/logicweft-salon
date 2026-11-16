@@ -119,7 +119,7 @@ final class BusinessDays {
 	}
 
 	/**
-	 * Whether a day is closed (Free refuses edits to a closed day, ADR-003 resolved 2).
+	 * Whether a day is closed (edits to a closed day are refused, ADR-003 resolved 2).
 	 *
 	 * @param int    $scope         Scope.
 	 * @param string $business_date Y-m-d.
