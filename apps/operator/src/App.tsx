@@ -29,7 +29,8 @@ screens.register('account', Account);
 
 /**
  * The shell: the server's screens (already filtered by capability) as tabs, the current route's screen,
- * and "no permission" for a route the user cannot open, never a redirect (core ADR-001 §4).
+ * and "not available" for a route the user cannot open, never a redirect (core ADR-001 §4). The server sends only
+ * the user's screens, so a mistyped path and a screen outside the user's role look the same here: the words cover both.
  */
 export function App({ config }: { config: Config }) {
   const [route, setRoute] = useState(() => routeOf(window.location.pathname, config.appPath));

@@ -4,7 +4,7 @@ Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.7.1 =
+* Fix: opening an Operator App address that is not a screen (a typo, or an old bookmark) no longer says your role does not include it. The message now says the screen is not available: the address may be wrong, or the screen is not part of your role.
+
 = 1.7.0 =
 * New: the Plugins screen row has a Settings link, and a link to LogicWeft Salon Pro.
 * New: LogicWeft Salon → Free vs Pro shows what this plugin does and what the separate paid LogicWeft Salon Pro adds. The setup wizard's last screen links to it, and Settings → Payments says that deposits and late-cancel or no-show fees need Pro. Nothing in this plugin is limited or locked, and these links are hidden when Pro is active.
@@ -166,6 +169,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+A clearer Operator App message for a wrong address. No database or settings changes.
 
 = 1.7.0 =
 Adds a Settings link on the Plugins screen and a Free vs Pro page. No database or settings changes.

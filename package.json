@@ -1,7 +1,7 @@
 {
     "name": "logicweft-salon",
     "private": true,
-    "version": "1.7.0",
+    "version": "1.7.1",
     "scripts": {
         "dev": "pnpm -r --parallel dev",
         "build": "pnpm -r build"
