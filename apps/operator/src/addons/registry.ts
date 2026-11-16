@@ -26,6 +26,18 @@ export const SLOTS = [
   'dayClose.payments',
   /** With the checks before closing. Props: `day`, `reload()`, `setInput(key, value)`. */
   'dayClose.checks',
+  /** On the client card, under Forms on file (ADR-075). Props: `card`, `reload()`. */
+  'client.panels',
+  /**
+   * The panels of add-on tabs on the client card. The tabs themselves (`{id, label, count}`) come with the card from
+   * the `logicweft_salon/client/tabs` filter; every fill gets the open tab's id and draws only its own.
+   * Props: `card`, `tab`, `reload()`.
+   */
+  'client.tabs',
+  /** Replaces the list on the card's Formulas tab when filled; Free's free-text add stays. Props: `card`, `reload()`. */
+  'client.formulas',
+  /** On the current client in My day. Props: `appointment` (the current card), `clientId` (or null), `reload()`. */
+  'myDay.client',
 ] as const;
 
 export type SlotName = (typeof SLOTS)[number];

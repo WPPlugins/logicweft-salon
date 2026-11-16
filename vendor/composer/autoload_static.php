@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitb77820a30afec153d424b44fc37c0db4
+class ComposerStaticInita45302524cc4924dacdcf531f96b432d
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -73,7 +73,10 @@ class ComposerStaticInitb77820a30afec153d424b44fc37c0db4
         'LogicWeft\\Salon\\Clients\\Client' => __DIR__ . '/../..' . '/src/Clients/Client.php',
         'LogicWeft\\Salon\\Clients\\ClientFlags' => __DIR__ . '/../..' . '/src/Clients/ClientFlags.php',
         'LogicWeft\\Salon\\Clients\\ClientNote' => __DIR__ . '/../..' . '/src/Clients/ClientNote.php',
+        'LogicWeft\\Salon\\Clients\\ClientPrivacy' => __DIR__ . '/../..' . '/src/Clients/ClientPrivacy.php',
+        'LogicWeft\\Salon\\Clients\\ClientQuery' => __DIR__ . '/../..' . '/src/Clients/ClientQuery.php',
         'LogicWeft\\Salon\\Clients\\ClientRepository' => __DIR__ . '/../..' . '/src/Clients/ClientRepository.php',
+        'LogicWeft\\Salon\\Clients\\ClientStats' => __DIR__ . '/../..' . '/src/Clients/ClientStats.php',
         'LogicWeft\\Salon\\Clients\\Phone' => __DIR__ . '/../..' . '/src/Clients/Phone.php',
         'LogicWeft\\Salon\\DayClose\\AddonsSource' => __DIR__ . '/../..' . '/src/DayClose/AddonsSource.php',
         'LogicWeft\\Salon\\DayClose\\AppointmentsSource' => __DIR__ . '/../..' . '/src/DayClose/AppointmentsSource.php',
@@ -85,6 +88,7 @@ class ComposerStaticInitb77820a30afec153d424b44fc37c0db4
         'LogicWeft\\Salon\\Extensions\\ExtensionData' => __DIR__ . '/../..' . '/src/Extensions/ExtensionData.php',
         'LogicWeft\\Salon\\I18n\\BookingLocale' => __DIR__ . '/../..' . '/src/I18n/BookingLocale.php',
         'LogicWeft\\Salon\\Import\\Csv' => __DIR__ . '/../..' . '/src/Import/Csv.php',
+        'LogicWeft\\Salon\\Import\\HeaderMap' => __DIR__ . '/../..' . '/src/Import/HeaderMap.php',
         'LogicWeft\\Salon\\Import\\Importer' => __DIR__ . '/../..' . '/src/Import/Importer.php',
         'LogicWeft\\Salon\\Import\\Imports' => __DIR__ . '/../..' . '/src/Import/Imports.php',
         'LogicWeft\\Salon\\Import\\ServiceImporter' => __DIR__ . '/../..' . '/src/Import/ServiceImporter.php',
@@ -221,9 +225,9 @@ class ComposerStaticInitb77820a30afec153d424b44fc37c0db4
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitb77820a30afec153d424b44fc37c0db4::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitb77820a30afec153d424b44fc37c0db4::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitb77820a30afec153d424b44fc37c0db4::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita45302524cc4924dacdcf531f96b432d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita45302524cc4924dacdcf531f96b432d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita45302524cc4924dacdcf531f96b432d::$classMap;
 
         }, null, ClassLoader::class);
     }

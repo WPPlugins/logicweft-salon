@@ -40,7 +40,8 @@ final class Imports {
 	}
 
 	/**
-	 * Parsed CSV rows, each sanitized by the importer's schema and checked. Run once in the preview step.
+	 * Parsed CSV rows, each renamed by the importer when it is a HeaderMap, sanitized by its schema and checked. Run
+	 * once in the preview step.
 	 *
 	 * @param Importer                          $importer Importer.
 	 * @param array<int, array<string, string>> $records  Rows from Csv::parse().
@@ -51,6 +52,9 @@ final class Imports {
 		$rows   = array();
 		$seen   = array();
 		foreach ( $records as $record ) {
+			if ( $importer instanceof HeaderMap ) {
+				$record = array_map( 'strval', array_filter( $importer->map( $record ), 'is_scalar' ) );
+			}
 			$cells  = array_filter( array_intersect_key( $record, $schema ), static fn ( string $cell ): bool => '' !== $cell );
 			$result = Input::fields( $cells, $schema );
 			$values = is_array( $result->value ) ? array_filter( $result->value, static fn ( mixed $value ): bool => null !== $value ) : array();

@@ -21,7 +21,10 @@ import { format, type PageConfig } from '../config';
 export const SLOTS = [
   /** Above the dates in step 2 (a party size, a repeat rule). */
   'time.options',
-  /** Replaces the day's time grid when filled (class sessions). Props: `slots`, `day`, `choice`, `choose(slot)`. */
+  /**
+   * Replaces the day's time grid when filled (class sessions). Props: `slots`, `day`, `choice`, `choose(slot)`, and
+   * `grid`, Free's own grid, which a fill renders for the services it does not handle (1.5.2).
+   */
   'time.picker',
   /** Under "no times" for a day (join the waitlist). Props: `slots`, `day`. */
   'time.empty',

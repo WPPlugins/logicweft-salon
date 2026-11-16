@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon;
 
+use LogicWeft\Salon\Clients\ClientPrivacy;
+use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Admin\ActivationNotice;
 use LogicWeft\Salon\Admin\AppearancePage;
 use LogicWeft\Salon\Appearance\AppearanceStyle;
@@ -65,6 +67,8 @@ final class Plugin {
 		Setup::register();
 		QrPages::register();
 		SlotCacheStore::register();
+		ClientStats::register();
+		ClientPrivacy::register();
 		if ( is_admin() ) {
 			ActivationNotice::register();
 			ProductPanels::register();

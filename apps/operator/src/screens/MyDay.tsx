@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Field, Sheet, useClasses, type Tone } from '@logi
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { t, type Config } from '../config';
+import { Slot } from '../addons/Slot';
 import { PushChannel } from '../push';
 
 export interface Row {
@@ -15,6 +16,8 @@ export interface Row {
   time: string;
   minutes: number;
   client: string;
+  /** The client card's id, null for a walk-in without one. */
+  clientId?: number | null;
   services: string[];
   /** The other stylists of a team service ("Dev and Maya"), or '' (ADR-069). */
   with?: string;
@@ -215,7 +218,7 @@ export function MyDay({ config }: { config: Config }) {
       {finished !== null && notice?.tone === 'info' && <TakePayment config={config} id={finished} />}
 
       {current ? (
-        <CurrentCard config={config} card={current} now={now} busy={busy} onAct={() => void act(current)} onRetail={() => setRetail(true)} />
+        <CurrentCard config={config} card={current} now={now} busy={busy} onAct={() => void act(current)} onRetail={() => setRetail(true)} reload={() => void load()} />
       ) : (
         <Alert tone="info" title={t(config, 'mEmpty')} description={t(config, 'mEmptyText')} />
       )}
@@ -278,6 +281,7 @@ function CurrentCard({
   busy,
   onAct,
   onRetail,
+  reload,
 }: {
   config: Config;
   card: Current;
@@ -285,6 +289,7 @@ function CurrentCard({
   busy: boolean;
   onAct: () => void;
   onRetail: () => void;
+  reload: () => void;
 }) {
   const inChair = card.status === 'in_chair';
   const elapsed = card.startedAt ? Math.max(0, Math.floor((now - Date.parse(card.startedAt)) / 60_000)) : 0;
@@ -330,6 +335,7 @@ function CurrentCard({
           ))}
         </section>
       )}
+      <Slot name="myDay.client" props={{ config, appointment: card, clientId: card.clientId ?? null, reload }} />
       {card.retail.length > 0 && (
         <p className="lws-muted">
           {t(config, 'mOnTicket')}: {card.retail.map((r) => `${r.quantity} × ${r.name}`).join(', ')}

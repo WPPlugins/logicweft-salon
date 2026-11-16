@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Install;
 
+use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Account\MyAccount;
 use LogicWeft\Salon\Admin\ActivationNotice;
@@ -81,6 +82,10 @@ final class Installer {
 			// 5 (1.3.0): before it, a booking or a new client could link a client card to a staff account.
 			( new ClientRepository() )->unlink_staff();
 		}
+		if ( $from > 0 && $from < 7 ) {
+			// 7 (1.6.0): clients' visits, last visit and spend, filled once from their paid appointments.
+			ClientStats::schedule_backfill();
+		}
 		update_option( self::DB_VERSION_OPTION, Schema::VERSION, true ); // Autoloaded: maybe_upgrade() reads it on every request.
 	}
 
@@ -119,6 +124,7 @@ final class Installer {
 		// Queued and scheduled messages would run with nothing left to send them.
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			as_unschedule_all_actions( '', array(), self::MESSAGE_GROUP );
+			as_unschedule_all_actions( '', array(), ClientStats::GROUP );
 		}
 		Role::uninstall();
 	}

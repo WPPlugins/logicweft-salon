@@ -120,29 +120,80 @@ final class ClientCard {
 		 * @param Client                           $client Client.
 		 */
 		$forms = apply_filters( 'logicweft_salon/client/forms', array(), $client );
+		/**
+		 * Filters the add-on tabs on the client card, after Visits, Formulas and Notes. Each is `{id, label, count}`:
+		 * `id` a key of at most 32 characters, `label` plain text, `count` an int shown on the tab or null. The tab's
+		 * panel is the add-on's fill of the Operator App slot `client.tabs` (ADR-075); Free adds no tab.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, array<string, mixed>> $tabs   Tabs.
+		 * @param Client                           $client Client.
+		 */
+		$tabs = apply_filters( 'logicweft_salon/client/tabs', array(), $client );
 		return array(
-			'flags'       => ClientFlags::for_client( $client ),
-			'balances'    => self::balances( $client ),
-			'id'          => $client->id,
-			'name'        => $client->name,
-			'phone'       => $client->phone,
-			'email'       => $client->email,
-			'since'       => null === $summary['first'] ? '' : self::date( $summary['first'], $zone, 'M Y' ),
-			'visits'      => $summary['count'],
-			'noShows'     => $client->no_show_count,
-			'allergies'   => $client->allergies,
-			'banner'      => MyDaySettings::allergy_banner() && $client->has_allergies(),
-			'preferences' => array(
+			'flags'        => ClientFlags::for_client( $client ),
+			'balances'     => self::balances( $client ),
+			'id'           => $client->id,
+			'name'         => $client->name,
+			'phone'        => $client->phone,
+			'email'        => $client->email,
+			'since'        => null === $summary['first'] ? '' : self::date( $summary['first'], $zone, 'M Y' ),
+			'visits'       => $summary['count'],
+			'noShows'      => $client->no_show_count,
+			'birthday'     => null === $client->birth_year() ? $client->birthday_day() : $client->birthday,
+			'birthdayText' => self::birthday( $client ),
+			'allergies'    => $client->allergies,
+			'banner'       => MyDaySettings::allergy_banner() && $client->has_allergies(),
+			'preferences'  => array(
 				'staffId'   => $client->preferred_staff_id,
 				'staffName' => null === $preferred ? '' : $preferred->display_name,
 				'tags'      => $client->tags,
 			),
-			'staff'       => $staff,
-			'forms'       => self::forms( (array) $forms ),
-			'history'     => array_map( fn ( Appointment $a ): array => $this->visit( $a, $zone ), $this->appointments->for_client( $client->id, ClientCardSettings::visits_shown() ) ),
-			'formulas'    => array_map( static fn ( ClientNote $n ): array => self::note( $n, $zone ), array_slice( $formulas, 0, ClientCardSettings::formulas_shown() ) ),
-			'notes'       => array_values( array_map( static fn ( ClientNote $n ): array => self::note( $n, $zone ), array_filter( $notes, static fn ( ClientNote $n ): bool => 'note' === $n->kind ) ) ),
+			'staff'        => $staff,
+			'forms'        => self::forms( (array) $forms ),
+			'tabs'         => self::tabs( (array) $tabs ),
+			'history'      => array_map( fn ( Appointment $a ): array => $this->visit( $a, $zone ), $this->appointments->for_client( $client->id, ClientCardSettings::visits_shown() ) ),
+			'formulas'     => array_map( static fn ( ClientNote $n ): array => self::note( $n, $zone ), array_slice( $formulas, 0, ClientCardSettings::formulas_shown() ) ),
+			'notes'        => array_values( array_map( static fn ( ClientNote $n ): array => self::note( $n, $zone ), array_filter( $notes, static fn ( ClientNote $n ): bool => 'note' === $n->kind ) ) ),
 		);
+	}
+
+	/**
+	 * The birthday as the site writes dates ("12 March", with the year when known), or "".
+	 *
+	 * @param Client $client Client.
+	 */
+	public static function birthday( Client $client ): string {
+		if ( '' === $client->birthday ) {
+			return '';
+		}
+		$at = (int) strtotime( $client->birthday . ' 12:00:00 UTC' );
+		/* translators: date format for a birthday without the year, see https://www.php.net/manual/datetime.format.php */
+		$format = null === $client->birth_year() ? __( 'j F', 'logicweft-salon' ) : (string) get_option( 'date_format' );
+		return (string) wp_date( $format, $at, new \DateTimeZone( 'UTC' ) );
+	}
+
+	/**
+	 * Add-on tabs from the filter, keeping only well-formed rows, each id once.
+	 *
+	 * @param array<mixed> $tabs Filter output.
+	 * @return array<int, array{id: string, label: string, count: int|null}>
+	 */
+	public static function tabs( array $tabs ): array {
+		$clean = array();
+		foreach ( $tabs as $tab ) {
+			$id = is_array( $tab ) && is_string( $tab['id'] ?? null ) ? substr( sanitize_key( $tab['id'] ), 0, 32 ) : '';
+			if ( '' === $id || isset( $clean[ $id ] ) || ! is_string( $tab['label'] ?? null ) || '' === trim( $tab['label'] ) ) {
+				continue;
+			}
+			$clean[ $id ] = array(
+				'id'    => $id,
+				'label' => wp_strip_all_tags( $tab['label'] ),
+				'count' => is_int( $tab['count'] ?? null ) ? max( 0, $tab['count'] ) : null,
+			);
+		}
+		return array_values( $clean );
 	}
 
 	/**

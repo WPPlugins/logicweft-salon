@@ -79,6 +79,10 @@ final class ClientCardController {
 								'type' => 'textarea',
 								'max'  => 1000,
 							),
+							'birthday'        => array(
+								'type' => 'text',
+								'max'  => 10,
+							),
 							'preferred_staff' => array(
 								'type' => 'int',
 								'min'  => 0,
@@ -161,7 +165,8 @@ final class ClientCardController {
 	}
 
 	/**
-	 * `POST clients/<id>`: allergies, preferred stylist (0 for none) and tags; absent fields are kept.
+	 * `POST clients/<id>`: birthday ("YYYY-MM-DD", "MM-DD" or "" to clear), allergies, preferred stylist (0 for
+	 * none) and tags; absent fields are kept.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 */
@@ -173,6 +178,13 @@ final class ClientCardController {
 		$changes = array();
 		if ( null !== $request->get_param( 'allergies' ) ) {
 			$changes['allergies'] = trim( (string) $request->get_param( 'allergies' ) );
+		}
+		if ( null !== $request->get_param( 'birthday' ) ) {
+			$birthday = Client::birthday_from( (string) $request->get_param( 'birthday' ) );
+			if ( null === $birthday ) {
+				return new WP_Error( 'logicweft_salon_bad_birthday', __( 'Enter the birthday as a day and month, with the year if the client gives it.', 'logicweft-salon' ), array( 'status' => 422 ) );
+			}
+			$changes['birthday'] = $birthday;
 		}
 		if ( null !== $request->get_param( 'preferred_staff' ) ) {
 			$staff_id = (int) $request->get_param( 'preferred_staff' );

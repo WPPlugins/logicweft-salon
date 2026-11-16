@@ -1,20 +1,24 @@
-=== LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce ===
+=== LogicWeft Salon – Salon Appointment Booking, Front Desk & Day Close for WooCommerce ===
 Contributors: logicweft
-Tags: salon, spa, booking, appointments, woocommerce
+Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Online booking, a front desk app, stylist screens, client cards and day close for salons and spas on WooCommerce.
+Salon and spa appointment booking on WooCommerce: clients book a stylist and time online, and your front desk runs walk-ins, checkout and day close.
 
 == Description ==
 
 LogicWeft Salon turns a WooCommerce site into a salon system: clients book services and stylists online, the front desk runs the day from a tablet, stylists see their day on a phone, and the owner closes the day with numbers that match WooCommerce.
 
 Services are WooCommerce products and appointments are WooCommerce orders, so your gateways, taxes, coupons and reports keep working, and retail products go in the same cart as a haircut.
+
+Watch the full setup, from installing the plugin to a client's online booking, a walk-in, checkout and day close (12 minutes):
+
+https://www.youtube.com/watch?v=81XmYq-iHYM
 
 = Free includes =
 * Online booking: services, add-ons, stylist choice or "anyone", back-to-back slots, guest booking
@@ -29,6 +33,10 @@ Services are WooCommerce products and appointments are WooCommerce orders, so yo
 * Translation-ready with RTL support
 
 Everything listed above is included, with nothing locked.
+
+= LogicWeft Salon Pro =
+
+[LogicWeft Salon Pro](https://logicweft.com/pricing/logicweft-salon-pro?utm_source=wordpress.org&utm_medium=plugin-page&utm_campaign=salon-free&utm_content=description-pro) is a separate plugin, sold at logicweft.com, for salons that need more: deposits and no-show fees, packages and memberships, gift cards, a client wallet and loyalty points, a counter POS with split payments and tips, tax invoices, and group and recurring bookings. You don't need it for anything this plugin does.
 
 == External services ==
 
@@ -72,7 +80,7 @@ PHP: the plugin's shared WooCommerce operations library (GPLv2 or later, by the 
 Yes. The booking widget inherits your theme's fonts by default and sizes itself to its container; the Operator App has its own screen.
 
 = What is the difference between Free and Pro? =
-This plugin is complete on its own: booking, front desk, stylist screens, client cards and day close, with nothing locked. A separate paid add-on for deposits, packages, memberships, gift cards, commissions and SMS/WhatsApp reminders is planned; it is not needed for anything this plugin does.
+This plugin is complete on its own: booking, front desk, stylist screens, client cards and day close, with nothing locked. [LogicWeft Salon Pro](https://logicweft.com/pricing/logicweft-salon-pro?utm_source=wordpress.org&utm_medium=plugin-page&utm_campaign=salon-free&utm_content=faq-pro), a separate plugin sold at logicweft.com, adds deposits and no-show fees, packages, memberships, gift cards, loyalty points, a counter POS and tax invoices. It is not needed for anything this plugin does.
 
 = Do I need WooCommerce? =
 Yes. Services are WooCommerce products and appointments are WooCommerce orders, so WooCommerce 9.5 or later must be active.
@@ -93,6 +101,13 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.6.0 =
+* New: a birthday on the client card (day and month; the year if the client gives it).
+* New: client cards keep each client's visits, last visit and spend as appointments are paid and refunded, so client lists can filter by them; existing clients' figures fill in once after the update.
+* New: client search also finds a client by any of their other phone numbers.
+* New: Tools → Export Personal Data and Erase Personal Data include salon client cards. An erased card keeps its appointments for your records, without the client's details.
+* Developers: `ClientQuery` for filtered client lists, `ClientRepository::merge()` with the `client/merged` action, the `client/tabs` filter, the Operator App slots `client.panels`, `client.tabs`, `client.formulas` and `myDay.client`, `Import\HeaderMap` for importers, and a booking widget `time.picker` fill gets the widget's own times (`grid`) for the services it doesn't handle. See docs/hooks.md.
+
 = 1.5.1 =
 * The booking widget's confirm step shows the price an add-on works out for the booking, such as a party of three, and its payment choices are for that price.
 * Developers: add-on options reach the payment quote, and the new `payment/quote` hook lets an add-on set a booking's price before it is booked. See docs/hooks.md.
@@ -147,6 +162,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Birthdays, visit and spend figures on client cards, and personal data export and erase for clients. Includes a database update; existing clients' figures fill in the background.
 
 = 1.5.1 =
 Lets add-ons price a booking for a party or several places. Nothing changes for salons that use none.

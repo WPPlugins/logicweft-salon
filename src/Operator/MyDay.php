@@ -160,6 +160,7 @@ final class MyDay {
 			'time'     => wp_date( (string) get_option( 'time_format' ), $appointment->start_at->getTimestamp(), $zone ),
 			'minutes'  => intdiv( $appointment->end_at->getTimestamp() - $appointment->start_at->getTimestamp(), 60 ),
 			'client'   => null === $client ? '' : $client->name,
+			'clientId' => null === $client ? null : $client->id,
 			'services' => $services,
 			// A team service: who else works on it; a room or device service: where (ADR-069).
 			'with'     => TeamLabels::join( $labels->names( $appointment, $reader ) ),

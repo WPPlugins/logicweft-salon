@@ -28,9 +28,10 @@ final class Schema {
 	 * (ADR-051; Installer changes the column, which dbDelta leaves as it is). 5: no table change; client cards linked
 	 * to a staff account are unlinked once (1.3.0, ADR-060 as amended). 6 (1.5.0, ADR-069): items carry a role (`lead`
 	 * or `assist`, one row per stylist of a team service) and their processing gap; appointments a group id, a kind
-	 * and seats; resources an "out of use until" time; waitlist entries a basket and their offer.
+	 * and seats; resources an "out of use until" time; waitlist entries a basket and their offer. 7 (1.6.0, ADR-075):
+	 * clients a birthday and their visits, last visit and spend; `client_phones` holds a client's other numbers.
 	 */
-	public const VERSION = 6;
+	public const VERSION = 7;
 
 	/**
 	 * Short table names, without `$wpdb->prefix` and the plugin prefix.
@@ -40,6 +41,7 @@ final class Schema {
 		'appointment_items',
 		'clients',
 		'client_notes',
+		'client_phones',
 		'staff',
 		'staff_hours',
 		'staff_leave',
@@ -149,11 +151,17 @@ final class Schema {
   allergies text NULL,
   tags_json longtext NULL,
   no_show_count smallint(5) unsigned NOT NULL DEFAULT 0,
+  birthday date NULL,
+  visit_count int(10) unsigned NOT NULL DEFAULT 0,
+  last_visit_at datetime NULL,
+  spend_total decimal(18,4) NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY phone (phone),
-  KEY customer_id (customer_id)
+  KEY customer_id (customer_id),
+  KEY last_visit_at (last_visit_at),
+  KEY birthday (birthday)
 ) {$c};",
 				"CREATE TABLE {$t['client_notes']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -168,6 +176,15 @@ final class Schema {
   PRIMARY KEY  (id),
   KEY client_id (client_id),
   KEY appointment_id (appointment_id)
+) {$c};",
+				"CREATE TABLE {$t['client_phones']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  phone varchar(32) NOT NULL,
+  client_id bigint(20) unsigned NOT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY phone (phone),
+  KEY client_id (client_id)
 ) {$c};",
 				"CREATE TABLE {$t['staff']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

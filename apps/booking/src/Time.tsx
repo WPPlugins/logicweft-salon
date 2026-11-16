@@ -98,6 +98,29 @@ export function Time({
   const labelOf = (slot: Slot) => (stylist || basket.length > 1 ? nameOf(slot) : labels.anyone);
   const current = data?.days.find((d) => d.date === day);
   const firstDate = data?.days[0]?.date ?? '';
+  // The day's times; an add-on's time.picker fill gets them as `grid`, to show for the services it does not handle.
+  const grid =
+    data && current ? (
+      <div className={cx('booking__slots')} role="group" aria-labelledby="lws-booking-times">
+        {current.slots.map((slot) => {
+          const time = formatTime(slot.start, locale, data.timezone);
+          return (
+            <button
+              key={slot.start}
+              type="button"
+              className={cx('booking__slot', 'tnum')}
+              aria-pressed={choice?.slot.start === slot.start}
+              // One service with "Anyone": the slot lists everyone free, and the server picks one by the
+              // salon's rule when it books (ADR-018), so the label names no one.
+              aria-label={format(labels.slotWith, time, labelOf(slot))}
+              onClick={() => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone, extra: data.extra })}
+            >
+              {time}
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
 
   return (
     <div className={cx('booking__time')}>
@@ -222,28 +245,10 @@ export function Time({
                 day: current,
                 choice,
                 choose: (slot: Slot) => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone, extra: data.extra }),
+                // Free's own grid, for a fill that only replaces it for some services (a class).
+                grid,
               }}
-              fallback={
-            <div className={cx('booking__slots')} role="group" aria-labelledby="lws-booking-times">
-              {current.slots.map((slot) => {
-                const time = formatTime(slot.start, locale, data.timezone);
-                return (
-                  <button
-                    key={slot.start}
-                    type="button"
-                    className={cx('booking__slot', 'tnum')}
-                    aria-pressed={choice?.slot.start === slot.start}
-                    // One service with "Anyone": the slot lists everyone free, and the server picks one by the
-                    // salon's rule when it books (ADR-018), so the label names no one.
-                    aria-label={format(labels.slotWith, time, labelOf(slot))}
-                    onClick={() => onChoice({ slot, date: current.date, staffName: nameOf(slot), staff, timezone: data.timezone, extra: data.extra })}
-                  >
-                    {time}
-                  </button>
-                );
-              })}
-            </div>
-              }
+              fallback={grid}
             />
           )}
           {choice && (

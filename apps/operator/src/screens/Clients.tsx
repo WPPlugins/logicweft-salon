@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Field, SegmentedControl, useClasses, type Tone } from '@logicweft/wc-ops-core-ui/components';
 import { Balances, Flags, type Balance, type Flag } from '../extensions';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Slot } from '../addons/Slot';
 import { api } from '../api';
 import { t, type Config } from '../config';
 
@@ -37,11 +38,16 @@ export interface Card {
   since: string;
   visits: number;
   noShows: number;
+  /** "YYYY-MM-DD", "MM-DD" when the year is unknown, or "". */
+  birthday: string;
+  birthdayText: string;
   allergies: string;
   banner: boolean;
   preferences: { staffId: number | null; staffName: string; tags: string[] };
   staff: { id: number; name: string }[];
   forms: { name: string; status: string; signed: boolean }[];
+  /** Add-on tabs (`logicweft_salon/client/tabs`), whose panels fill `client.tabs`. */
+  tabs?: { id: string; label: string; count?: number | null }[];
   flags?: Flag[];
   balances?: Balance[];
   history: Visit[];
@@ -152,7 +158,8 @@ function ClientSearch({ config, onOpen }: { config: Config; onOpen: (id: number)
   );
 }
 
-type Tab = 'visits' | 'formulas' | 'notes';
+/** `visits`, `formulas`, `notes`, or `x-<id>` for an add-on tab. */
+type Tab = string;
 
 function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack: () => void }) {
   const [card, setCard] = useState<Card | null>(null);
@@ -174,6 +181,8 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
   useEffect(() => {
     void load();
   }, [load]);
+
+  const reload = () => void load();
 
   const save = async (path: string, body: Record<string, unknown>): Promise<boolean> => {
     setNotice(null);
@@ -267,6 +276,8 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               <dl className="lws-client-dl">
                 <dt>{t(config, 'cStylistPref')}</dt>
                 <dd>{card.preferences.staffName || t(config, 'cNoPreference')}</dd>
+                <dt>{t(config, 'cBirthday')}</dt>
+                <dd>{card.birthdayText || t(config, 'cNoBirthday')}</dd>
               </dl>
               <div className="lws-client-block">
                 <h3 className="lws-client-label">{t(config, 'cAllergies')}</h3>
@@ -299,6 +310,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               </dl>
             </section>
           )}
+          <Slot name="client.panels" props={{ config, card, reload }} />
         </aside>
 
         <div className="lws-client-panel lws-client-main">
@@ -310,6 +322,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               { id: 'visits', label: t(config, 'cTabVisits'), count: card.history.length },
               { id: 'formulas', label: t(config, 'cTabFormulas'), count: card.formulas.length },
               { id: 'notes', label: t(config, 'cTabNotes'), count: card.notes.length },
+              ...(card.tabs ?? []).map((extra) => ({ id: `x-${extra.id}`, label: extra.label, count: extra.count ?? undefined })),
             ]}
           />
           {tab === 'visits' && <Visits config={config} visits={card.history} />}
@@ -322,6 +335,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               label={t(config, 'cFormulaLabel')}
               notes={card.formulas}
               onAdd={(body) => save(`logicweft-salon/v1/clients/${card.id}/notes`, { body, kind: 'formula' })}
+              list={(free) => <Slot name="client.formulas" props={{ config, card, reload }} fallback={free} />}
             />
           )}
           {tab === 'notes' && (
@@ -336,6 +350,7 @@ function ClientCard({ config, id, onBack }: { config: Config; id: number; onBack
               onAdd={(body, visibility) => save(`logicweft-salon/v1/clients/${card.id}/notes`, { body, kind: 'note', visibility })}
             />
           )}
+          {tab.startsWith('x-') && <Slot name="client.tabs" props={{ config, card, tab: tab.slice(2), reload }} />}
         </div>
       </div>
     </section>
@@ -378,6 +393,7 @@ function NoteList({
   notes,
   withVisibility = false,
   onAdd,
+  list,
 }: {
   config: Config;
   title: string;
@@ -387,6 +403,8 @@ function NoteList({
   notes: Note[];
   withVisibility?: boolean;
   onAdd: (body: string, visibility: string) => Promise<boolean>;
+  /** Draws the list instead, given Free's own (an add-on's fill, ADR-075). */
+  list?: (free: ReactNode) => ReactNode;
 }) {
   const cx = useClasses();
   const [writing, setWriting] = useState(false);
@@ -402,6 +420,21 @@ function NoteList({
     }
     setSaving(false);
   };
+
+  const freeList = notes.length === 0 ? (
+        <p className="lws-muted">{empty}</p>
+      ) : (
+        <ul className="lws-client-note-list">
+          {notes.map((note) => (
+            <li key={note.id} className="lws-client-note">
+              <p className="lws-client-note-head">
+                {[note.date, note.author, withVisibility && note.visibility === 'client' ? t(config, 'cClientVisible') : ''].filter(Boolean).join(' · ')}
+              </p>
+              <p className="lws-client-note-body">{note.body}</p>
+            </li>
+          ))}
+        </ul>
+      );
 
   return (
     <section className="lws-client-notes" aria-label={title}>
@@ -442,20 +475,7 @@ function NoteList({
           </div>
         </form>
       )}
-      {notes.length === 0 ? (
-        <p className="lws-muted">{empty}</p>
-      ) : (
-        <ul className="lws-client-note-list">
-          {notes.map((note) => (
-            <li key={note.id} className="lws-client-note">
-              <p className="lws-client-note-head">
-                {[note.date, note.author, withVisibility && note.visibility === 'client' ? t(config, 'cClientVisible') : ''].filter(Boolean).join(' · ')}
-              </p>
-              <p className="lws-client-note-body">{note.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {list ? list(freeList) : freeList}
     </section>
   );
 }
@@ -475,7 +495,15 @@ function PreferencesForm({
   const [staff, setStaff] = useState(String(card.preferences.staffId ?? 0));
   const [allergies, setAllergies] = useState(card.allergies);
   const [tags, setTags] = useState(card.preferences.tags.join(', '));
+  const parts = card.birthday.split('-');
+  const [year, setYear] = useState(parts.length === 3 ? (parts[0] ?? '') : '');
+  const [month, setMonth] = useState(parts.length >= 2 ? String(Number(parts[parts.length - 2])) : '');
+  const [day, setDay] = useState(parts.length >= 2 ? String(Number(parts[parts.length - 1])) : '');
   const [saving, setSaving] = useState(false);
+  const pad = (n: string) => n.padStart(2, '0');
+  // Day and month make a birthday; the year is optional ("MM-DD" without it).
+  const birthday = day && month ? (year.trim() ? `${year.trim()}-${pad(month)}-${pad(day)}` : `${pad(month)}-${pad(day)}`) : '';
+  const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(config.locale.replace('_', '-'), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2004, i, 1))));
 
   return (
     <form
@@ -486,6 +514,7 @@ function PreferencesForm({
         setSaving(true);
         void onSave({
           preferred_staff: Number(staff),
+          birthday,
           allergies,
           tags: tags
             .split(',')
@@ -504,6 +533,32 @@ function PreferencesForm({
           ))}
         </select>
       </Field>
+      <fieldset className="lws-client-birthday">
+        <legend className="lws-client-label">{t(config, 'cBirthday')}</legend>
+        <Field label={t(config, 'cBirthdayDay')}>
+          <select className={cx('input')} value={day} onChange={(e) => setDay(e.target.value)}>
+            <option value="">–</option>
+            {Array.from({ length: 31 }, (_, i) => (
+              <option key={i + 1} value={String(i + 1)}>
+                {i + 1}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t(config, 'cBirthdayMonth')}>
+          <select className={cx('input')} value={month} onChange={(e) => setMonth(e.target.value)}>
+            <option value="">–</option>
+            {monthNames.map((name, i) => (
+              <option key={name} value={String(i + 1)}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t(config, 'cBirthdayYear')}>
+          <input className={cx('input')} inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} />
+        </Field>
+      </fieldset>
       <Field label={t(config, 'cAllergies')}>
         <textarea className={cx('input')} rows={3} maxLength={1000} value={allergies} onChange={(e) => setAllergies(e.target.value)} />
       </Field>

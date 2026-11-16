@@ -233,6 +233,23 @@ final class AppointmentRepository {
 	}
 
 	/**
+	 * A client's paid visits: order id => the latest start of its paid or closed appointments (UTC seconds), for
+	 * the client's figures (ClientStats).
+	 *
+	 * @param int $client_id Client id.
+	 * @return array<int, int>
+	 */
+	public function paid_visits( int $client_id ): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT order_id, MAX(start_at) AS last FROM %i WHERE client_id = %d AND status IN (%s, %s) GROUP BY order_id', self::table( 'appointments' ), $client_id, StatusMachine::PAID, StatusMachine::CLOSED ), ARRAY_A );
+		$out  = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[ (int) $row['order_id'] ] = (int) strtotime( (string) $row['last'] . ' UTC' );
+		}
+		return $out;
+	}
+
+	/**
 	 * How many of a client's appointments have one of the statuses, and the first one's start (UTC), for the card header.
 	 *
 	 * @param int      $client_id Client id.
