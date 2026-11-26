@@ -29,6 +29,7 @@ final class Schema {
 	public const TAB_OPERATOR      = 'operator';
 	public const TAB_APPEARANCE    = 'appearance';
 	public const TAB_INTEGRATIONS  = 'integrations';
+	public const TAB_PRIVACY       = 'privacy';
 	public const TAB_ADVANCED      = 'advanced';
 
 	/**
@@ -52,6 +53,7 @@ final class Schema {
 			self::TAB_OPERATOR      => __( 'Operator App', 'logicweft-salon' ),
 			self::TAB_APPEARANCE    => __( 'Appearance', 'logicweft-salon' ),
 			self::TAB_INTEGRATIONS  => __( 'Integrations', 'logicweft-salon' ),
+			self::TAB_PRIVACY       => __( 'Privacy', 'logicweft-salon' ),
 			self::TAB_ADVANCED      => __( 'Advanced', 'logicweft-salon' ),
 		);
 		/**
@@ -355,6 +357,18 @@ final class Schema {
 			Appearance::COVER                           => self::media( __( 'Cover photo', 'logicweft-salon' ), __( 'A wide photo above the booking widget.', 'logicweft-salon' ) ),
 			Appearance::APP_ICON                        => self::media( __( 'Operator App icon', 'logicweft-salon' ), __( 'A square image, at least 512 pixels, for the home screen.', 'logicweft-salon' ) ),
 			Appearance::SHARE                           => self::media( __( 'Booking link preview image', 'logicweft-salon' ), __( 'Shown when the booking page is shared on Instagram, Google or messaging apps.', 'logicweft-salon' ) ),
+
+			// Privacy: opt-in site registration (ADR-082), both switches off until the owner ticks them.
+			PrivacySettings::REGISTER                   => self::checkbox( self::TAB_PRIVACY, false, PrivacySettings::register_label(), PrivacySettings::register_help() ),
+			PrivacySettings::EMAIL_CONSENT              => self::checkbox( self::TAB_PRIVACY, false, PrivacySettings::email_label(), PrivacySettings::email_help() ),
+			PrivacySettings::EMAIL                      => array(
+				'tab'     => self::TAB_PRIVACY,
+				'default' => '',
+				'control' => 'email',
+				'input'   => 'email',
+				'label'   => __( 'Email address', 'logicweft-salon' ),
+				'help'    => __( 'Where those emails go. Your site\'s admin email until you change it.', 'logicweft-salon' ),
+			),
 
 			// Advanced.
 			Settings::REMOVE_DATA_ON_UNINSTALL          => self::checkbox( self::TAB_ADVANCED, false, __( 'Remove data on uninstall', 'logicweft-salon' ), __( 'Delete appointments, clients and staff tables when the plugin is deleted. Settings are always removed.', 'logicweft-salon' ) ),

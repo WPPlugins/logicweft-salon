@@ -12,6 +12,7 @@ namespace LogicWeft\Salon\Admin;
 use LogicWeft\Salon\Appearance\Appearance;
 use LogicWeft\Salon\Notifications\Notifications;
 use LogicWeft\Salon\Settings\PaymentSettings;
+use LogicWeft\Salon\Settings\PrivacySettings;
 use LogicWeft\Salon\Settings\Schema;
 use LogicWeft\Salon\Settings\Settings;
 use LogicWeft\Salon\Vendor\WcOpsCore\Assets\Assets;
@@ -63,6 +64,9 @@ final class SettingsPage {
 		}
 		if ( str_ends_with( $hook, '_page_' . AppearancePage::SLUG ) || Schema::TAB_APPEARANCE === self::tab() ) {
 			AppearancePage::enqueue();
+		}
+		if ( Schema::TAB_PRIVACY === self::tab() ) {
+			RegistrationFields::enqueue();
 		}
 		$assets = new Assets( 'logicweft_salon', LOGICWEFT_SALON_VERSION, new ViteManifest( plugin_dir_path( LOGICWEFT_SALON_FILE ) . 'assets/', plugin_dir_url( LOGICWEFT_SALON_FILE ) . 'assets/' ) );
 		$assets->inline_style( 'settings', '.lws-admin .form-table th,.lws-admin .form-table td{padding-top:4px;padding-bottom:4px;vertical-align:middle}.lws-admin .form-table tr{height:32px}.lws-admin .form-table input:not([type=checkbox]):not([type=hidden]),.lws-admin .form-table select{min-height:32px}.lws-admin .form-table .description{margin-top:2px}.lws-admin .lws-check{display:inline-block;margin-inline-end:16px}.lws-admin .lws-day{display:block;min-height:32px}.lws-admin .lws-day label{display:inline-block;min-width:8em}' );
@@ -241,7 +245,8 @@ final class SettingsPage {
 		if ( ! is_array( $data ) || ( array() !== $data && array_is_list( $data ) ) ) {
 			return self::notice( 'error', __( 'Paste the JSON from a LogicWeft Salon settings export.', 'logicweft-salon' ), Schema::TAB_ADVANCED );
 		}
-		$result = Settings::sanitize( $data );
+		// Consent to site registration is given on this site only, never copied from another one (ADR-082).
+		$result = Settings::sanitize( array_diff_key( $data, array_flip( PrivacySettings::keys() ) ) );
 		if ( array() === $result['values'] ) {
 			return self::notice( 'error', __( 'The file has no LogicWeft Salon settings.', 'logicweft-salon' ), Schema::TAB_ADVANCED );
 		}
@@ -289,7 +294,7 @@ final class SettingsPage {
 		self::authorize();
 		nocache_headers();
 		header( 'Content-Disposition: attachment; filename=logicweft-salon-settings.json' );
-		wp_send_json( Settings::all(), 200, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		wp_send_json( array_diff_key( Settings::all(), array_flip( PrivacySettings::keys() ) ), 200, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	}
 
 	/**
@@ -345,6 +350,9 @@ final class SettingsPage {
 		}
 		self::print_notice();
 		$fields = self::fields( $current );
+		if ( Schema::TAB_PRIVACY === $current ) {
+			echo '<p>' . esc_html__( 'Both switches are off until you turn them on. Nothing is sent to LogicWeft while "Register this site with LogicWeft" is off.', 'logicweft-salon' ) . ' ' . wp_kses( RegistrationFields::links(), RegistrationFields::allowed() ) . '</p>';
+		}
 		if ( array() !== $fields ) {
 			self::render_form( $current, $fields );
 		} elseif ( Schema::TAB_INTEGRATIONS === $current ) {
@@ -479,6 +487,10 @@ final class SettingsPage {
 			case 'brand':
 			case 'media':
 				AppearancePage::control( $key, $id, $field, $value, self::options( $field ) );
+				break;
+			case 'email':
+				$email = is_string( $value ) && '' !== $value ? $value : (string) get_option( 'admin_email' );
+				echo '<input type="email" class="regular-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $email ) . '" autocomplete="email" />';
 				break;
 			default:
 				echo '<input type="text" class="regular-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( is_scalar( $value ) ? (string) $value : '' ) . '" />';

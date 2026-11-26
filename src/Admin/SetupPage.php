@@ -77,6 +77,7 @@ final class SetupPage {
 		}
 		$assets = new Assets( 'logicweft_salon', LOGICWEFT_SALON_VERSION, new ViteManifest( plugin_dir_path( LOGICWEFT_SALON_FILE ) . 'assets/', plugin_dir_url( LOGICWEFT_SALON_FILE ) . 'assets/' ) );
 		$assets->inline_style( 'setup', '.lws-admin .lws-steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:0;list-style:none;counter-reset:step}.lws-admin .lws-steps li{margin:0}.lws-admin .lws-steps a{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid currentColor;border-radius:16px;text-decoration:none}.lws-admin .lws-steps a[aria-current=step]{font-weight:600;border-width:2px}.lws-admin .widefat td,.lws-admin .widefat th{height:32px;padding-top:4px;padding-bottom:4px;vertical-align:middle}.lws-admin .form-table th,.lws-admin .form-table td{padding-top:4px;padding-bottom:4px;vertical-align:middle}.lws-admin .lws-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.lws-admin .lws-card{max-width:880px}' );
+		RegistrationFields::enqueue();
 	}
 
 	/**
@@ -456,6 +457,7 @@ final class SetupPage {
 			? esc_html__( 'A page with the booking widget is created and published. You can also add the LogicWeft Salon booking block or the [logicweft_salon_booking] shortcode to any page.', 'logicweft-salon' )
 			: esc_html__( 'Your booking page exists. Saving keeps it published with this title.', 'logicweft-salon' ) ) . '</p>';
 		printf( '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="lws-page-title">%1$s</label></th><td><input id="lws-page-title" class="regular-text" name="data[title]" value="%2$s"></td></tr></tbody></table>', esc_html__( 'Page title', 'logicweft-salon' ), esc_attr( (string) ( $values['title'] ?? '' ) ) );
+		RegistrationFields::wizard( true === ( $values['register'] ?? false ), true === ( $values['email_consent'] ?? false ), (string) ( $values['email'] ?? '' ) );
 	}
 
 	/**

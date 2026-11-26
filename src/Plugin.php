@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LogicWeft\Salon;
 
 use LogicWeft\Salon\Clients\ClientPrivacy;
+use LogicWeft\Salon\Registration\SiteRegistration;
 use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Admin\ActivationNotice;
 use LogicWeft\Salon\Admin\AppearancePage;
@@ -70,6 +71,7 @@ final class Plugin {
 		SlotCacheStore::register();
 		ClientStats::register();
 		ClientPrivacy::register();
+		SiteRegistration::register();
 		if ( is_admin() ) {
 			ActivationNotice::register();
 			ProductPanels::register();

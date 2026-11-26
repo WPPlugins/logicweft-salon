@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitcb81fd2ebd9b84f310838553b0150528
+class ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -33,6 +33,7 @@ class ComposerStaticInitcb81fd2ebd9b84f310838553b0150528
         'LogicWeft\\Salon\\Admin\\ProPage' => __DIR__ . '/../..' . '/src/Admin/ProPage.php',
         'LogicWeft\\Salon\\Admin\\ProductPanels' => __DIR__ . '/../..' . '/src/Admin/ProductPanels.php',
         'LogicWeft\\Salon\\Admin\\QrScreen' => __DIR__ . '/../..' . '/src/Admin/QrScreen.php',
+        'LogicWeft\\Salon\\Admin\\RegistrationFields' => __DIR__ . '/../..' . '/src/Admin/RegistrationFields.php',
         'LogicWeft\\Salon\\Admin\\ServicesListTable' => __DIR__ . '/../..' . '/src/Admin/ServicesListTable.php',
         'LogicWeft\\Salon\\Admin\\ServicesScreen' => __DIR__ . '/../..' . '/src/Admin/ServicesScreen.php',
         'LogicWeft\\Salon\\Admin\\SettingsPage' => __DIR__ . '/../..' . '/src/Admin/SettingsPage.php',
@@ -146,6 +147,9 @@ class ComposerStaticInitcb81fd2ebd9b84f310838553b0150528
         'LogicWeft\\Salon\\Qr\\QrCode' => __DIR__ . '/../..' . '/src/Qr/QrCode.php',
         'LogicWeft\\Salon\\Qr\\QrPages' => __DIR__ . '/../..' . '/src/Qr/QrPages.php',
         'LogicWeft\\Salon\\Qr\\ReedSolomon' => __DIR__ . '/../..' . '/src/Qr/ReedSolomon.php',
+        'LogicWeft\\Salon\\Registration\\Decision' => __DIR__ . '/../..' . '/src/Registration/Decision.php',
+        'LogicWeft\\Salon\\Registration\\Payload' => __DIR__ . '/../..' . '/src/Registration/Payload.php',
+        'LogicWeft\\Salon\\Registration\\SiteRegistration' => __DIR__ . '/../..' . '/src/Registration/SiteRegistration.php',
         'LogicWeft\\Salon\\Requirements' => __DIR__ . '/../..' . '/src/Requirements.php',
         'LogicWeft\\Salon\\Resources\\ResourceRepository' => __DIR__ . '/../..' . '/src/Resources/ResourceRepository.php',
         'LogicWeft\\Salon\\Resources\\ResourceRow' => __DIR__ . '/../..' . '/src/Resources/ResourceRow.php',
@@ -196,6 +200,7 @@ class ComposerStaticInitcb81fd2ebd9b84f310838553b0150528
         'LogicWeft\\Salon\\Settings\\MyDaySettings' => __DIR__ . '/../..' . '/src/Settings/MyDaySettings.php',
         'LogicWeft\\Salon\\Settings\\NotificationSettings' => __DIR__ . '/../..' . '/src/Settings/NotificationSettings.php',
         'LogicWeft\\Salon\\Settings\\PaymentSettings' => __DIR__ . '/../..' . '/src/Settings/PaymentSettings.php',
+        'LogicWeft\\Salon\\Settings\\PrivacySettings' => __DIR__ . '/../..' . '/src/Settings/PrivacySettings.php',
         'LogicWeft\\Salon\\Settings\\PushSettings' => __DIR__ . '/../..' . '/src/Settings/PushSettings.php',
         'LogicWeft\\Salon\\Settings\\QrSettings' => __DIR__ . '/../..' . '/src/Settings/QrSettings.php',
         'LogicWeft\\Salon\\Settings\\QueueSettings' => __DIR__ . '/../..' . '/src/Settings/QueueSettings.php',
@@ -226,9 +231,9 @@ class ComposerStaticInitcb81fd2ebd9b84f310838553b0150528
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitcb81fd2ebd9b84f310838553b0150528::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitcb81fd2ebd9b84f310838553b0150528::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitcb81fd2ebd9b84f310838553b0150528::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.7.1\n"
+"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/logicweft-salon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-16T17:50:59+00:00\n"
+"POT-Creation-Date: 2026-11-21T16:28:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: logicweft-salon\n"
@@ -88,12 +88,12 @@ msgstr ""
 
 #: src/Admin/ActivationNotice.php:61
 #: src/Admin/SetupPage.php:56
-#: src/Admin/SetupPage.php:229
+#: src/Admin/SetupPage.php:230
 msgid "Set up your salon"
 msgstr ""
 
 #: src/Admin/AppearancePage.php:41
-#: src/Settings/Schema.php:53
+#: src/Settings/Schema.php:54
 msgid "Appearance"
 msgstr ""
 
@@ -171,7 +171,7 @@ msgid "Reset to preset"
 msgstr ""
 
 #: src/Admin/AppearancePage.php:168
-#: src/Admin/SetupPage.php:119
+#: src/Admin/SetupPage.php:120
 msgid "Booking page"
 msgstr ""
 
@@ -361,22 +361,23 @@ msgstr ""
 #: src/Admin/Menu.php:30
 #: src/Operator/App.php:578
 #: src/Operator/App.php:602
+#: src/Registration/SiteRegistration.php:149
 msgid "LogicWeft Salon"
 msgstr ""
 
 #: src/Admin/LocationPage.php:54
 #: src/Admin/ProPage.php:101
-#: src/Admin/SettingsPage.php:327
+#: src/Admin/SettingsPage.php:332
 msgid "Settings"
 msgstr ""
 
 #: src/Admin/LocationPage.php:145
-#: src/Admin/SetupPage.php:566
+#: src/Admin/SetupPage.php:568
 msgid "Enter the salon name."
 msgstr ""
 
 #: src/Admin/LocationPage.php:149
-#: src/Admin/SetupPage.php:567
+#: src/Admin/SetupPage.php:569
 msgid "Choose a time zone from the list."
 msgstr ""
 
@@ -389,12 +390,12 @@ msgid "Check the hours, closures and holidays: each time is HH:MM, each range en
 msgstr ""
 
 #: src/Admin/LocationPage.php:208
-#: src/Admin/SettingsPage.php:583
+#: src/Admin/SettingsPage.php:595
 msgid "You are not allowed to change the salon settings."
 msgstr ""
 
 #: src/Admin/LocationPage.php:222
-#: src/Admin/SetupPage.php:573
+#: src/Admin/SetupPage.php:575
 msgid "Some fields were not valid. Check them and save again."
 msgstr ""
 
@@ -403,69 +404,69 @@ msgid "The settings could not be saved. Try again."
 msgstr ""
 
 #: src/Admin/LocationPage.php:240
-#: src/Admin/SettingsPage.php:219
+#: src/Admin/SettingsPage.php:223
 msgid "Settings saved."
 msgstr ""
 
 #: src/Admin/LocationPage.php:264
-#: src/Admin/SettingsPage.php:557
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:569
+#: src/Admin/SetupPage.php:348
 msgid "Sunday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:265
-#: src/Admin/SettingsPage.php:551
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:563
+#: src/Admin/SetupPage.php:348
 msgid "Monday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:266
-#: src/Admin/SettingsPage.php:552
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:564
+#: src/Admin/SetupPage.php:348
 msgid "Tuesday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:267
-#: src/Admin/SettingsPage.php:553
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:565
+#: src/Admin/SetupPage.php:348
 msgid "Wednesday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:268
-#: src/Admin/SettingsPage.php:554
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:566
+#: src/Admin/SetupPage.php:348
 msgid "Thursday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:269
-#: src/Admin/SettingsPage.php:555
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:567
+#: src/Admin/SetupPage.php:348
 msgid "Friday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:270
-#: src/Admin/SettingsPage.php:556
-#: src/Admin/SetupPage.php:347
+#: src/Admin/SettingsPage.php:568
+#: src/Admin/SetupPage.php:348
 msgid "Saturday"
 msgstr ""
 
 #: src/Admin/LocationPage.php:291
-#: src/Admin/SetupPage.php:114
+#: src/Admin/SetupPage.php:115
 msgid "Salon"
 msgstr ""
 
 #: src/Admin/LocationPage.php:294
-#: src/Admin/SetupPage.php:304
+#: src/Admin/SetupPage.php:305
 msgid "Salon name"
 msgstr ""
 
 #: src/Admin/LocationPage.php:298
-#: src/Admin/SetupPage.php:305
+#: src/Admin/SetupPage.php:306
 msgid "Address"
 msgstr ""
 
 #: src/Admin/LocationPage.php:302
-#: src/Admin/SetupPage.php:307
+#: src/Admin/SetupPage.php:308
 msgid "Time zone"
 msgstr ""
 
@@ -517,7 +518,7 @@ msgstr ""
 
 #: src/Admin/LocationPage.php:354
 #: src/Admin/LocationPage.php:361
-#: src/Admin/SetupPage.php:350
+#: src/Admin/SetupPage.php:351
 #: src/Admin/StaffScreen.php:689
 #: src/Admin/StaffScreen.php:718
 msgid "From"
@@ -525,7 +526,7 @@ msgstr ""
 
 #: src/Admin/LocationPage.php:354
 #: src/Admin/LocationPage.php:362
-#: src/Admin/SetupPage.php:350
+#: src/Admin/SetupPage.php:351
 #: src/Admin/StaffScreen.php:689
 #: src/Admin/StaffScreen.php:719
 msgid "To"
@@ -558,7 +559,7 @@ msgstr ""
 #: src/Admin/LocationPage.php:372
 #: src/Admin/LocationPage.php:380
 #: src/Admin/ServicesListTable.php:48
-#: src/Admin/SetupPage.php:387
+#: src/Admin/SetupPage.php:388
 #: src/Admin/StaffListTable.php:49
 #: src/Admin/StaffScreen.php:528
 #: src/Booking/BookingApp.php:162
@@ -572,7 +573,7 @@ msgid "Every year"
 msgstr ""
 
 #: src/Admin/LocationPage.php:387
-#: src/Admin/SettingsPage.php:409
+#: src/Admin/SettingsPage.php:417
 msgid "Save settings"
 msgstr ""
 
@@ -595,7 +596,7 @@ msgid "WooCommerce → Settings"
 msgstr ""
 
 #: src/Admin/ProductPanels.php:88
-#: src/Admin/SetupPage.php:419
+#: src/Admin/SetupPage.php:420
 #: src/Admin/StaffScreen.php:618
 #: src/Operator/App.php:263
 #: src/Operator/App.php:289
@@ -637,7 +638,7 @@ msgstr ""
 
 #: src/Admin/ProductPanels.php:118
 #: src/Admin/ServicesListTable.php:53
-#: src/Admin/SetupPage.php:387
+#: src/Admin/SetupPage.php:388
 #: src/Admin/StaffListTable.php:52
 #: src/Admin/StaffScreen.php:586
 msgid "Bookable online"
@@ -649,7 +650,7 @@ msgstr ""
 
 #: src/Admin/ProductPanels.php:127
 #: src/Admin/StaffScreen.php:587
-#: src/Settings/Schema.php:90
+#: src/Settings/Schema.php:92
 msgid "Lead time (minutes)"
 msgstr ""
 
@@ -703,7 +704,7 @@ msgid "About Pro"
 msgstr ""
 
 #: src/Admin/ProPage.php:142
-#: src/Settings/Schema.php:48
+#: src/Settings/Schema.php:49
 msgid "Payments"
 msgstr ""
 
@@ -754,7 +755,7 @@ msgstr ""
 #: src/Admin/ProPage.php:162
 #: src/Operator/App.php:349
 #: src/Operator/Screens.php:60
-#: src/Settings/Schema.php:50
+#: src/Settings/Schema.php:51
 msgid "Clients"
 msgstr ""
 
@@ -829,6 +830,21 @@ msgstr ""
 msgid "Download SVG"
 msgstr ""
 
+#. translators: 1: opening link to the terms, 2: closing tag, 3: opening link to the privacy policy, 4: closing tag.
+#: src/Admin/RegistrationFields.php:54
+#, php-format
+msgid "Read LogicWeft's %1$sterms%2$s and %3$sprivacy policy%4$s."
+msgstr ""
+
+#: src/Admin/RegistrationFields.php:70
+msgid "Stay in touch (optional)"
+msgstr ""
+
+#: src/Admin/RegistrationFields.php:89
+#: src/Settings/Schema.php:369
+msgid "Email address"
+msgstr ""
+
 #: src/Admin/ServicesListTable.php:49
 msgid "Category"
 msgstr ""
@@ -844,10 +860,10 @@ msgid "Price"
 msgstr ""
 
 #: src/Admin/ServicesListTable.php:52
-#: src/Admin/SetupPage.php:116
+#: src/Admin/SetupPage.php:117
 #: src/Admin/StaffScreen.php:67
 #: src/Admin/StaffScreen.php:504
-#: src/Settings/Schema.php:49
+#: src/Settings/Schema.php:50
 msgid "Staff"
 msgstr ""
 
@@ -878,7 +894,7 @@ msgstr ""
 
 #: src/Admin/ServicesScreen.php:41
 #: src/Admin/ServicesScreen.php:154
-#: src/Admin/SetupPage.php:117
+#: src/Admin/SetupPage.php:118
 #: src/Admin/StaffListTable.php:51
 #: src/Booking/BookingApp.php:126
 #: src/Booking/BookingApp.php:159
@@ -916,133 +932,137 @@ msgstr ""
 msgid "Choose \"Salon service\" as the product type when you add a service."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:187
+#: src/Admin/SettingsPage.php:191
 msgid "Choose a settings tab."
 msgstr ""
 
 #. translators: %s: comma-separated setting names.
-#: src/Admin/SettingsPage.php:205
+#: src/Admin/SettingsPage.php:209
 #, php-format
 msgid "Not saved. Check: %s."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:242
+#: src/Admin/SettingsPage.php:246
 msgid "Paste the JSON from a LogicWeft Salon settings export."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:246
+#: src/Admin/SettingsPage.php:251
 msgid "The file has no LogicWeft Salon settings."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:256
+#: src/Admin/SettingsPage.php:261
 msgid "Settings imported."
 msgstr ""
 
 #. translators: %s: comma-separated setting keys.
-#: src/Admin/SettingsPage.php:258
+#: src/Admin/SettingsPage.php:263
 #, php-format
 msgid "Settings imported, except: %s."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:272
+#: src/Admin/SettingsPage.php:277
 msgid "Tick the box to confirm the reset."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:281
+#: src/Admin/SettingsPage.php:286
 msgid "Settings reset to their defaults."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:328
+#: src/Admin/SettingsPage.php:333
 msgid "Settings tabs"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:351
+#: src/Admin/SettingsPage.php:354
+msgid "Both switches are off until you turn them on. Nothing is sent to LogicWeft while \"Register this site with LogicWeft\" is off."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:359
 msgid "No integrations are active. Calendar feeds and other services add their settings here when they are installed."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:409
+#: src/Admin/SettingsPage.php:417
 msgid "Save changes"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:447
+#: src/Admin/SettingsPage.php:455
 msgid "Nothing to choose from yet."
 msgstr ""
 
 #. translators: %s: weekday or what the range is for.
-#: src/Admin/SettingsPage.php:499
+#: src/Admin/SettingsPage.php:511
 #, php-format
 msgid "%s from"
 msgstr ""
 
 #. translators: %s: weekday or what the range is for.
-#: src/Admin/SettingsPage.php:501
+#: src/Admin/SettingsPage.php:513
 #, php-format
 msgid "%s until"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:508
+#: src/Admin/SettingsPage.php:520
 msgid "Export settings"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:511
+#: src/Admin/SettingsPage.php:523
 msgid "Download every LogicWeft Salon setting as a JSON file. Locations, staff and appointments are not included."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:512
+#: src/Admin/SettingsPage.php:524
 msgid "Download settings"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:515
-#: src/Admin/SettingsPage.php:521
+#: src/Admin/SettingsPage.php:527
+#: src/Admin/SettingsPage.php:533
 msgid "Import settings"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:518
+#: src/Admin/SettingsPage.php:530
 msgid "Paste the contents of an export file."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:520
+#: src/Admin/SettingsPage.php:532
 msgid "Only the settings in the file change. Unknown or invalid values are skipped."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:524
-#: src/Admin/SettingsPage.php:528
+#: src/Admin/SettingsPage.php:536
+#: src/Admin/SettingsPage.php:540
 msgid "Reset settings"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:527
+#: src/Admin/SettingsPage.php:539
 msgid "Yes, put every setting back to its default"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:568
+#: src/Admin/SettingsPage.php:580
 #: src/Notifications/Notifications.php:360
 msgid "Booking confirmed"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:569
+#: src/Admin/SettingsPage.php:581
 #: src/Notifications/Notifications.php:375
 msgid "First reminder"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:570
+#: src/Admin/SettingsPage.php:582
 #: src/Notifications/Notifications.php:390
 msgid "Second reminder"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:571
+#: src/Admin/SettingsPage.php:583
 msgid "Booking moved"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:572
+#: src/Admin/SettingsPage.php:584
 #: src/Notifications/Notifications.php:420
 msgid "Booking cancelled"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:573
+#: src/Admin/SettingsPage.php:585
 msgid "Chair ready (walk-ins)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:574
+#: src/Admin/SettingsPage.php:586
 #: src/Notifications/Notifications.php:450
 #: src/Operator/App.php:517
 msgid "Running late"
@@ -1052,118 +1072,118 @@ msgstr ""
 msgid "Set up"
 msgstr ""
 
-#: src/Admin/SetupPage.php:115
+#: src/Admin/SetupPage.php:116
 msgid "Hours"
 msgstr ""
 
-#: src/Admin/SetupPage.php:118
+#: src/Admin/SetupPage.php:119
 msgid "Demo salon"
 msgstr ""
 
-#: src/Admin/SetupPage.php:144
+#: src/Admin/SetupPage.php:145
 msgid "You are not allowed to set up the salon."
 msgstr ""
 
-#: src/Admin/SetupPage.php:169
-#: src/Admin/SetupPage.php:561
+#: src/Admin/SetupPage.php:170
+#: src/Admin/SetupPage.php:563
 msgid "That step does not exist."
 msgstr ""
 
-#: src/Admin/SetupPage.php:187
+#: src/Admin/SetupPage.php:188
 msgid "The demo could not be loaded, and nothing of it was kept. Try again."
 msgstr ""
 
-#: src/Admin/SetupPage.php:187
+#: src/Admin/SetupPage.php:188
 msgid "That could not be saved. Try again."
 msgstr ""
 
-#: src/Admin/SetupPage.php:190
+#: src/Admin/SetupPage.php:191
 msgid "Your salon is set up."
 msgstr ""
 
-#: src/Admin/SetupPage.php:193
+#: src/Admin/SetupPage.php:194
 msgid "Step skipped. You can come back to it any time."
 msgstr ""
 
-#: src/Admin/SetupPage.php:194
+#: src/Admin/SetupPage.php:195
 msgid "Demo salon removed."
 msgstr ""
 
-#: src/Admin/SetupPage.php:195
+#: src/Admin/SetupPage.php:196
 msgid "Demo salon loaded: Luma Hair & Spa with its staff, services, clients and two weeks of appointments."
 msgstr ""
 
-#: src/Admin/SetupPage.php:196
+#: src/Admin/SetupPage.php:197
 msgid "Saved."
 msgstr ""
 
-#: src/Admin/SetupPage.php:230
+#: src/Admin/SetupPage.php:231
 msgid "About 10 minutes. You can change everything later in LogicWeft Salon → Settings."
 msgstr ""
 
-#: src/Admin/SetupPage.php:301
+#: src/Admin/SetupPage.php:302
 msgid "Your salon"
 msgstr ""
 
-#: src/Admin/SetupPage.php:308
+#: src/Admin/SetupPage.php:309
 msgid "Same as the site"
 msgstr ""
 
-#: src/Admin/SetupPage.php:320
+#: src/Admin/SetupPage.php:321
 msgid "WooCommerce version"
 msgstr ""
 
-#: src/Admin/SetupPage.php:321
+#: src/Admin/SetupPage.php:322
 msgid "WordPress version"
 msgstr ""
 
-#: src/Admin/SetupPage.php:322
+#: src/Admin/SetupPage.php:323
 msgid "PHP version"
 msgstr ""
 
-#: src/Admin/SetupPage.php:323
+#: src/Admin/SetupPage.php:324
 msgid "Order storage"
 msgstr ""
 
-#: src/Admin/SetupPage.php:324
+#: src/Admin/SetupPage.php:325
 msgid "Checkout page"
 msgstr ""
 
-#: src/Admin/SetupPage.php:325
-#: src/Settings/Schema.php:317
+#: src/Admin/SetupPage.php:326
+#: src/Settings/Schema.php:319
 msgid "Theme"
 msgstr ""
 
-#: src/Admin/SetupPage.php:326
+#: src/Admin/SetupPage.php:327
 msgid "Pretty permalinks"
 msgstr ""
 
-#: src/Admin/SetupPage.php:327
+#: src/Admin/SetupPage.php:328
 msgid "Store visible to visitors"
 msgstr ""
 
-#: src/Admin/SetupPage.php:329
+#: src/Admin/SetupPage.php:330
 msgid "Site checks"
 msgstr ""
 
-#: src/Admin/SetupPage.php:332
+#: src/Admin/SetupPage.php:333
 msgid "Ready"
 msgstr ""
 
-#: src/Admin/SetupPage.php:333
+#: src/Admin/SetupPage.php:334
 #: src/Operator/App.php:188
 msgid "Needs attention"
 msgstr ""
 
-#: src/Admin/SetupPage.php:348
+#: src/Admin/SetupPage.php:349
 msgid "When are you open?"
 msgstr ""
 
-#: src/Admin/SetupPage.php:349
+#: src/Admin/SetupPage.php:350
 msgid "Bookings are offered inside these hours. Split days, closures and holidays are in LogicWeft Salon → Settings."
 msgstr ""
 
-#: src/Admin/SetupPage.php:350
+#: src/Admin/SetupPage.php:351
 #: src/Admin/StaffScreen.php:658
 #: src/Operator/App.php:242
 #: src/Operator/App.php:369
@@ -1171,252 +1191,252 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: src/Admin/SetupPage.php:350
+#: src/Admin/SetupPage.php:351
 msgid "Open"
 msgstr ""
 
 #. translators: %s: weekday name.
-#: src/Admin/SetupPage.php:359
+#: src/Admin/SetupPage.php:360
 #, php-format
 msgid "Open on %s"
 msgstr ""
 
 #. translators: %s: weekday name.
-#: src/Admin/SetupPage.php:363
+#: src/Admin/SetupPage.php:364
 #, php-format
 msgid "Opens on %s"
 msgstr ""
 
 #. translators: %s: weekday name.
-#: src/Admin/SetupPage.php:366
+#: src/Admin/SetupPage.php:367
 #, php-format
 msgid "Closes on %s"
 msgstr ""
 
-#: src/Admin/SetupPage.php:378
+#: src/Admin/SetupPage.php:379
 msgid "Who works here?"
 msgstr ""
 
-#: src/Admin/SetupPage.php:379
+#: src/Admin/SetupPage.php:380
 msgid "Add the people who work here. To let someone open the Operator App, enter the email of their WordPress user (add them first in Users, Add New); without one, they are booked and shown but have no login. You can link a login later on the Staff screen, where skills, photos and hours are too."
 msgstr ""
 
-#: src/Admin/SetupPage.php:380
+#: src/Admin/SetupPage.php:381
 msgid "Already on the staff:"
 msgstr ""
 
-#: src/Admin/SetupPage.php:382
+#: src/Admin/SetupPage.php:383
 #: src/Admin/StaffScreen.php:794
 msgid "No level"
 msgstr ""
 
-#: src/Admin/SetupPage.php:383
+#: src/Admin/SetupPage.php:384
 #: src/Admin/StaffScreen.php:791
 msgid "Junior"
 msgstr ""
 
-#: src/Admin/SetupPage.php:384
+#: src/Admin/SetupPage.php:385
 #: src/Admin/StaffScreen.php:792
 msgid "Senior"
 msgstr ""
 
-#: src/Admin/SetupPage.php:385
+#: src/Admin/SetupPage.php:386
 #: src/Admin/StaffScreen.php:793
 msgid "Director"
 msgstr ""
 
-#: src/Admin/SetupPage.php:387
+#: src/Admin/SetupPage.php:388
 msgid "WordPress user email (optional)"
 msgstr ""
 
-#: src/Admin/SetupPage.php:387
+#: src/Admin/SetupPage.php:388
 #: src/Admin/StaffListTable.php:50
 #: src/Admin/StaffScreen.php:574
 msgid "Level"
 msgstr ""
 
 #. translators: %d: row number.
-#: src/Admin/SetupPage.php:390
+#: src/Admin/SetupPage.php:391
 #, php-format
 msgid "Person %d"
 msgstr ""
 
-#: src/Admin/SetupPage.php:392
-#: src/Admin/SetupPage.php:424
+#: src/Admin/SetupPage.php:393
+#: src/Admin/SetupPage.php:425
 msgid "name"
 msgstr ""
 
-#: src/Admin/SetupPage.php:393
+#: src/Admin/SetupPage.php:394
 msgid "email"
 msgstr ""
 
-#: src/Admin/SetupPage.php:394
+#: src/Admin/SetupPage.php:395
 msgid "level"
 msgstr ""
 
-#: src/Admin/SetupPage.php:402
+#: src/Admin/SetupPage.php:403
 msgid "bookable online"
 msgstr ""
 
-#: src/Admin/SetupPage.php:406
+#: src/Admin/SetupPage.php:407
 msgid "Use the salon hours from step 2 as everyone's working hours (you can change them per person later)"
 msgstr ""
 
-#: src/Admin/SetupPage.php:415
+#: src/Admin/SetupPage.php:416
 msgid "What do you offer?"
 msgstr ""
 
-#: src/Admin/SetupPage.php:416
+#: src/Admin/SetupPage.php:417
 msgid "Each service becomes a WooCommerce product that everyone on the staff can do. Add descriptions, photos, variants and add-ons in Products."
 msgstr ""
 
-#: src/Admin/SetupPage.php:417
+#: src/Admin/SetupPage.php:418
 msgid "Services you have:"
 msgstr ""
 
-#: src/Admin/SetupPage.php:419
+#: src/Admin/SetupPage.php:420
 msgid "Minutes"
 msgstr ""
 
 #. translators: %s: currency symbol.
-#: src/Admin/SetupPage.php:419
+#: src/Admin/SetupPage.php:420
 #, php-format
 msgid "Price (%s)"
 msgstr ""
 
 #. translators: %d: row number.
-#: src/Admin/SetupPage.php:422
+#: src/Admin/SetupPage.php:423
 #, php-format
 msgid "Service %d"
 msgstr ""
 
-#: src/Admin/SetupPage.php:425
+#: src/Admin/SetupPage.php:426
 msgid "minutes"
 msgstr ""
 
-#: src/Admin/SetupPage.php:426
+#: src/Admin/SetupPage.php:427
 msgid "price"
 msgstr ""
 
-#: src/Admin/SetupPage.php:438
+#: src/Admin/SetupPage.php:439
 msgid "Try it with a demo salon"
 msgstr ""
 
-#: src/Admin/SetupPage.php:440
+#: src/Admin/SetupPage.php:441
 msgid "The demo salon is loaded: Luma Hair & Spa's staff, services, rooms, clients and appointments are on your site. Remove it before you take real bookings; your own data and orders stay."
 msgstr ""
 
-#: src/Admin/SetupPage.php:441
+#: src/Admin/SetupPage.php:442
 msgid "Remove the demo salon, permanently"
 msgstr ""
 
-#: src/Admin/SetupPage.php:444
+#: src/Admin/SetupPage.php:445
 msgid "Load Luma Hair & Spa: 6 staff, 40 services, 3 rooms, 60 clients and two weeks of appointments, so you can try the booking page and the Operator App. It sends no email, and you can remove it in one step later; your own data and orders stay."
 msgstr ""
 
-#: src/Admin/SetupPage.php:445
+#: src/Admin/SetupPage.php:446
 msgid "Load the demo salon"
 msgstr ""
 
-#: src/Admin/SetupPage.php:454
+#: src/Admin/SetupPage.php:455
 msgid "Your booking page"
 msgstr ""
 
-#: src/Admin/SetupPage.php:456
+#: src/Admin/SetupPage.php:457
 msgid "A page with the booking widget is created and published. You can also add the LogicWeft Salon booking block or the [logicweft_salon_booking] shortcode to any page."
 msgstr ""
 
-#: src/Admin/SetupPage.php:457
+#: src/Admin/SetupPage.php:458
 msgid "Your booking page exists. Saving keeps it published with this title."
 msgstr ""
 
-#: src/Admin/SetupPage.php:458
+#: src/Admin/SetupPage.php:459
 msgid "Page title"
 msgstr ""
 
-#: src/Admin/SetupPage.php:467
+#: src/Admin/SetupPage.php:469
 msgid "You are ready to take bookings"
 msgstr ""
 
-#: src/Admin/SetupPage.php:469
+#: src/Admin/SetupPage.php:471
 msgid "Open your booking page"
 msgstr ""
 
-#: src/Admin/SetupPage.php:473
+#: src/Admin/SetupPage.php:475
 msgid "Fine-tune staff skills and hours"
 msgstr ""
 
-#: src/Admin/SetupPage.php:474
+#: src/Admin/SetupPage.php:476
 msgid "Review the settings"
 msgstr ""
 
-#: src/Admin/SetupPage.php:492
+#: src/Admin/SetupPage.php:494
 msgid "Turn on pretty permalinks to open the Operator App"
 msgstr ""
 
-#: src/Admin/SetupPage.php:497
+#: src/Admin/SetupPage.php:499
 msgid "Open the Operator App"
 msgstr ""
 
 #. translators: %d: how many more.
-#: src/Admin/SetupPage.php:514
+#: src/Admin/SetupPage.php:516
 #, php-format
 msgid "and %d more"
 msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SetupPage.php:531
+#: src/Admin/SetupPage.php:533
 msgid "Back"
 msgstr ""
 
-#: src/Admin/SetupPage.php:534
+#: src/Admin/SetupPage.php:536
 msgid "Skip for now"
 msgstr ""
 
-#: src/Admin/SetupPage.php:537
+#: src/Admin/SetupPage.php:539
 msgid "Load the demo salon instead"
 msgstr ""
 
-#: src/Admin/SetupPage.php:539
+#: src/Admin/SetupPage.php:541
 msgid "Create the page and finish"
 msgstr ""
 
-#: src/Admin/SetupPage.php:539
+#: src/Admin/SetupPage.php:541
 msgid "Save and continue"
 msgstr ""
 
 #. translators: %s: list of step names.
-#: src/Admin/SetupPage.php:555
+#: src/Admin/SetupPage.php:557
 #, php-format
 msgid "Finish these steps first: %s."
 msgstr ""
 
-#: src/Admin/SetupPage.php:557
+#: src/Admin/SetupPage.php:559
 msgid "You are not allowed to change this step."
 msgstr ""
 
-#: src/Admin/SetupPage.php:559
+#: src/Admin/SetupPage.php:561
 msgid "This step cannot be skipped."
 msgstr ""
 
-#: src/Admin/SetupPage.php:568
+#: src/Admin/SetupPage.php:570
 msgid "Each open day needs a start and an end time, the end after the start."
 msgstr ""
 
-#: src/Admin/SetupPage.php:569
+#: src/Admin/SetupPage.php:571
 msgid "Add at least one person, or skip this step."
 msgstr ""
 
-#: src/Admin/SetupPage.php:570
+#: src/Admin/SetupPage.php:572
 msgid "Someone with that email is already on the staff."
 msgstr ""
 
-#: src/Admin/SetupPage.php:571
+#: src/Admin/SetupPage.php:573
 msgid "Add at least one service, or skip this step."
 msgstr ""
 
-#: src/Admin/SetupPage.php:572
+#: src/Admin/SetupPage.php:574
 msgid "Enter each price as a number, like 25 or 25.50."
 msgstr ""
 
@@ -1918,7 +1938,7 @@ msgid "Allergies, preferences or anything we should know."
 msgstr ""
 
 #: src/Booking/BookingApp.php:169
-#: src/Settings/Schema.php:108
+#: src/Settings/Schema.php:110
 msgid "Booking policy"
 msgstr ""
 
@@ -1938,7 +1958,7 @@ msgstr ""
 #: src/Booking/BookingApp.php:174
 #: src/Booking/Payment.php:181
 #: src/Booking/Payment.php:205
-#: src/Settings/Schema.php:114
+#: src/Settings/Schema.php:116
 msgid "Pay at the salon"
 msgstr ""
 
@@ -2731,7 +2751,7 @@ msgid "Salon booking"
 msgstr ""
 
 #: src/Integrations/Elementor/BookingWidget.php:75
-#: src/Settings/Schema.php:47
+#: src/Settings/Schema.php:48
 msgid "Booking"
 msgstr ""
 
@@ -4568,6 +4588,24 @@ msgstr ""
 msgid "You could not be added. Try again or ask at reception."
 msgstr ""
 
+#: src/Registration/SiteRegistration.php:158
+msgid "LogicWeft Salon sends nothing to LogicWeft unless an administrator turns on \"Register this site with LogicWeft\", in the setup wizard or in LogicWeft Salon → Settings → Privacy. It is off by default."
+msgstr ""
+
+#: src/Registration/SiteRegistration.php:159
+msgid "When it is on, this site sends LogicWeft (account.logicweft.com) a random site ID made by the plugin, the site's address and name, the WooCommerce store country, the site language, and the LogicWeft Salon, WordPress, WooCommerce and PHP versions. It sends them when the setting is saved and after the plugin is updated. If the administrator also ticks \"Email me about LogicWeft Salon (updates and setup help)\", the email address they enter is sent too, and LogicWeft emails it a confirmation before anything else. Nothing about your customers, bookings, orders, staff or visitors is sent."
+msgstr ""
+
+#: src/Registration/SiteRegistration.php:160
+msgid "Turning the setting off, or deleting the plugin, asks LogicWeft to delete the record."
+msgstr ""
+
+#. translators: 1: terms URL, 2: privacy policy URL.
+#: src/Registration/SiteRegistration.php:168
+#, php-format
+msgid "LogicWeft's terms: %1$s. LogicWeft's privacy policy: %2$s."
+msgstr ""
+
 #. translators: 1: required PHP version, 2: running PHP version.
 #: src/Requirements.php:36
 #, php-format
@@ -4634,551 +4672,575 @@ msgstr ""
 msgid "UPI"
 msgstr ""
 
-#: src/Settings/Schema.php:46
+#: src/Settings/PrivacySettings.php:70
+msgid "Register this site with LogicWeft"
+msgstr ""
+
+#: src/Settings/PrivacySettings.php:77
+msgid "Sends this site's address and name, store country, language, and the plugin, WordPress, WooCommerce and PHP versions to LogicWeft (logicweft.com). Nothing about your customers or bookings. Turn it off any time in LogicWeft Salon → Settings → Privacy and we delete the record."
+msgstr ""
+
+#: src/Settings/PrivacySettings.php:84
+msgid "Email me about LogicWeft Salon (updates and setup help)"
+msgstr ""
+
+#: src/Settings/PrivacySettings.php:91
+msgid "We send a confirmation email first. Unsubscribe any time."
+msgstr ""
+
+#: src/Settings/Schema.php:47
 msgid "General"
 msgstr ""
 
-#: src/Settings/Schema.php:51
+#: src/Settings/Schema.php:52
 msgid "Notifications"
 msgstr ""
 
-#: src/Settings/Schema.php:52
+#: src/Settings/Schema.php:53
 msgid "Operator App"
 msgstr ""
 
-#: src/Settings/Schema.php:54
+#: src/Settings/Schema.php:55
 msgid "Integrations"
 msgstr ""
 
-#: src/Settings/Schema.php:55
+#: src/Settings/Schema.php:56
+msgid "Privacy"
+msgstr ""
+
+#: src/Settings/Schema.php:57
 msgid "Advanced"
 msgstr ""
 
-#: src/Settings/Schema.php:89
+#: src/Settings/Schema.php:91
 msgid "Slot interval (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:89
+#: src/Settings/Schema.php:91
 msgid "Minutes between the start times clients are offered."
 msgstr ""
 
-#: src/Settings/Schema.php:90
+#: src/Settings/Schema.php:92
 msgid "How soon from now the earliest online booking may start."
 msgstr ""
 
-#: src/Settings/Schema.php:91
+#: src/Settings/Schema.php:93
 msgid "Service and stylist lead times"
 msgstr ""
 
-#: src/Settings/Schema.php:91
+#: src/Settings/Schema.php:93
 msgid "Use the lead time set on a service or a staff member instead of the salon's."
 msgstr ""
 
-#: src/Settings/Schema.php:92
+#: src/Settings/Schema.php:94
 msgid "Booking horizon (days)"
 msgstr ""
 
-#: src/Settings/Schema.php:92
+#: src/Settings/Schema.php:94
 msgid "How many days ahead clients may book online."
 msgstr ""
 
-#: src/Settings/Schema.php:93
+#: src/Settings/Schema.php:95
 msgid "Default service duration (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:93
+#: src/Settings/Schema.php:95
 msgid "The duration a new service starts with."
 msgstr ""
 
-#: src/Settings/Schema.php:94
+#: src/Settings/Schema.php:96
 msgid "Default buffer before (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:94
+#: src/Settings/Schema.php:96
 msgid "Preparation time a new service blocks before it."
 msgstr ""
 
-#: src/Settings/Schema.php:95
+#: src/Settings/Schema.php:97
 msgid "Default buffer after (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:95
+#: src/Settings/Schema.php:97
 msgid "Clean-up time a new service blocks after it."
 msgstr ""
 
-#: src/Settings/Schema.php:96
+#: src/Settings/Schema.php:98
 msgid "New services bookable online"
 msgstr ""
 
-#: src/Settings/Schema.php:96
+#: src/Settings/Schema.php:98
 msgid "Whether a new service shows on the booking page."
 msgstr ""
 
-#: src/Settings/Schema.php:101
+#: src/Settings/Schema.php:103
 msgid "Least booked that day"
 msgstr ""
 
-#: src/Settings/Schema.php:102
+#: src/Settings/Schema.php:104
 msgid "Take turns"
 msgstr ""
 
-#: src/Settings/Schema.php:103
+#: src/Settings/Schema.php:105
 msgid "Most senior first"
 msgstr ""
 
-#: src/Settings/Schema.php:105
+#: src/Settings/Schema.php:107
 msgid "\"Anyone\" assignment"
 msgstr ""
 
-#: src/Settings/Schema.php:106
+#: src/Settings/Schema.php:108
 msgid "Who gets a booking when the client picks \"Anyone\"."
 msgstr ""
 
-#: src/Settings/Schema.php:108
+#: src/Settings/Schema.php:110
 msgid "Shown before the client confirms. Leave empty for a short generic sentence."
 msgstr ""
 
-#: src/Settings/Schema.php:109
+#: src/Settings/Schema.php:111
 msgid "Service menu requests per minute"
 msgstr ""
 
-#: src/Settings/Schema.php:109
+#: src/Settings/Schema.php:111
 msgid "How often one visitor may load the public service menu."
 msgstr ""
 
-#: src/Settings/Schema.php:110
+#: src/Settings/Schema.php:112
 msgid "My Account endpoint"
 msgstr ""
 
-#: src/Settings/Schema.php:110
+#: src/Settings/Schema.php:112
 msgid "The address of the Appointments tab in My Account."
 msgstr ""
 
-#: src/Settings/Schema.php:111
+#: src/Settings/Schema.php:113
 msgid "Show \"Book again\""
 msgstr ""
 
-#: src/Settings/Schema.php:111
+#: src/Settings/Schema.php:113
 msgid "Clients can rebook a past visit from My Account."
 msgstr ""
 
-#: src/Settings/Schema.php:114
+#: src/Settings/Schema.php:116
 msgid "Clients may book now and pay at their visit."
 msgstr ""
 
-#: src/Settings/Schema.php:115
+#: src/Settings/Schema.php:117
 msgid "Full prepayment"
 msgstr ""
 
-#: src/Settings/Schema.php:115
+#: src/Settings/Schema.php:117
 msgid "Clients may pay online when they book."
 msgstr ""
 
-#: src/Settings/Schema.php:126
+#: src/Settings/Schema.php:128
 msgid "Gateways for bookings"
 msgstr ""
 
-#: src/Settings/Schema.php:127
+#: src/Settings/Schema.php:129
 msgid "Payment methods offered for appointments. None ticked offers every enabled method."
 msgstr ""
 
-#: src/Settings/Schema.php:129
+#: src/Settings/Schema.php:131
 msgid "Cancellation window (hours)"
 msgstr ""
 
-#: src/Settings/Schema.php:129
+#: src/Settings/Schema.php:131
 msgid "Clients may cancel or move online until this many hours before the start."
 msgstr ""
 
-#: src/Settings/Schema.php:130
+#: src/Settings/Schema.php:132
 msgid "Late cancellation wording"
 msgstr ""
 
-#: src/Settings/Schema.php:130
-#: src/Settings/Schema.php:131
+#: src/Settings/Schema.php:132
+#: src/Settings/Schema.php:133
 msgid "Shown with the policy. Leave empty to show nothing."
 msgstr ""
 
-#: src/Settings/Schema.php:131
+#: src/Settings/Schema.php:133
 msgid "No-show wording"
 msgstr ""
 
-#: src/Settings/Schema.php:145
+#: src/Settings/Schema.php:147
 msgid "Counter payment methods"
 msgstr ""
 
-#: src/Settings/Schema.php:146
+#: src/Settings/Schema.php:148
 msgid "Methods the front desk can mark a visit paid with."
 msgstr ""
 
-#: src/Settings/Schema.php:148
+#: src/Settings/Schema.php:150
 msgid "Edit tickets at the counter"
 msgstr ""
 
-#: src/Settings/Schema.php:148
+#: src/Settings/Schema.php:150
 msgid "The front desk can add services, add-ons and retail to a ticket and apply a coupon before taking payment."
 msgstr ""
 
-#: src/Settings/Schema.php:159
+#: src/Settings/Schema.php:161
 msgid "Default working hours"
 msgstr ""
 
-#: src/Settings/Schema.php:160
+#: src/Settings/Schema.php:162
 msgid "The hours a new stylist starts with."
 msgstr ""
 
-#: src/Settings/Schema.php:167
+#: src/Settings/Schema.php:169
 msgid "Default daily break"
 msgstr ""
 
-#: src/Settings/Schema.php:168
+#: src/Settings/Schema.php:170
 msgid "The break a new stylist starts with."
 msgstr ""
 
-#: src/Settings/Schema.php:170
+#: src/Settings/Schema.php:172
 msgid "Leave needs approval"
 msgstr ""
 
-#: src/Settings/Schema.php:170
+#: src/Settings/Schema.php:172
 msgid "Leave a stylist requests waits for a manager. Leave a manager enters is approved."
 msgstr ""
 
-#: src/Settings/Schema.php:171
+#: src/Settings/Schema.php:173
 msgid "New stylists bookable online"
 msgstr ""
 
-#: src/Settings/Schema.php:171
+#: src/Settings/Schema.php:173
 msgid "Whether a new stylist can be chosen on the booking page."
 msgstr ""
 
-#: src/Settings/Schema.php:174
+#: src/Settings/Schema.php:176
 msgid "Allergy banner"
 msgstr ""
 
-#: src/Settings/Schema.php:174
+#: src/Settings/Schema.php:176
 msgid "Show a client's allergies as a banner on My day and the client card."
 msgstr ""
 
-#: src/Settings/Schema.php:175
+#: src/Settings/Schema.php:177
 msgid "Notes on My day"
 msgstr ""
 
-#: src/Settings/Schema.php:175
+#: src/Settings/Schema.php:177
 msgid "How many recent client notes a stylist sees."
 msgstr ""
 
-#: src/Settings/Schema.php:176
+#: src/Settings/Schema.php:178
 msgid "Visits on the client card"
 msgstr ""
 
-#: src/Settings/Schema.php:176
+#: src/Settings/Schema.php:178
 msgid "How many past visits the client card lists."
 msgstr ""
 
-#: src/Settings/Schema.php:177
+#: src/Settings/Schema.php:179
 msgid "Formulas on the client card"
 msgstr ""
 
-#: src/Settings/Schema.php:177
+#: src/Settings/Schema.php:179
 msgid "How many recent colour formulas the client card shows."
 msgstr ""
 
-#: src/Settings/Schema.php:200
+#: src/Settings/Schema.php:202
 msgid "Messages sent"
 msgstr ""
 
-#: src/Settings/Schema.php:201
+#: src/Settings/Schema.php:203
 msgid "Turn each client message on or off."
 msgstr ""
 
-#: src/Settings/Schema.php:203
+#: src/Settings/Schema.php:205
 msgid "First reminder (hours before)"
 msgstr ""
 
-#: src/Settings/Schema.php:203
+#: src/Settings/Schema.php:205
 msgid "0 sends no first reminder."
 msgstr ""
 
-#: src/Settings/Schema.php:204
+#: src/Settings/Schema.php:206
 msgid "Second reminder (hours before)"
 msgstr ""
 
-#: src/Settings/Schema.php:204
+#: src/Settings/Schema.php:206
 msgid "0 sends no second reminder."
 msgstr ""
 
-#: src/Settings/Schema.php:205
+#: src/Settings/Schema.php:207
 msgid "Sender name"
 msgstr ""
 
-#: src/Settings/Schema.php:205
+#: src/Settings/Schema.php:207
 msgid "The name messages come from. Leave empty to use the salon name."
 msgstr ""
 
-#: src/Settings/Schema.php:206
+#: src/Settings/Schema.php:208
 msgid "Quiet hours start"
 msgstr ""
 
-#: src/Settings/Schema.php:206
+#: src/Settings/Schema.php:208
 msgid "Reminders due in quiet hours wait until they end."
 msgstr ""
 
-#: src/Settings/Schema.php:207
+#: src/Settings/Schema.php:209
 msgid "Quiet hours end"
 msgstr ""
 
-#: src/Settings/Schema.php:207
+#: src/Settings/Schema.php:209
 msgid "Messages held overnight go out from this time."
 msgstr ""
 
-#: src/Settings/Schema.php:208
+#: src/Settings/Schema.php:210
 msgid "Send immediately"
 msgstr ""
 
-#: src/Settings/Schema.php:208
+#: src/Settings/Schema.php:210
 msgid "Send messages during the request instead of in the background. Use only when background tasks do not run."
 msgstr ""
 
-#: src/Settings/Schema.php:209
+#: src/Settings/Schema.php:211
 msgid "Message log retention (days)"
 msgstr ""
 
-#: src/Settings/Schema.php:209
+#: src/Settings/Schema.php:211
 msgid "Sent-message records older than this are deleted."
 msgstr ""
 
-#: src/Settings/Schema.php:229
+#: src/Settings/Schema.php:231
 msgid "Message text"
 msgstr ""
 
-#: src/Settings/Schema.php:230
+#: src/Settings/Schema.php:232
 msgid "Merge fields in braces, such as {client_name}, {date}, {time}, {service}, {staff}, {where} and {manage_url}, are filled in. Leave a box empty to use the default text. Subject and heading are in WooCommerce → Settings → Emails."
 msgstr ""
 
-#: src/Settings/Schema.php:234
+#: src/Settings/Schema.php:236
 msgid "App address"
 msgstr ""
 
-#: src/Settings/Schema.php:234
+#: src/Settings/Schema.php:236
 msgid "The Operator App opens at this path on your site."
 msgstr ""
 
-#: src/Settings/Schema.php:235
+#: src/Settings/Schema.php:237
 msgid "New booking sound"
 msgstr ""
 
-#: src/Settings/Schema.php:235
+#: src/Settings/Schema.php:237
 msgid "Play a sound when an online booking reaches the Today board."
 msgstr ""
 
-#: src/Settings/Schema.php:245
+#: src/Settings/Schema.php:247
 msgid "Run-late presets (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:246
+#: src/Settings/Schema.php:248
 msgid "Comma-separated delays offered by \"Running late\"."
 msgstr ""
 
-#: src/Settings/Schema.php:248
+#: src/Settings/Schema.php:250
 msgid "Walk-in queue"
 msgstr ""
 
-#: src/Settings/Schema.php:248
+#: src/Settings/Schema.php:250
 msgid "The front desk can add walk-ins to a queue."
 msgstr ""
 
-#: src/Settings/Schema.php:249
+#: src/Settings/Schema.php:251
 msgid "Wait estimate buffer (minutes)"
 msgstr ""
 
-#: src/Settings/Schema.php:249
+#: src/Settings/Schema.php:251
 msgid "Added to each walk-in's estimated wait."
 msgstr ""
 
-#: src/Settings/Schema.php:261
+#: src/Settings/Schema.php:263
 msgid "Palette"
 msgstr ""
 
-#: src/Settings/Schema.php:262
+#: src/Settings/Schema.php:264
 msgid "Pick a preset. The brand colour and its tints are derived with a 4.5:1 contrast guard."
 msgstr ""
 
-#: src/Settings/Schema.php:273
+#: src/Settings/Schema.php:275
 msgid "Brand colour"
 msgstr ""
 
-#: src/Settings/Schema.php:274
+#: src/Settings/Schema.php:276
 msgid "Used when the palette is Custom. Too-light colours are darkened until text on them is readable."
 msgstr ""
 
-#: src/Settings/Schema.php:280
+#: src/Settings/Schema.php:282
 msgid "Warm cream"
 msgstr ""
 
-#: src/Settings/Schema.php:281
+#: src/Settings/Schema.php:283
 msgid "Clean white"
 msgstr ""
 
-#: src/Settings/Schema.php:282
+#: src/Settings/Schema.php:284
 msgid "Theme background"
 msgstr ""
 
-#: src/Settings/Schema.php:284
+#: src/Settings/Schema.php:286
 msgid "Surface"
 msgstr ""
 
-#: src/Settings/Schema.php:285
+#: src/Settings/Schema.php:287
 msgid "The background behind the booking widget and the Operator App. A dark theme background falls back to cream."
 msgstr ""
 
-#: src/Settings/Schema.php:291
-#: src/Settings/Schema.php:304
+#: src/Settings/Schema.php:293
+#: src/Settings/Schema.php:306
 msgid "Light"
 msgstr ""
 
-#: src/Settings/Schema.php:292
-#: src/Settings/Schema.php:305
+#: src/Settings/Schema.php:294
+#: src/Settings/Schema.php:307
 msgid "Dark"
 msgstr ""
 
-#: src/Settings/Schema.php:293
+#: src/Settings/Schema.php:295
 msgid "Auto (device)"
 msgstr ""
 
-#: src/Settings/Schema.php:294
-#: src/Settings/Schema.php:337
+#: src/Settings/Schema.php:296
+#: src/Settings/Schema.php:339
 msgid "Match theme"
 msgstr ""
 
-#: src/Settings/Schema.php:296
+#: src/Settings/Schema.php:298
 msgid "Colour mode"
 msgstr ""
 
-#: src/Settings/Schema.php:297
+#: src/Settings/Schema.php:299
 msgid "Light or dark on the booking page."
 msgstr ""
 
-#: src/Settings/Schema.php:303
+#: src/Settings/Schema.php:305
 msgid "Follow the device"
 msgstr ""
 
-#: src/Settings/Schema.php:307
+#: src/Settings/Schema.php:309
 msgid "Operator App colour mode"
 msgstr ""
 
-#: src/Settings/Schema.php:308
+#: src/Settings/Schema.php:310
 msgid "Light or dark on staff screens."
 msgstr ""
 
-#: src/Settings/Schema.php:314
+#: src/Settings/Schema.php:316
 msgid "Rounded"
 msgstr ""
 
-#: src/Settings/Schema.php:315
+#: src/Settings/Schema.php:317
 msgid "Pill"
 msgstr ""
 
-#: src/Settings/Schema.php:316
+#: src/Settings/Schema.php:318
 msgid "Square"
 msgstr ""
 
-#: src/Settings/Schema.php:319
+#: src/Settings/Schema.php:321
 msgid "Button shape"
 msgstr ""
 
-#: src/Settings/Schema.php:320
+#: src/Settings/Schema.php:322
 msgid "The corner radius of buttons and inputs."
 msgstr ""
 
-#: src/Settings/Schema.php:326
+#: src/Settings/Schema.php:328
 msgid "Bordered"
 msgstr ""
 
-#: src/Settings/Schema.php:327
+#: src/Settings/Schema.php:329
 msgid "Soft shadow"
 msgstr ""
 
-#: src/Settings/Schema.php:328
+#: src/Settings/Schema.php:330
 msgid "Flat"
 msgstr ""
 
-#: src/Settings/Schema.php:330
+#: src/Settings/Schema.php:332
 msgid "Cards"
 msgstr ""
 
-#: src/Settings/Schema.php:331
+#: src/Settings/Schema.php:333
 msgid "How service and appointment cards are drawn."
 msgstr ""
 
-#: src/Settings/Schema.php:338
+#: src/Settings/Schema.php:340
 msgid "Bundled fonts (Manrope and Inter)"
 msgstr ""
 
-#: src/Settings/Schema.php:339
+#: src/Settings/Schema.php:341
 msgid "System"
 msgstr ""
 
-#: src/Settings/Schema.php:341
+#: src/Settings/Schema.php:343
 msgid "Fonts on booking page"
 msgstr ""
 
-#: src/Settings/Schema.php:342
+#: src/Settings/Schema.php:344
 msgid "Manrope and Inter are bundled with the plugin; nothing loads from another site."
 msgstr ""
 
-#: src/Settings/Schema.php:348
+#: src/Settings/Schema.php:350
 msgid "Comfortable"
 msgstr ""
 
-#: src/Settings/Schema.php:349
+#: src/Settings/Schema.php:351
 msgid "Compact"
 msgstr ""
 
-#: src/Settings/Schema.php:351
+#: src/Settings/Schema.php:353
 msgid "Staff screen density"
 msgstr ""
 
-#: src/Settings/Schema.php:352
+#: src/Settings/Schema.php:354
 msgid "Compact fits more appointments on the Operator App."
 msgstr ""
 
-#: src/Settings/Schema.php:354
+#: src/Settings/Schema.php:356
 msgid "Logo"
 msgstr ""
 
-#: src/Settings/Schema.php:354
+#: src/Settings/Schema.php:356
 msgid "Shown at the top of the booking widget."
 msgstr ""
 
-#: src/Settings/Schema.php:355
+#: src/Settings/Schema.php:357
 msgid "Cover photo"
 msgstr ""
 
-#: src/Settings/Schema.php:355
+#: src/Settings/Schema.php:357
 msgid "A wide photo above the booking widget."
 msgstr ""
 
-#: src/Settings/Schema.php:356
+#: src/Settings/Schema.php:358
 msgid "Operator App icon"
 msgstr ""
 
-#: src/Settings/Schema.php:356
+#: src/Settings/Schema.php:358
 msgid "A square image, at least 512 pixels, for the home screen."
 msgstr ""
 
-#: src/Settings/Schema.php:357
+#: src/Settings/Schema.php:359
 msgid "Booking link preview image"
 msgstr ""
 
-#: src/Settings/Schema.php:357
+#: src/Settings/Schema.php:359
 msgid "Shown when the booking page is shared on Instagram, Google or messaging apps."
 msgstr ""
 
-#: src/Settings/Schema.php:360
+#: src/Settings/Schema.php:370
+msgid "Where those emails go. Your site's admin email until you change it."
+msgstr ""
+
+#: src/Settings/Schema.php:374
 msgid "Remove data on uninstall"
 msgstr ""
 
-#: src/Settings/Schema.php:360
+#: src/Settings/Schema.php:374
 msgid "Delete appointments, clients and staff tables when the plugin is deleted. Settings are always removed."
 msgstr ""
 
@@ -5374,8 +5436,8 @@ msgstr ""
 msgid "Nail bar"
 msgstr ""
 
-#: src/Setup/Steps/BookingPageStep.php:78
-#: src/Setup/Steps/BookingPageStep.php:93
+#: src/Setup/Steps/BookingPageStep.php:84
+#: src/Setup/Steps/BookingPageStep.php:102
 msgid "Book an appointment"
 msgstr ""
 

@@ -2,9 +2,9 @@
 Contributors: logicweft
 Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.7.1
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,7 +40,26 @@ Everything listed above is included, with nothing locked.
 
 == External services ==
 
-LogicWeft Salon does not send data from your site to any outside service, and it loads no remote scripts, styles or fonts.
+LogicWeft Salon loads no remote scripts, styles or fonts. It sends data to one outside service, LogicWeft, and only if you turn it on.
+
+= LogicWeft site registration (off unless you turn it on) =
+The setup wizard's last step, and LogicWeft Salon → Settings → Privacy, have two boxes, both unticked: "Register this site with LogicWeft" and "Email me about LogicWeft Salon (updates and setup help)". The second can only be ticked with the first. Nothing is sent while the first is unticked.
+
+When "Register this site with LogicWeft" is ticked, your site sends LogicWeft, by a POST from your server to https://account.logicweft.com/api/sites/v1/register:
+* a random site ID the plugin makes the first time you register (it never changes)
+* the plugin slug (logicweft-salon)
+* your site's address and name
+* your WooCommerce store country and your site's language
+* the LogicWeft Salon, WordPress, WooCommerce and PHP versions
+* whether you ticked "Email me about LogicWeft Salon", and only if you did, the email address you entered (your site's admin email unless you change it). LogicWeft emails that address a confirmation first, and nothing else until you confirm it.
+
+Nothing about your clients, customers, bookings, orders, staff or visitors is sent, and visitors' browsers never contact LogicWeft.
+
+It is sent when you tick the box (in the wizard or the Privacy settings), when you change the email box or address, and on the first admin page after the plugin is updated to a new version. The request runs in the background from your WordPress admin; there is no timer and no repeat sending. If it fails, it is tried again only at the next save or update.
+
+When you untick "Register this site with LogicWeft", or delete the plugin while the site is registered, your site sends the site ID and the plugin slug to https://account.logicweft.com/api/sites/v1/forget, and LogicWeft deletes the record and unsubscribes an address that came from it.
+* LogicWeft Terms: https://logicweft.com/terms
+* LogicWeft Privacy Policy: https://logicweft.com/privacy
 
 = Google Calendar (link only) =
 The booking confirmation page and the confirmation email show an "Add to Google Calendar" link. Nothing is sent when the page loads. Only when a client clicks the link, their browser opens calendar.google.com with the appointment's service name, time, salon name and address in the link, so Google can pre-fill a calendar event. The same page also offers a downloadable .ics file, which stays on your site.
@@ -101,6 +120,11 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.8.0 =
+* New: you can register your site with LogicWeft, so we know who uses LogicWeft Salon and can tell you about updates. It is off unless you turn it on: the setup wizard's last step and LogicWeft Salon → Settings → Privacy have two unticked boxes, "Register this site with LogicWeft" and "Email me about LogicWeft Salon (updates and setup help)". The readme's External services section lists exactly what is sent and when. Unticking the box, or deleting the plugin, deletes the record.
+* New: the suggested text for your privacy policy (Settings → Privacy → Policy Guide) describes the registration.
+* Settings exports and imports leave out the registration switches and address: consent is given on each site.
+
 = 1.7.1 =
 * Fix: opening an Operator App address that is not a screen (a typo, or an old bookmark) no longer says your role does not include it. The message now says the screen is not available: the address may be wrong, or the screen is not part of your role.
 
@@ -169,6 +193,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Adds an opt-in site registration with LogicWeft, off by default, in LogicWeft Salon → Settings → Privacy. Nothing is sent unless you turn it on. No database changes.
 
 = 1.7.1 =
 A clearer Operator App message for a wrong address. No database or settings changes.

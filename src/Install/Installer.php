@@ -14,6 +14,7 @@ use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Account\MyAccount;
 use LogicWeft\Salon\Admin\ActivationNotice;
 use LogicWeft\Salon\Booking\Booker;
+use LogicWeft\Salon\Registration\SiteRegistration;
 use LogicWeft\Salon\Settings\Settings;
 use LogicWeft\Salon\Setup\Setup;
 use LogicWeft\Salon\Staff\Role;
@@ -96,6 +97,8 @@ final class Installer {
 	 */
 	public static function uninstall(): void {
 		global $wpdb;
+		// A registered site asks LogicWeft to delete its record before its settings go (ADR-082).
+		SiteRegistration::uninstall();
 		if ( true === (bool) Settings::get( Settings::REMOVE_DATA_ON_UNINSTALL ) ) {
 			if ( function_exists( 'WC' ) && Setup::demo()->loaded() ) {
 				try {
