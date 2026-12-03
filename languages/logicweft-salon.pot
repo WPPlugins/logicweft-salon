@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.8.0\n"
+"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/logicweft-salon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-21T16:28:30+00:00\n"
+"POT-Creation-Date: 2026-12-03T14:54:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: logicweft-salon\n"
@@ -361,7 +361,7 @@ msgstr ""
 #: src/Admin/Menu.php:30
 #: src/Operator/App.php:578
 #: src/Operator/App.php:602
-#: src/Registration/SiteRegistration.php:149
+#: src/Registration/SiteRegistration.php:148
 msgid "LogicWeft Salon"
 msgstr ""
 
@@ -843,6 +843,34 @@ msgstr ""
 #: src/Admin/RegistrationFields.php:89
 #: src/Settings/Schema.php:369
 msgid "Email address"
+msgstr ""
+
+#. translators: %d: number of completed appointments, rounded down (10, 25, 50, 100, 250 or 500).
+#: src/Admin/ReviewPrompt.php:150
+#, php-format
+msgid "LogicWeft Salon has handled %d appointment for your salon."
+msgid_plural "LogicWeft Salon has handled %d appointments for your salon."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/ReviewPrompt.php:153
+msgid "If it's working for you, a review on WordPress.org helps other salons find it. It takes a minute."
+msgstr ""
+
+#: src/Admin/ReviewPrompt.php:154
+msgid "Leave a review"
+msgstr ""
+
+#: src/Admin/ReviewPrompt.php:155
+msgid "Maybe later"
+msgstr ""
+
+#: src/Admin/ReviewPrompt.php:156
+msgid "Don't ask again"
+msgstr ""
+
+#: src/Admin/ReviewPrompt.php:187
+msgid "You are not allowed to do this."
 msgstr ""
 
 #: src/Admin/ServicesListTable.php:49
@@ -1765,28 +1793,28 @@ msgid "Charcoal"
 msgstr ""
 
 #. translators: %s: new appointment start, UTC.
-#: src/Appointments/AppointmentRepository.php:527
+#: src/Appointments/AppointmentRepository.php:597
 #, php-format
 msgid "Appointment rescheduled to %s (UTC)."
 msgstr ""
 
 #. translators: 1: old appointment status, 2: new appointment status.
-#: src/Appointments/AppointmentRepository.php:613
+#: src/Appointments/AppointmentRepository.php:683
 #, php-format
 msgid "Appointment status changed from %1$s to %2$s."
 msgstr ""
 
-#: src/Appointments/AppointmentRepository.php:615
+#: src/Appointments/AppointmentRepository.php:685
 msgid "Cancelled by the client."
 msgstr ""
 
-#: src/Appointments/AppointmentRepository.php:615
+#: src/Appointments/AppointmentRepository.php:685
 msgid "Cancelled by the salon."
 msgstr ""
 
 #. translators: %s: why the salon declined or cancelled.
 #. translators: %s: an example of why a salon declined a booking.
-#: src/Appointments/AppointmentRepository.php:618
+#: src/Appointments/AppointmentRepository.php:688
 #: src/Notifications/Notifications.php:551
 #: src/Notifications/Notifications.php:782
 #, php-format
@@ -4588,20 +4616,20 @@ msgstr ""
 msgid "You could not be added. Try again or ask at reception."
 msgstr ""
 
-#: src/Registration/SiteRegistration.php:158
+#: src/Registration/SiteRegistration.php:157
 msgid "LogicWeft Salon sends nothing to LogicWeft unless an administrator turns on \"Register this site with LogicWeft\", in the setup wizard or in LogicWeft Salon → Settings → Privacy. It is off by default."
 msgstr ""
 
-#: src/Registration/SiteRegistration.php:159
+#: src/Registration/SiteRegistration.php:158
 msgid "When it is on, this site sends LogicWeft (account.logicweft.com) a random site ID made by the plugin, the site's address and name, the WooCommerce store country, the site language, and the LogicWeft Salon, WordPress, WooCommerce and PHP versions. It sends them when the setting is saved and after the plugin is updated. If the administrator also ticks \"Email me about LogicWeft Salon (updates and setup help)\", the email address they enter is sent too, and LogicWeft emails it a confirmation before anything else. Nothing about your customers, bookings, orders, staff or visitors is sent."
 msgstr ""
 
-#: src/Registration/SiteRegistration.php:160
+#: src/Registration/SiteRegistration.php:159
 msgid "Turning the setting off, or deleting the plugin, asks LogicWeft to delete the record."
 msgstr ""
 
 #. translators: 1: terms URL, 2: privacy policy URL.
-#: src/Registration/SiteRegistration.php:168
+#: src/Registration/SiteRegistration.php:167
 #, php-format
 msgid "LogicWeft's terms: %1$s. LogicWeft's privacy policy: %2$s."
 msgstr ""

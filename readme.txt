@@ -4,7 +4,7 @@ Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.9.0 =
+* New: a one-time, easy-to-dismiss request for a WordPress.org review after 10 completed appointments (finished, paid or closed) and at least 14 days of use. It shows only on LogicWeft Salon's own screens, only to users who can manage WooCommerce, and never while the demo is loaded; the setup wizard's demo appointments never count. "Maybe later" hides it for 30 days and "Don't ask again" hides it for good. Nothing is sent anywhere, and deleting the plugin removes its two settings.
+
 = 1.8.0 =
 * New: you can register your site with LogicWeft, so we know who uses LogicWeft Salon and can tell you about updates. It is off unless you turn it on: the setup wizard's last step and LogicWeft Salon → Settings → Privacy have two unticked boxes, "Register this site with LogicWeft" and "Email me about LogicWeft Salon (updates and setup help)". The readme's External services section lists exactly what is sent and when. Unticking the box, or deleting the plugin, deletes the record.
 * New: the suggested text for your privacy policy (Settings → Privacy → Policy Guide) describes the registration.
@@ -193,6 +196,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Adds a one-time, easy-to-dismiss request for a WordPress.org review after 10 completed appointments, shown only on LogicWeft Salon's own screens. No database changes.
 
 = 1.8.0 =
 Adds an opt-in site registration with LogicWeft, off by default, in LogicWeft Salon → Settings → Privacy. Nothing is sent unless you turn it on. No database changes.

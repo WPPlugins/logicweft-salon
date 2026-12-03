@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de
+class ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -34,6 +34,7 @@ class ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de
         'LogicWeft\\Salon\\Admin\\ProductPanels' => __DIR__ . '/../..' . '/src/Admin/ProductPanels.php',
         'LogicWeft\\Salon\\Admin\\QrScreen' => __DIR__ . '/../..' . '/src/Admin/QrScreen.php',
         'LogicWeft\\Salon\\Admin\\RegistrationFields' => __DIR__ . '/../..' . '/src/Admin/RegistrationFields.php',
+        'LogicWeft\\Salon\\Admin\\ReviewPrompt' => __DIR__ . '/../..' . '/src/Admin/ReviewPrompt.php',
         'LogicWeft\\Salon\\Admin\\ServicesListTable' => __DIR__ . '/../..' . '/src/Admin/ServicesListTable.php',
         'LogicWeft\\Salon\\Admin\\ServicesScreen' => __DIR__ . '/../..' . '/src/Admin/ServicesScreen.php',
         'LogicWeft\\Salon\\Admin\\SettingsPage' => __DIR__ . '/../..' . '/src/Admin/SettingsPage.php',
@@ -231,9 +232,9 @@ class ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitd0c57c1734a0df04ad85e92f0b5802de::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$classMap;
 
         }, null, ClassLoader::class);
     }

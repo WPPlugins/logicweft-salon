@@ -18,6 +18,7 @@ use Throwable;
 use WC_Order;
 use WC_Product;
 use LogicWeft\Salon\Storage\SlotCacheStore;
+use LogicWeft\Salon\Vendor\WcOpsCore\Demo\DemoFlag;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own tables; this class is their only reader and writer.
 
@@ -31,6 +32,11 @@ final class AppointmentRepository {
 	 * Stored UTC datetime format.
 	 */
 	private const DATETIME = 'Y-m-d H:i:s';
+
+	/**
+	 * Orders checked at a time by count_completed().
+	 */
+	private const COUNT_BATCH = 200;
 
 	/**
 	 * Full table name.
@@ -283,6 +289,70 @@ final class AppointmentRepository {
 		global $wpdb;
 		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT order_id FROM %i WHERE client_id = %d AND order_id > 0 ORDER BY order_id DESC', self::table( 'appointments' ), $client_id ) );
 		return array_map( 'intval', is_array( $ids ) ? $ids : array() );
+	}
+
+	/**
+	 * How many appointments were completed (`finished`, `paid` or `closed`), for the review request (ADR-083): not
+	 * those whose order is trashed or deleted, nor, given the demo flag, the demo's. Counts no further than `$cap`.
+	 * Orders are checked through wc_get_orders() a batch at a time, so HPOS and posts storage both work.
+	 *
+	 * @param int           $cap  Most to count.
+	 * @param DemoFlag|null $demo The demo flag: orders that carry it are left out.
+	 */
+	public function count_completed( int $cap, ?DemoFlag $demo = null ): int {
+		global $wpdb;
+		$count = 0;
+		$after = 0;
+		while ( $count < $cap ) {
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT order_id, COUNT(*) AS completed FROM %i WHERE status IN (%s, %s, %s) AND order_id > %d GROUP BY order_id ORDER BY order_id LIMIT %d',
+					self::table( 'appointments' ),
+					StatusMachine::FINISHED,
+					StatusMachine::PAID,
+					StatusMachine::CLOSED,
+					$after,
+					self::COUNT_BATCH
+				),
+				ARRAY_A
+			);
+			$batch = array();
+			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+				$batch[ (int) $row['order_id'] ] = (int) $row['completed'];
+			}
+			if ( array() === $batch ) {
+				break;
+			}
+			// The statuses WooCommerce lists leave out the trash; a deleted order is not found.
+			$query = array(
+				'type'    => 'shop_order',
+				'include' => array_keys( $batch ),
+				'status'  => array_keys( wc_get_order_statuses() ),
+				'limit'   => -1,
+			);
+			if ( null === $demo ) {
+				/**
+				 * Ids, as asked for.
+				 *
+				 * @var int[] $live
+				 */
+				$live = wc_get_orders( $query + array( 'return' => 'ids' ) );
+				foreach ( array_map( 'intval', $live ) as $id ) {
+					$count += $batch[ $id ] ?? 0;
+				}
+			} else {
+				// The flag is order meta: read through CRUD, the batch's orders loaded together.
+				$orders = wc_get_orders( $query + array( 'return' => 'objects' ) );
+				foreach ( is_array( $orders ) ? $orders : array() as $order ) {
+					$count += $demo->is_object( $order ) ? 0 : ( $batch[ $order->get_id() ] ?? 0 );
+				}
+			}
+			if ( count( $batch ) < self::COUNT_BATCH ) {
+				break;
+			}
+			$after = (int) array_key_last( $batch );
+		}
+		return min( $count, max( 0, $cap ) );
 	}
 
 	/**

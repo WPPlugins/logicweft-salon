@@ -13,6 +13,7 @@ use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Account\MyAccount;
 use LogicWeft\Salon\Admin\ActivationNotice;
+use LogicWeft\Salon\Admin\ReviewPrompt;
 use LogicWeft\Salon\Booking\Booker;
 use LogicWeft\Salon\Registration\SiteRegistration;
 use LogicWeft\Salon\Settings\Settings;
@@ -40,6 +41,8 @@ final class Installer {
 		'logicweft_salon_setup_complete',
 		SlotCacheStore::VERSION_OPTION,
 		Booker::OPTION_LAST_ANYONE,
+		ReviewPrompt::OPTION,
+		ReviewPrompt::FIRST_SEEN,
 	);
 
 	/**

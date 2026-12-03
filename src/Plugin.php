@@ -21,6 +21,7 @@ use LogicWeft\Salon\Admin\SetupPage;
 use LogicWeft\Salon\Admin\QrScreen;
 use LogicWeft\Salon\Admin\ProductPanels;
 use LogicWeft\Salon\Admin\ProPage;
+use LogicWeft\Salon\Admin\ReviewPrompt;
 use LogicWeft\Salon\Admin\ImportScreen;
 use LogicWeft\Salon\Admin\ServicesScreen;
 use LogicWeft\Salon\Admin\StaffScreen;
@@ -84,6 +85,7 @@ final class Plugin {
 			SetupPage::register();
 			QrScreen::register();
 			ProPage::register();
+			ReviewPrompt::register();
 		}
 
 		/**

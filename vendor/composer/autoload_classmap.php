@@ -19,6 +19,7 @@ return array(
     'LogicWeft\\Salon\\Admin\\ProductPanels' => $baseDir . '/src/Admin/ProductPanels.php',
     'LogicWeft\\Salon\\Admin\\QrScreen' => $baseDir . '/src/Admin/QrScreen.php',
     'LogicWeft\\Salon\\Admin\\RegistrationFields' => $baseDir . '/src/Admin/RegistrationFields.php',
+    'LogicWeft\\Salon\\Admin\\ReviewPrompt' => $baseDir . '/src/Admin/ReviewPrompt.php',
     'LogicWeft\\Salon\\Admin\\ServicesListTable' => $baseDir . '/src/Admin/ServicesListTable.php',
     'LogicWeft\\Salon\\Admin\\ServicesScreen' => $baseDir . '/src/Admin/ServicesScreen.php',
     'LogicWeft\\Salon\\Admin\\SettingsPage' => $baseDir . '/src/Admin/SettingsPage.php',
