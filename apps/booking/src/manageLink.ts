@@ -1,5 +1,6 @@
 import type { Booked } from './book';
 import type { BasketLine } from './menu';
+import { endpoint } from './rest';
 
 /** `GET logicweft-salon/v1/public/appointment` (ManageController, ADR-028): the booking behind a signed link. */
 export interface ManageView extends Omit<Booked, 'payment' | 'payUrl'> {
@@ -94,7 +95,7 @@ async function answer(response: Response): Promise<ManageView> {
 }
 
 export async function fetchManage(restRoot: string, key: ManageKey, signal?: AbortSignal): Promise<ManageView> {
-  const url = new URL('public/appointment', restRoot);
+  const url = endpoint(restRoot, 'public/appointment');
   url.searchParams.set('order', String(key.order));
   url.searchParams.set('token', key.token);
   return answer(await fetch(url, { signal, credentials: 'same-origin' }));
@@ -108,7 +109,7 @@ export async function change(
   action: 'cancel' | 'reschedule',
   extra: { start?: string; staff?: number; acceptFee?: boolean } = {},
 ): Promise<ManageView> {
-  const response = await fetch(new URL(`public/appointment/${action}`, restRoot), {
+  const response = await fetch(endpoint(restRoot, `public/appointment/${action}`), {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },

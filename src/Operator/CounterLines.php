@@ -82,8 +82,9 @@ final class CounterLines {
 	 * @param Appointment $appointment The ticket's appointment.
 	 * @param int         $item_id     The line.
 	 * @param int         $quantity    How many now.
+	 * @return true|WP_Error
 	 */
-	public function quantity( Appointment $appointment, int $item_id, int $quantity ): true|WP_Error {
+	public function quantity( Appointment $appointment, int $item_id, int $quantity ): bool|WP_Error {
 		$order = $this->open_order( $appointment );
 		$item  = $order instanceof WP_Error ? $order : $this->counter_line( $order, $item_id );
 		if ( $item instanceof WP_Error ) {
@@ -107,8 +108,9 @@ final class CounterLines {
 	 *
 	 * @param Appointment $appointment The ticket's appointment.
 	 * @param int         $item_id     The line.
+	 * @return true|WP_Error
 	 */
-	public function remove( Appointment $appointment, int $item_id ): true|WP_Error {
+	public function remove( Appointment $appointment, int $item_id ): bool|WP_Error {
 		$order = $this->open_order( $appointment );
 		$item  = $order instanceof WP_Error ? $order : $this->counter_line( $order, $item_id );
 		if ( $item instanceof WP_Error ) {
@@ -127,8 +129,9 @@ final class CounterLines {
 	 *
 	 * @param Appointment $appointment The ticket's appointment.
 	 * @param string      $code        The coupon's code.
+	 * @return true|WP_Error
 	 */
-	public function apply_coupon( Appointment $appointment, string $code ): true|WP_Error {
+	public function apply_coupon( Appointment $appointment, string $code ): bool|WP_Error {
 		$order = $this->open_order( $appointment );
 		if ( $order instanceof WP_Error ) {
 			return $order;
@@ -164,8 +167,9 @@ final class CounterLines {
 	 *
 	 * @param Appointment $appointment The ticket's appointment.
 	 * @param string      $code        The coupon's code.
+	 * @return true|WP_Error
 	 */
-	public function remove_coupon( Appointment $appointment, string $code ): true|WP_Error {
+	public function remove_coupon( Appointment $appointment, string $code ): bool|WP_Error {
 		$order = $this->open_order( $appointment );
 		if ( $order instanceof WP_Error ) {
 			return $order;

@@ -1,3 +1,5 @@
+import { endpoint } from './rest';
+
 /** `GET logicweft-salon/v1/public/services` (ServiceMenu, ADR-017). Money is a decimal string. */
 export interface Currency {
   code: string;
@@ -55,7 +57,7 @@ export interface BasketLine {
 }
 
 export async function fetchMenu(restRoot: string, category: string, signal?: AbortSignal): Promise<Menu> {
-  const url = new URL('public/services', restRoot);
+  const url = endpoint(restRoot, 'public/services');
   if (category) url.searchParams.set('category', category);
   const response = await fetch(url, { signal, credentials: 'same-origin' });
   if (!response.ok) throw new Error(`Menu ${response.status}`);

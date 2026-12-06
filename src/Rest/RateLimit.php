@@ -35,8 +35,9 @@ final class RateLimit {
 	 * Counts one request; true while within the budget, else a 429 error.
 	 *
 	 * @param string $client Client address.
+	 * @return true|WP_Error
 	 */
-	public function hit( string $client ): true|WP_Error {
+	public function hit( string $client ): bool|WP_Error {
 		if ( $this->limit < 1 ) {
 			return true;
 		}

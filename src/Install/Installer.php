@@ -13,6 +13,7 @@ use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Clients\ClientRepository;
 use LogicWeft\Salon\Account\MyAccount;
 use LogicWeft\Salon\Admin\ActivationNotice;
+use LogicWeft\Salon\Admin\ActivationRedirect;
 use LogicWeft\Salon\Admin\ReviewPrompt;
 use LogicWeft\Salon\Booking\Booker;
 use LogicWeft\Salon\Registration\SiteRegistration;
@@ -51,11 +52,16 @@ final class Installer {
 	public const MESSAGE_GROUP = 'logicweft-salon-messages';
 
 	/**
-	 * Activation hook: tables, then the one notice.
+	 * Activation hook: tables, then the one notice, the flag that opens the setup wizard once, and the start of the
+	 * review request's 14 days (ADR-084; add_option keeps an earlier start).
+	 *
+	 * @param bool $network_wide Whether the plugin is activated for a whole network.
 	 */
-	public static function activate(): void {
+	public static function activate( bool $network_wide = false ): void {
 		self::install();
 		ActivationNotice::queue();
+		ActivationRedirect::queue( $network_wide );
+		add_option( ReviewPrompt::FIRST_SEEN, time(), '', false );
 	}
 
 	/**

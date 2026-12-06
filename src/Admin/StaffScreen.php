@@ -21,6 +21,7 @@ use LogicWeft\Salon\Scheduling\Interval;
 use LogicWeft\Salon\Scheduling\LeaveRow;
 use LogicWeft\Salon\Settings\Settings;
 use LogicWeft\Salon\Settings\StaffSettings;
+use LogicWeft\Salon\Setup\Bookability;
 use LogicWeft\Salon\Staff\Role;
 use LogicWeft\Salon\Staff\Skill;
 use LogicWeft\Salon\Staff\StaffProfile;
@@ -91,6 +92,7 @@ final class StaffScreen {
 		}
 		$assets = new Assets( 'logicweft_salon', LOGICWEFT_SALON_VERSION, new ViteManifest( plugin_dir_path( LOGICWEFT_SALON_FILE ) . 'assets/', plugin_dir_url( LOGICWEFT_SALON_FILE ) . 'assets/' ) );
 		AdminStyle::rows();
+		BookingChecks::enqueue();
 		$assets->inline_style( 'staff', '.lws-admin .widefat input[type=number]{width:6em}.lws-admin .lws-photo img{max-width:64px;height:auto}.lws-admin .lws-inline{display:inline}' );
 		wp_enqueue_media();
 		wp_register_script( self::SCRIPT, false, array( 'media-editor' ), LOGICWEFT_SALON_VERSION, true );
@@ -487,8 +489,9 @@ final class StaffScreen {
 	 */
 	private static function render_list( StaffRepository $repository ): void {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-		$all  = $repository->all();
-		$rows = array();
+		$all     = $repository->all();
+		$reasons = Bookability::staff( $repository );
+		$rows    = array();
 		foreach ( $all as $staff ) {
 			$rows[] = array(
 				'name'     => $staff->display_name,
@@ -496,12 +499,16 @@ final class StaffScreen {
 				'level'    => self::level_label( $staff->level ),
 				'services' => count( $staff->skills ),
 				'bookable' => $staff->online_bookable,
+				// Why clients find no times with them, or '' (ADR-084).
+				'online'   => $reasons[ $staff->id ] ?? '',
 				'status'   => StaffProfile::ACTIVE === $staff->status ? __( 'Active', 'logicweft-salon' ) : __( 'Inactive', 'logicweft-salon' ),
 			);
 		}
 		$table = new StaffListTable( $rows, ListQuery::verified( StaffListTable::PLURAL, StaffListTable::SORTABLE ) );
 		$table->prepare_items();
 		echo '<h1>' . esc_html__( 'Staff', 'logicweft-salon' ) . '</h1>';
+		// What still stands between a client and a booking, if anything (ADR-084).
+		BookingChecks::render();
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '">';
 		$table->search_box( __( 'Search staff', 'logicweft-salon' ), 'logicweft-salon-staff' );
 		$table->display();

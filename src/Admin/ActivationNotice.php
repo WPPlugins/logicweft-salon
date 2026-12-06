@@ -58,7 +58,9 @@ final class ActivationNotice {
 		}
 		wp_admin_notice(
 			esc_html__( 'LogicWeft Salon is active. Set up your salon: hours, staff, services and a booking page, in about 10 minutes.', 'logicweft-salon' )
-				. ' <a class="button button-primary" href="' . esc_url( SetupPage::url() ) . '">' . esc_html__( 'Set up your salon', 'logicweft-salon' ) . '</a>',
+				. ' <a class="button button-primary" href="' . esc_url( SetupPage::url() ) . '">' . esc_html__( 'Set up your salon', 'logicweft-salon' ) . '</a>'
+				// The demo is a choice from the start (ADR-084): the link opens the wizard's demo step, which loads nothing by itself.
+				. ( Setup::demo()->loaded() ? '' : ' <a href="' . esc_url( SetupPage::url( 'demo' ) ) . '">' . esc_html__( 'Or look around with a demo salon first', 'logicweft-salon' ) . '</a>' ),
 			array(
 				'type'           => 'info',
 				'dismissible'    => true,

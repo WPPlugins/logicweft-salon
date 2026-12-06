@@ -122,7 +122,7 @@ final class ManageController {
 	 * @param WP_REST_Request $request Request.
 	 * @return true|WP_Error
 	 */
-	public static function can_read( WP_REST_Request $request ): true|WP_Error {
+	public static function can_read( WP_REST_Request $request ): bool|WP_Error {
 		$limit   = new RateLimit( 'manage', (int) Settings::get( Settings::BOOKING_MENU_RATE_LIMIT ) );
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$hit     = $limit->hit( RateLimit::client( $address ) );
@@ -140,7 +140,7 @@ final class ManageController {
 	 * @param WP_REST_Request $request Request.
 	 * @return true|WP_Error
 	 */
-	public static function can_change( WP_REST_Request $request ): true|WP_Error {
+	public static function can_change( WP_REST_Request $request ): bool|WP_Error {
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
 			return new WP_Error( 'rest_cookie_invalid_nonce', __( 'This page has expired. Reload it and try again.', 'logicweft-salon' ), array( 'status' => 403 ) );

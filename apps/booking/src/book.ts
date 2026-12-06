@@ -63,8 +63,15 @@ export function fieldOf(code: string): keyof Guest | null {
 }
 
 /**
+ * The Store API's refusals of its own nonce: missing, or no longer valid because a page cache served the page after
+ * the nonce printed into it had expired.
+ */
+const NONCE_REFUSALS = ['woocommerce_rest_missing_nonce', 'woocommerce_rest_invalid_nonce'];
+
+/**
  * Books through the Store API (`POST cart/extensions`, namespace `logicweft-salon`) with its nonce, so nothing reaches the
- * server without one (CLAUDE.md).
+ * server without one (CLAUDE.md). When the Store API refuses the nonce, its answer carries a fresh one in the `Nonce`
+ * header: the booking is sent once more with that, so a guest on a cached page can still book.
  */
 export async function book(
   storeApi: string,
@@ -76,33 +83,41 @@ export async function book(
   locale = '',
   options: Options = {},
 ): Promise<Booked> {
-  const response = await fetch(`${storeApi}cart/extensions`, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', Nonce: nonce },
-    body: JSON.stringify({
-      namespace: 'logicweft-salon',
-      data: {
-        basket: basket.map((line) => ({ service: line.service, variant: line.variant, addons: line.addons })),
-        staff,
-        start,
-        name: guest.name.trim(),
-        phone: guest.phone.trim(),
-        email: guest.email.trim(),
-        notes: guest.notes.trim(),
-        policy: guest.policy,
-        payment: guest.payment,
-        // The manage link comes back to this page (ADR-028); the server keeps it only when it is on the site.
-        page: window.location.href.split('#')[0],
-        // Answers and emails in the page's language (ADR-046).
-        locale,
-        // An add-on's choices, sanitized by the schema it declared (ADR-070).
-        ...(Object.keys(options).length > 0 ? { options } : {}),
-      },
-    }),
+  const payload = JSON.stringify({
+    namespace: 'logicweft-salon',
+    data: {
+      basket: basket.map((line) => ({ service: line.service, variant: line.variant, addons: line.addons })),
+      staff,
+      start,
+      name: guest.name.trim(),
+      phone: guest.phone.trim(),
+      email: guest.email.trim(),
+      notes: guest.notes.trim(),
+      policy: guest.policy,
+      payment: guest.payment,
+      // The manage link comes back to this page (ADR-028); the server keeps it only when it is on the site.
+      page: window.location.href.split('#')[0],
+      // Answers and emails in the page's language (ADR-046).
+      locale,
+      // An add-on's choices, sanitized by the schema it declared (ADR-070).
+      ...(Object.keys(options).length > 0 ? { options } : {}),
+    },
   });
-  const body: unknown = await response.json().catch(() => null);
-  const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  const send = async (value: string): Promise<{ response: Response; record: Record<string, unknown> }> => {
+    const response = await fetch(`${storeApi}cart/extensions`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Nonce: value },
+      body: payload,
+    });
+    const body: unknown = await response.json().catch(() => null);
+    return { response, record: body && typeof body === 'object' ? (body as Record<string, unknown>) : {} };
+  };
+  let { response, record } = await send(nonce);
+  if (!response.ok && typeof record.code === 'string' && NONCE_REFUSALS.includes(record.code)) {
+    const fresh = response.headers.get('Nonce');
+    if (fresh && fresh !== nonce) ({ response, record } = await send(fresh));
+  }
   if (!response.ok) {
     throw new BookingError(
       typeof record.code === 'string' ? record.code : 'logicweft_salon_not_saved',

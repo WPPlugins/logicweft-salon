@@ -13,6 +13,9 @@ use LogicWeft\Salon\Clients\ClientPrivacy;
 use LogicWeft\Salon\Registration\SiteRegistration;
 use LogicWeft\Salon\Clients\ClientStats;
 use LogicWeft\Salon\Admin\ActivationNotice;
+use LogicWeft\Salon\Admin\ActivationRedirect;
+use LogicWeft\Salon\Admin\Help;
+use LogicWeft\Salon\Admin\OperatorAppLink;
 use LogicWeft\Salon\Admin\AppearancePage;
 use LogicWeft\Salon\Appearance\AppearanceStyle;
 use LogicWeft\Salon\Admin\LocationPage;
@@ -75,6 +78,7 @@ final class Plugin {
 		SiteRegistration::register();
 		if ( is_admin() ) {
 			ActivationNotice::register();
+			ActivationRedirect::register();
 			ProductPanels::register();
 			StaffScreen::register();
 			ServicesScreen::register();
@@ -83,6 +87,8 @@ final class Plugin {
 			SettingsPage::register();
 			AppearancePage::register();
 			SetupPage::register();
+			OperatorAppLink::register();
+			Help::register();
 			QrScreen::register();
 			ProPage::register();
 			ReviewPrompt::register();

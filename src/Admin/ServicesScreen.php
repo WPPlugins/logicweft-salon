@@ -11,6 +11,7 @@ namespace LogicWeft\Salon\Admin;
 
 use LogicWeft\Salon\Products\ProductTypes;
 use LogicWeft\Salon\Products\ServiceProduct;
+use LogicWeft\Salon\Setup\Bookability;
 use LogicWeft\Salon\Staff\Role;
 use LogicWeft\Salon\Staff\StaffRepository;
 use WC_Product;
@@ -52,6 +53,7 @@ final class ServicesScreen {
 	public static function enqueue( string $hook ): void {
 		if ( str_ends_with( $hook, '_page_' . self::SLUG ) ) {
 			AdminStyle::rows();
+			BookingChecks::enqueue();
 		}
 	}
 
@@ -103,8 +105,10 @@ final class ServicesScreen {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function rows(): array {
-		$staff = array();
-		foreach ( ( new StaffRepository() )->all() as $profile ) {
+		$staff      = array();
+		$repository = new StaffRepository();
+		$doers      = Bookability::doers( $repository );
+		foreach ( $repository->all() as $profile ) {
 			foreach ( $profile->skills as $skill ) {
 				$staff[ $skill->service_id ] = ( $staff[ $skill->service_id ] ?? 0 ) + 1;
 			}
@@ -133,6 +137,8 @@ final class ServicesScreen {
 				'price'    => (string) $product->get_regular_price(),
 				'staff'    => $staff[ $product->get_id() ] ?? 0,
 				'bookable' => $product->get_online_bookable(),
+				// Why clients cannot book it online, or '' (ADR-084).
+				'online'   => Bookability::of_service( $product, $doers[ $product->get_id() ] ?? 0 ),
 				'status'   => $statuses[ $product->get_status() ] ?? $product->get_status(),
 			);
 		}
@@ -169,6 +175,8 @@ final class ServicesScreen {
 				)
 			);
 		}
+		// What still stands between a client and a booking, if anything (ADR-084).
+		BookingChecks::render();
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '">';
 		$table->search_box( __( 'Search services', 'logicweft-salon' ), 'logicweft-salon-services' );
 		$table->display();

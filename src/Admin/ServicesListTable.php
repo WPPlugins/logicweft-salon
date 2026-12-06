@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Admin;
 
+use LogicWeft\Salon\Setup\Bookability;
 use WP_List_Table;
 
 /**
@@ -124,6 +125,22 @@ final class ServicesListTable extends WP_List_Table {
 	}
 
 	/**
+	 * Bookable online: yes, no, or why clients cannot book it although it is switched on, with the link that fixes
+	 * it (ADR-084). A service without a price is left out of the booking page; one nobody does shows no times.
+	 *
+	 * @param array<string, mixed> $item Row.
+	 */
+	private static function bookable( array $item ): string {
+		$reason = (string) ( $item['online'] ?? '' );
+		$label  = Bookability::label( $reason );
+		if ( '' === $label ) {
+			return esc_html( $item['bookable'] ? __( 'Yes', 'logicweft-salon' ) : __( 'No', 'logicweft-salon' ) );
+		}
+		$url = Bookability::NO_STAFF === $reason ? admin_url( 'admin.php?page=' . StaffScreen::SLUG ) : get_edit_post_link( (int) $item['id'], 'raw' );
+		return '<strong>' . esc_html( $label ) . '</strong>' . ( is_string( $url ) && '' !== $url ? '<br><a href="' . esc_url( $url ) . '">' . esc_html( Bookability::fix( $reason ) ) . '</a>' : '' );
+	}
+
+	/**
 	 * The other columns.
 	 *
 	 * @param array<string, mixed> $item        Row.
@@ -135,7 +152,7 @@ final class ServicesListTable extends WP_List_Table {
 			'duration' => esc_html( sprintf( __( '%s min', 'logicweft-salon' ), number_format_i18n( (int) $item['duration'] ) ) ),
 			'price'    => '' === $item['price'] ? '&mdash;' : wp_kses_post( wc_price( (float) $item['price'] ) ),
 			'staff'    => esc_html( number_format_i18n( (int) $item['staff'] ) ),
-			'bookable' => esc_html( $item['bookable'] ? __( 'Yes', 'logicweft-salon' ) : __( 'No', 'logicweft-salon' ) ),
+			'bookable' => self::bookable( $item ),
 			'category', 'status' => '' === $item[ $column_name ] ? '&mdash;' : esc_html( (string) $item[ $column_name ] ),
 			default    => '',
 		};

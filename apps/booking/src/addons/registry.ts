@@ -2,6 +2,7 @@ import * as React from 'react';
 import * as components from '@logicweft/wc-ops-core-ui/components';
 import type { ComponentType } from 'react';
 import { format, type PageConfig } from '../config';
+import { endpoint } from '../rest';
 
 /**
  * Add-on UI in the booking widget (ADR-070 §7), as the Operator App has (ADR-065): named slots in Free's steps that
@@ -116,7 +117,7 @@ export function installApi(page: Pick<PageConfig, 'restRoot' | 'restNonce' | 'si
       const headers: Record<string, string> = { Accept: 'application/json' };
       if (init?.body !== undefined) headers['Content-Type'] = 'application/json';
       if (page.signedIn && page.restNonce) headers['X-WP-Nonce'] = page.restNonce;
-      const response = await fetch(new URL(path.replace(/^\//, ''), root), {
+      const response = await fetch(endpoint(root, path), {
         method: init?.method ?? 'GET',
         credentials: 'same-origin',
         headers,

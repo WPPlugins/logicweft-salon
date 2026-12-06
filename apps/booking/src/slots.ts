@@ -1,5 +1,6 @@
 import type { Options } from './addons/registry';
 import type { BasketLine } from './menu';
+import { endpoint } from './rest';
 
 /** `GET logicweft-salon/v1/public/slots` (SlotFinder, ADR-019). Times are UTC ISO 8601; `timezone` is the location's. */
 export interface Stylist {
@@ -42,7 +43,7 @@ export async function fetchSlots(
   signal?: AbortSignal,
   options: Options = {},
 ): Promise<Slots> {
-  const url = new URL('public/slots', restRoot);
+  const url = endpoint(restRoot, 'public/slots');
   url.searchParams.set('basket', JSON.stringify(basket));
   url.searchParams.set('staff', String(staff));
   if (date) url.searchParams.set('date', date);

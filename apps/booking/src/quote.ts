@@ -1,5 +1,6 @@
 import type { Options } from './addons/registry';
 import type { BasketLine } from './menu';
+import { endpoint } from './rest';
 
 /** One way to pay (`Payment::options()`): what is paid now and what is left, with plain-text notes. */
 export interface PayOption {
@@ -37,7 +38,7 @@ export async function fetchQuote(
   restNonce = '',
   options: Options = {},
 ): Promise<Quote> {
-  const url = new URL('public/quote', restRoot);
+  const url = endpoint(restRoot, 'public/quote');
   url.searchParams.set('basket', JSON.stringify(basket.map((line) => ({ service: line.service, variant: line.variant, addons: line.addons }))));
   url.searchParams.set('staff', String(staff));
   url.searchParams.set('start', start);

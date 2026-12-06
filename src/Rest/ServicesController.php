@@ -75,7 +75,7 @@ final class ServicesController {
 	 *
 	 * @return true|WP_Error
 	 */
-	public static function rate_limit(): true|WP_Error {
+	public static function rate_limit(): bool|WP_Error {
 		$limit   = new RateLimit( 'menu', (int) Settings::get( Settings::BOOKING_MENU_RATE_LIMIT ) );
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		return $limit->hit( RateLimit::client( $address ) );

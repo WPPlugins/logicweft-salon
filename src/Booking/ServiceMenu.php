@@ -98,6 +98,25 @@ final class ServiceMenu {
 	}
 
 	/**
+	 * Whether a service has a price a client could pay: its own, or a purchasable variant's. One without is left out
+	 * of the menu (service()); the Services screen and the first-run checks say so (ADR-084).
+	 *
+	 * @param ServiceProduct $product Service.
+	 */
+	public static function priced( ServiceProduct $product ): bool {
+		if ( '' !== (string) $product->get_price() ) {
+			return true;
+		}
+		foreach ( $product->get_visible_children() as $child_id ) {
+			$variation = wc_get_product( $child_id );
+			if ( $variation instanceof WC_Product_Variation && $variation->is_purchasable() && '' !== (string) $variation->get_price() ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * One service row; null when it cannot be booked (no price).
 	 *
 	 * @param ServiceProduct      $product Service.

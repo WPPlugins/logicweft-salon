@@ -14,9 +14,11 @@ use LogicWeft\Salon\Setup\Setup;
 use LogicWeft\Salon\Vendor\WcOpsCore\Input\Input;
 
 /**
- * Asks once for a review, after 10 completed appointments and 14 days, on LogicWeft Salon's own screens only, as
+ * Asks once for a review, after 10 handled appointments and 14 days, on LogicWeft Salon's own screens only, as
  * Plattivo does (its ADR-118). One answer per site: "Leave a review" and "Don't ask again" end it, "Maybe later"
- * waits 30 days. A plain notice with links to admin-post.php, so it needs no script.
+ * waits 30 days. A plain notice with links to admin-post.php, so it needs no script. ADR-084 made it reachable: an
+ * appointment counts once its end time has passed (unless it was cancelled or missed), and the 14 days start at
+ * activation.
  */
 final class ReviewPrompt {
 
@@ -222,7 +224,8 @@ final class ReviewPrompt {
 	}
 
 	/**
-	 * When LogicWeft Salon first ran here; stored the first time it's asked.
+	 * When LogicWeft Salon first ran here: stored on activation (Installer::activate()), or, on a site that had the
+	 * plugin before that, the first time it's asked.
 	 *
 	 * @param int $now Unix time.
 	 */
@@ -236,7 +239,8 @@ final class ReviewPrompt {
 	}
 
 	/**
-	 * Completed appointments, cached for 12 hours; any order still carrying the demo flag is left out.
+	 * Handled appointments (AppointmentRepository::count_completed()), cached for 12 hours; any order still carrying
+	 * the demo flag is left out.
 	 */
 	private static function completed(): int {
 		$cached = get_transient( self::COUNT );

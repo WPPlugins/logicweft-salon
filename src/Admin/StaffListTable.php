@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Admin;
 
+use LogicWeft\Salon\Setup\Bookability;
 use WP_List_Table;
 
 /**
@@ -95,6 +96,21 @@ final class StaffListTable extends WP_List_Table {
 	}
 
 	/**
+	 * Bookable online: yes, no, or why clients find no times with this person although they are switched on, with a
+	 * link to their profile (ADR-084).
+	 *
+	 * @param array<string, mixed> $item Row.
+	 */
+	private static function bookable( array $item ): string {
+		$reason = (string) ( $item['online'] ?? '' );
+		$label  = Bookability::label( $reason );
+		if ( '' === $label ) {
+			return esc_html( $item['bookable'] ? __( 'Yes', 'logicweft-salon' ) : __( 'No', 'logicweft-salon' ) );
+		}
+		return '<strong>' . esc_html( $label ) . '</strong><br><a href="' . esc_url( (string) $item['url'] ) . '">' . esc_html( Bookability::fix( $reason ) ) . '</a>';
+	}
+
+	/**
 	 * The other columns.
 	 *
 	 * @param array<string, mixed> $item        Row.
@@ -103,7 +119,7 @@ final class StaffListTable extends WP_List_Table {
 	protected function column_default( $item, $column_name ): string {
 		return match ( $column_name ) {
 			'services' => esc_html( number_format_i18n( (int) $item['services'] ) ),
-			'bookable' => esc_html( $item['bookable'] ? __( 'Yes', 'logicweft-salon' ) : __( 'No', 'logicweft-salon' ) ),
+			'bookable' => self::bookable( $item ),
 			'level', 'status' => esc_html( (string) $item[ $column_name ] ),
 			default    => '',
 		};

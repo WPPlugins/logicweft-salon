@@ -243,7 +243,7 @@ final class App {
 			'calWeek'          => __( 'Week', 'logicweft-salon' ),
 			'calRooms'         => __( 'Rooms', 'logicweft-salon' ),
 			'calNoStaff'       => __( 'No stylists yet', 'logicweft-salon' ),
-			'calNoStaffText'   => __( 'Add staff in WooCommerce → LogicWeft Salon → Staff to see their columns here.', 'logicweft-salon' ),
+			'calNoStaffText'   => __( 'Add staff in the WordPress dashboard, under LogicWeft Salon → Staff, to see their columns here.', 'logicweft-salon' ),
 			'calBreak'         => __( 'Break', 'logicweft-salon' ),
 			'calLeave'         => __( 'Leave', 'logicweft-salon' ),
 			'calBlocked'       => __( 'Blocked', 'logicweft-salon' ),
@@ -315,7 +315,7 @@ final class App {
 			'mLoading'         => __( 'Loading your day…', 'logicweft-salon' ),
 			'mLoadError'       => __( 'Your day could not be loaded', 'logicweft-salon' ),
 			'mNoProfile'       => __( 'You have no stylist profile', 'logicweft-salon' ),
-			'mNoProfileText'   => __( 'Ask the salon owner to add you in WooCommerce → LogicWeft Salon → Staff.', 'logicweft-salon' ),
+			'mNoProfileText'   => __( 'Ask the salon owner to add you in the WordPress dashboard, under LogicWeft Salon → Staff.', 'logicweft-salon' ),
 			/* translators: 1: date, 2: stylist name, 3: number of clients, 4: number done. */
 			'mSummary'         => __( '%1$s · %2$s · %3$d clients, %4$d done', 'logicweft-salon' ),
 			/* translators: %s: the other stylists on a team service, e.g. "Dev and Maya". */

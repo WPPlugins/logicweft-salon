@@ -12,6 +12,7 @@ namespace LogicWeft\Salon\Appointments;
 use DateTimeImmutable;
 use DateTimeZone;
 use RuntimeException;
+use LogicWeft\Salon\Booking\Payment;
 use LogicWeft\Salon\DayClose\DayLock;
 use LogicWeft\Salon\Install\Schema;
 use Throwable;
@@ -292,25 +293,44 @@ final class AppointmentRepository {
 	}
 
 	/**
-	 * How many appointments were completed (`finished`, `paid` or `closed`), for the review request (ADR-083): not
-	 * those whose order is trashed or deleted, nor, given the demo flag, the demo's. Counts no further than `$cap`.
-	 * Orders are checked through wc_get_orders() a batch at a time, so HPOS and posts storage both work.
+	 * How many appointments the salon has handled, for the review request (ADR-083 as amended by ADR-084): those
+	 * marked `finished`, `paid` or `closed`, and those still `confirmed`, `reminded`, `arrived` or `in_chair` whose
+	 * end time has passed, since many salons take the booking and never tap it through. A passed one counts only
+	 * while its order went through: not cancelled, refunded, failed or a draft in WooCommerce, nor an online
+	 * prepayment still waiting to be paid. Never a cancelled, missed (`no_show`), rescheduled or still `requested`
+	 * appointment, nor one whose order is trashed or deleted, nor, given the demo flag, the demo's. Counts no further
+	 * than `$cap`. Orders are read through wc_get_orders() a batch at a time, so HPOS and posts storage both work.
 	 *
 	 * @param int           $cap  Most to count.
 	 * @param DemoFlag|null $demo The demo flag: orders that carry it are left out.
+	 * @param int|null      $now  Current instant (UTC seconds), for tests.
 	 */
-	public function count_completed( int $cap, ?DemoFlag $demo = null ): int {
+	public function count_completed( int $cap, ?DemoFlag $demo = null, ?int $now = null ): int {
 		global $wpdb;
 		$count = 0;
 		$after = 0;
+		$ended = gmdate( self::DATETIME, $now ?? time() );
 		while ( $count < $cap ) {
 			$rows  = $wpdb->get_results(
 				$wpdb->prepare(
-					'SELECT order_id, COUNT(*) AS completed FROM %i WHERE status IN (%s, %s, %s) AND order_id > %d GROUP BY order_id ORDER BY order_id LIMIT %d',
+					'SELECT order_id, SUM( status IN (%s, %s, %s) ) AS done, SUM( status IN (%s, %s, %s, %s) AND end_at < %s ) AS ended FROM %i WHERE ( status IN (%s, %s, %s) OR ( status IN (%s, %s, %s, %s) AND end_at < %s ) ) AND order_id > %d GROUP BY order_id ORDER BY order_id LIMIT %d',
+					StatusMachine::FINISHED,
+					StatusMachine::PAID,
+					StatusMachine::CLOSED,
+					StatusMachine::CONFIRMED,
+					StatusMachine::REMINDED,
+					StatusMachine::ARRIVED,
+					StatusMachine::IN_CHAIR,
+					$ended,
 					self::table( 'appointments' ),
 					StatusMachine::FINISHED,
 					StatusMachine::PAID,
 					StatusMachine::CLOSED,
+					StatusMachine::CONFIRMED,
+					StatusMachine::REMINDED,
+					StatusMachine::ARRIVED,
+					StatusMachine::IN_CHAIR,
+					$ended,
 					$after,
 					self::COUNT_BATCH
 				),
@@ -318,34 +338,28 @@ final class AppointmentRepository {
 			);
 			$batch = array();
 			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-				$batch[ (int) $row['order_id'] ] = (int) $row['completed'];
+				$batch[ (int) $row['order_id'] ] = array( (int) $row['done'], (int) $row['ended'] );
 			}
 			if ( array() === $batch ) {
 				break;
 			}
-			// The statuses WooCommerce lists leave out the trash; a deleted order is not found.
-			$query = array(
-				'type'    => 'shop_order',
-				'include' => array_keys( $batch ),
-				'status'  => array_keys( wc_get_order_statuses() ),
-				'limit'   => -1,
+			// The statuses WooCommerce lists leave out the trash; a deleted order is not found. The demo flag is order
+			// meta, and the payment choice too: read through CRUD, the batch's orders loaded together.
+			$orders = wc_get_orders(
+				array(
+					'type'    => 'shop_order',
+					'include' => array_keys( $batch ),
+					'status'  => array_keys( wc_get_order_statuses() ),
+					'limit'   => -1,
+					'return'  => 'objects',
+				)
 			);
-			if ( null === $demo ) {
-				/**
-				 * Ids, as asked for.
-				 *
-				 * @var int[] $live
-				 */
-				$live = wc_get_orders( $query + array( 'return' => 'ids' ) );
-				foreach ( array_map( 'intval', $live ) as $id ) {
-					$count += $batch[ $id ] ?? 0;
+			foreach ( is_array( $orders ) ? $orders : array() as $order ) {
+				if ( ! $order instanceof WC_Order || ( null !== $demo && $demo->is_object( $order ) ) ) {
+					continue;
 				}
-			} else {
-				// The flag is order meta: read through CRUD, the batch's orders loaded together.
-				$orders = wc_get_orders( $query + array( 'return' => 'objects' ) );
-				foreach ( is_array( $orders ) ? $orders : array() as $order ) {
-					$count += $demo->is_object( $order ) ? 0 : ( $batch[ $order->get_id() ] ?? 0 );
-				}
+				[ $done, $passed ] = $batch[ $order->get_id() ] ?? array( 0, 0 );
+				$count            += $done + ( self::went_through( $order ) ? $passed : 0 );
 			}
 			if ( count( $batch ) < self::COUNT_BATCH ) {
 				break;
@@ -353,6 +367,21 @@ final class AppointmentRepository {
 			$after = (int) array_key_last( $batch );
 		}
 		return min( $count, max( 0, $cap ) );
+	}
+
+	/**
+	 * Whether a booking's order went through, so an appointment on it that staff never tapped through can count
+	 * once its time has passed: not cancelled, refunded, failed or a checkout draft in WooCommerce (nothing moves the
+	 * appointment when an order changes there), and not an online prepayment that was never paid. A walk-in's or a
+	 * pay-at-the-salon order waits as pending or on hold until checkout, and counts.
+	 *
+	 * @param WC_Order $order Order.
+	 */
+	private static function went_through( WC_Order $order ): bool {
+		if ( $order->has_status( array( 'cancelled', 'refunded', 'failed', 'checkout-draft' ) ) ) {
+			return false;
+		}
+		return ! ( $order->has_status( 'pending' ) && Payment::ONLINE === $order->get_meta( Payment::META ) );
 	}
 
 	/**

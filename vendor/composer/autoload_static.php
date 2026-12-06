@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20
+class ComposerStaticInit365fa061eaab685fc0c21e7f1da3ea3a
 {
     public static $prefixLengthsPsr4 = array (
         'L' =>
@@ -24,12 +24,16 @@ class ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'LogicWeft\\Salon\\Account\\MyAccount' => __DIR__ . '/../..' . '/src/Account/MyAccount.php',
         'LogicWeft\\Salon\\Admin\\ActivationNotice' => __DIR__ . '/../..' . '/src/Admin/ActivationNotice.php',
+        'LogicWeft\\Salon\\Admin\\ActivationRedirect' => __DIR__ . '/../..' . '/src/Admin/ActivationRedirect.php',
         'LogicWeft\\Salon\\Admin\\AdminStyle' => __DIR__ . '/../..' . '/src/Admin/AdminStyle.php',
         'LogicWeft\\Salon\\Admin\\AppearancePage' => __DIR__ . '/../..' . '/src/Admin/AppearancePage.php',
+        'LogicWeft\\Salon\\Admin\\BookingChecks' => __DIR__ . '/../..' . '/src/Admin/BookingChecks.php',
+        'LogicWeft\\Salon\\Admin\\Help' => __DIR__ . '/../..' . '/src/Admin/Help.php',
         'LogicWeft\\Salon\\Admin\\ImportScreen' => __DIR__ . '/../..' . '/src/Admin/ImportScreen.php',
         'LogicWeft\\Salon\\Admin\\ListQuery' => __DIR__ . '/../..' . '/src/Admin/ListQuery.php',
         'LogicWeft\\Salon\\Admin\\LocationPage' => __DIR__ . '/../..' . '/src/Admin/LocationPage.php',
         'LogicWeft\\Salon\\Admin\\Menu' => __DIR__ . '/../..' . '/src/Admin/Menu.php',
+        'LogicWeft\\Salon\\Admin\\OperatorAppLink' => __DIR__ . '/../..' . '/src/Admin/OperatorAppLink.php',
         'LogicWeft\\Salon\\Admin\\ProPage' => __DIR__ . '/../..' . '/src/Admin/ProPage.php',
         'LogicWeft\\Salon\\Admin\\ProductPanels' => __DIR__ . '/../..' . '/src/Admin/ProductPanels.php',
         'LogicWeft\\Salon\\Admin\\QrScreen' => __DIR__ . '/../..' . '/src/Admin/QrScreen.php',
@@ -208,6 +212,7 @@ class ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20
         'LogicWeft\\Salon\\Settings\\Schema' => __DIR__ . '/../..' . '/src/Settings/Schema.php',
         'LogicWeft\\Salon\\Settings\\Settings' => __DIR__ . '/../..' . '/src/Settings/Settings.php',
         'LogicWeft\\Salon\\Settings\\StaffSettings' => __DIR__ . '/../..' . '/src/Settings/StaffSettings.php',
+        'LogicWeft\\Salon\\Setup\\Bookability' => __DIR__ . '/../..' . '/src/Setup/Bookability.php',
         'LogicWeft\\Salon\\Setup\\Demo\\AppointmentsPart' => __DIR__ . '/../..' . '/src/Setup/Demo/AppointmentsPart.php',
         'LogicWeft\\Salon\\Setup\\Demo\\ClientsPart' => __DIR__ . '/../..' . '/src/Setup/Demo/ClientsPart.php',
         'LogicWeft\\Salon\\Setup\\Demo\\ServicesPart' => __DIR__ . '/../..' . '/src/Setup/Demo/ServicesPart.php',
@@ -232,9 +237,9 @@ class ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit5cc1cdfaa448cdcada3e93f63ba33b20::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit365fa061eaab685fc0c21e7f1da3ea3a::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit365fa061eaab685fc0c21e7f1da3ea3a::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit365fa061eaab685fc0c21e7f1da3ea3a::$classMap;
 
         }, null, ClassLoader::class);
     }

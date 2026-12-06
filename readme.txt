@@ -4,7 +4,7 @@ Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Salon and spa appointment booking on WooCommerce: clients book a stylist and tim
 
 == Description ==
 
-LogicWeft Salon turns a WooCommerce site into a salon system: clients book services and stylists online, the front desk runs the day from a tablet, stylists see their day on a phone, and the owner closes the day with numbers that match WooCommerce.
+LogicWeft Salon turns a WooCommerce site into a salon system for hairdressers, barbershops, nail salons and spas: clients book services and stylists online, the front desk runs the day from a tablet, stylists see their day on a phone, each visit ends at checkout, and the owner closes the day with numbers that match WooCommerce.
 
 Services are WooCommerce products and appointments are WooCommerce orders, so your gateways, taxes, coupons and reports keep working, and retail products go in the same cart as a haircut.
 
@@ -90,11 +90,43 @@ Fonts:
 PHP: the plugin's shared WooCommerce operations library (GPLv2 or later, by the same author) ships in `vendor-prefixed/` under the `LogicWeft\Salon\Vendor` namespace, so it cannot clash with another plugin's copy.
 
 == Installation ==
-1. Install and activate WooCommerce.
-2. Upload and activate LogicWeft Salon.
-3. Follow the setup wizard: salon details, hours, staff, services, booking page, look.
+1. Install and activate WooCommerce 9.5 or later. You don't need to sell products: services and bookings use it in the background.
+2. In Plugins → Add New Plugin, search for "LogicWeft Salon", then install and activate it. The setup wizard opens. You can always find it under LogicWeft Salon → Set up (called Overview once setup is done).
+3. Want to look around first? On the wizard's first screen, click "Look around with a demo salon first". It loads a sample salon with staff, services and appointments. Remove it in the wizard's Demo salon step before you take real bookings.
+4. Follow the wizard: salon details, opening hours, staff, services (give each one a price, or it won't show online) and your booking page. The last step creates the booking page. If anything still stops clients from booking, the finished screen lists it with a link to fix it.
+5. Open the Operator App, the front desk screen: go to LogicWeft Salon → Front desk (Operator App). It is at yoursite.com/salon-app/ by default. New online bookings appear on its Today board. Staff sign in with a WordPress user that you link to their staff profile in LogicWeft Salon → Staff.
 
 == Frequently Asked Questions ==
+= Is it free? Is there a commission or a fee per booking? =
+It is free, and there is no commission and no fee per booking. Bookings are orders in your own WooCommerce store, and LogicWeft takes no cut. If clients pay online, your payment provider charges its usual fees.
+
+= Do I need a payment gateway? =
+No. "Pay at the salon" is on by default, so clients can book without paying online. "Full prepayment" is on by default too, and clients are offered it as soon as you enable a payment method in WooCommerce → Settings → Payments. You can turn either off in LogicWeft Salon → Settings → Payments.
+
+= I don't have an online shop. Is that a problem? =
+No. WooCommerce must be installed and active, because services are WooCommerce products and appointments are WooCommerce orders, but you don't have to sell anything else. The setup wizard creates your services and your booking page.
+
+= Where do I see new bookings? =
+In the Operator App. LogicWeft Salon → Front desk (Operator App) in your WordPress dashboard opens it, at yoursite.com/salon-app/ by default. Its Today board shows online bookings as they come in, and can play a sound for each one. Every booking is also a WooCommerce order.
+
+= Does the front desk work on a phone or tablet in Free? =
+Yes. The Operator App opens in the browser on a phone, tablet or computer. The front desk gets the Today board, calendar, walk-in queue and checkout, and each stylist gets their own My day screen. Everyone who signs in needs a WordPress user linked to their staff profile.
+
+= Can a service last 40 minutes and start every 40 minutes? =
+Yes. A service can last any number of minutes. LogicWeft Salon → Settings → Booking → "Slot interval (minutes)" sets how often start times are offered, from 5 to 240 minutes. Set both to 40.
+
+= Can clients reschedule or cancel themselves? =
+Yes. The booking email has a link to change or cancel the booking, and clients with an account can also do it under My Account. Both work until the cancellation window you set in LogicWeft Salon → Settings → Payments (24 hours before the start by default).
+
+= Can I stop last-minute bookings? =
+Yes. LogicWeft Salon → Settings → Booking → "Lead time (minutes)" sets how soon from now the earliest online booking may start (60 minutes by default). A service or a staff member can have its own lead time.
+
+= Can I use this on my own website instead of a booking marketplace like Fresha or Booksy? =
+Yes, if your website runs on WordPress. Clients book on your own site, and the bookings and client details stay in your own WooCommerce store. There is no marketplace listing and no commission.
+
+= Where can I get help? =
+Ask in the [support forum](https://wordpress.org/support/plugin/logicweft-salon/). The [setup guide](https://logicweft.com/guides/woocommerce-salon-booking-setup) walks through setup step by step, and the 12-minute video above shows it from start to finish.
+
 = Does it work with my theme? =
 Yes. The booking widget inherits your theme's fonts by default and sizes itself to its container; the Operator App has its own screen.
 
@@ -114,12 +146,26 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 
 1. Online booking: choose services from the menu, filtered by category.
 2. Pick a stylist (or "anyone"), a day and a time.
-3. Today board: every appointment by status, with arrive, in chair and finish actions.
-4. Calendar: the day across every stylist.
+3. Today board for the front desk tablet: every appointment by status, with arrive, in chair and finish actions.
+4. Calendar: the day across every stylist, to see who is free for a phone or walk-in client.
 5. Client card with preferences and visit history.
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.10.0 =
+* New: the setup wizard opens once after you activate the plugin.
+* New: try a demo salon first, from the wizard's first screen or the activation notice.
+* New: LogicWeft Salon → Front desk (Operator App) opens the Operator App from your dashboard.
+* New: once setup is done, Set up becomes Overview, with "Open the Operator App" as its main button.
+* New: the Overview, Staff and Services screens list what still stops clients from booking, such as no free time in the next 14 days or an unpublished booking page, each with a link to fix it.
+* New: the wizard and the Services list say when a service has no price, so it is not shown online; the Staff list says when a stylist has no services ticked or no working hours.
+* New: the wizard's first screen shows only the checks that need fixing, and names your site's time zone.
+* New: on the Plugins screen, a Set up link until setup is done, plus Support, Guides and Rate this plugin links; a "Need help?" line in the wizard.
+* Fix: guests can book on cached pages and on sites with plain permalinks.
+* Fix: the Operator App's empty screens point to LogicWeft Salon → Staff in the WordPress dashboard.
+* Fix: sites on PHP 8.1 no longer show a critical error while the plugin is active.
+* Changed: the review request counts appointments that took place (their time has passed and they were not cancelled or missed), not only those marked finished, and its 14 days start when you activate the plugin.
+
 = 1.9.0 =
 * New: a one-time, easy-to-dismiss request for a WordPress.org review after 10 completed appointments (finished, paid or closed) and at least 14 days of use. It shows only on LogicWeft Salon's own screens, only to users who can manage WooCommerce, and never while the demo is loaded; the setup wizard's demo appointments never count. "Maybe later" hides it for 30 days and "Don't ask again" hides it for good. Nothing is sent anywhere, and deleting the plugin removes its two settings.
 
@@ -196,6 +242,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.10.0 =
+The setup wizard opens once after activation, the plugin says what still stops clients from booking, a Front desk menu item opens the Operator App, and guests can book on cached pages and with plain permalinks. Fixes a critical error on PHP 8.1. No database changes.
 
 = 1.9.0 =
 Adds a one-time, easy-to-dismiss request for a WordPress.org review after 10 completed appointments, shown only on LogicWeft Salon's own screens. No database changes.

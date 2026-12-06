@@ -9,11 +9,13 @@ declare(strict_types=1);
 
 namespace LogicWeft\Salon\Admin;
 
+use LogicWeft\Salon\Setup\Setup;
+
 /**
- * The static path from this plugin to LogicWeft Salon Pro (ADR-081): a Settings and a Pro link in the Plugins
- * screen row, a plain Free vs Pro page, and the links the setup wizard and the Payments settings print. Nothing
- * here is a notice, and nothing changes what a feature of this plugin does. Every Pro mention is hidden once Pro
- * is active.
+ * The static path from this plugin to LogicWeft Salon Pro (ADR-081): a Set up or Settings link and a Pro link in the
+ * Plugins screen row (ADR-084: Set up until the wizard is finished), a plain Free vs Pro page, and the links the
+ * setup wizard and the Payments settings print. Nothing here is a notice, and nothing changes what a feature of this
+ * plugin does. Every Pro mention is hidden once Pro is active.
  */
 final class ProPage {
 
@@ -85,19 +87,23 @@ final class ProPage {
 	 * @return array<int|string, string>
 	 */
 	public static function action_links( array $links ): array {
-		return self::links( $links, self::pro_active(), current_user_can( 'manage_woocommerce' ) );
+		return self::links( $links, self::pro_active(), current_user_can( 'manage_woocommerce' ), Setup::complete() );
 	}
 
 	/**
-	 * Settings first, then the plugin's own links, then Pro's unless Pro is active.
+	 * Set up (until setup is complete) or Settings first, then the plugin's own links, then Pro's unless Pro is
+	 * active.
 	 *
 	 * @param array<int|string, string> $links    Links WordPress adds (Deactivate).
 	 * @param bool                      $pro      Whether Pro is active.
-	 * @param bool                      $settings Whether the user may open Settings.
+	 * @param bool                      $settings Whether the user may open Settings and the setup wizard.
+	 * @param bool                      $complete Whether setup is complete.
 	 * @return array<int|string, string>
 	 */
-	public static function links( array $links, bool $pro, bool $settings ): array {
-		if ( $settings ) {
+	public static function links( array $links, bool $pro, bool $settings, bool $complete = true ): array {
+		if ( $settings && ! $complete ) {
+			$links = array( 'setup' => sprintf( '<a href="%1$s">%2$s</a>', esc_url( SetupPage::url() ), esc_html__( 'Set up', 'logicweft-salon' ) ) ) + $links;
+		} elseif ( $settings ) {
 			$links = array( 'settings' => sprintf( '<a href="%1$s">%2$s</a>', esc_url( admin_url( 'admin.php?page=' . LocationPage::SLUG ) ), esc_html__( 'Settings', 'logicweft-salon' ) ) ) + $links;
 		}
 		if ( ! $pro ) {
@@ -192,7 +198,7 @@ final class ProPage {
 	 * @param string $url   Address.
 	 * @param string $label Words.
 	 */
-	private static function external_link( string $url, string $label ): string {
+	public static function external_link( string $url, string $label ): string {
 		return sprintf( '<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s<span class="screen-reader-text"> %3$s</span></a>', esc_url( $url ), esc_html( $label ), esc_html__( '(opens in a new tab)', 'logicweft-salon' ) );
 	}
 }
