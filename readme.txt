@@ -4,7 +4,7 @@ Tags: salon, appointment booking, beauty salon, barber, spa
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -152,6 +152,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 6. Setup wizard: add your staff in a few steps.
 
 == Changelog ==
+= 1.10.1 =
+* Fix: the LogicWeft Salon menu no longer appears twice on some sites.
+
 = 1.10.0 =
 * New: the setup wizard opens once after you activate the plugin.
 * New: try a demo salon first, from the wizard's first screen or the activation notice.
@@ -242,6 +245,9 @@ Not in Free. Free sends WooCommerce emails for booked, rescheduled, cancelled an
 * Staff can be added without a WordPress login and linked to a user later.
 
 == Upgrade Notice ==
+
+= 1.10.1 =
+Fixes the LogicWeft Salon menu showing twice in the dashboard on some sites. No database changes.
 
 = 1.10.0 =
 The setup wizard opens once after activation, the plugin says what still stops clients from booking, a Front desk menu item opens the Operator App, and guests can book on cached pages and with plain permalinks. Fixes a critical error on PHP 8.1. No database changes.

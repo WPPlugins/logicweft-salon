@@ -47,10 +47,11 @@ final class LocationPage {
 	}
 
 	/**
-	 * Adds LogicWeft Salon → Settings.
+	 * Adds LogicWeft Salon → Settings. The top-level menu comes only from Menu::add(): a second add_menu_page() for
+	 * it made a second LogicWeft Salon menu wherever position 56 was still free (1.10.0 and before).
 	 */
 	public static function menu(): void {
-		add_menu_page( __( 'LogicWeft Salon', 'logicweft-salon' ), __( 'LogicWeft Salon', 'logicweft-salon' ), 'manage_woocommerce', self::MENU, array( self::class, 'render' ), 'dashicons-calendar-alt', 56 );
+		Menu::add();
 		add_submenu_page( self::MENU, __( 'Settings', 'logicweft-salon' ), __( 'Settings', 'logicweft-salon' ), 'manage_woocommerce', self::SLUG, array( SettingsPage::class, 'render' ) );
 		remove_submenu_page( self::MENU, self::MENU );
 	}

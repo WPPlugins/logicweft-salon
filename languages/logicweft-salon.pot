@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.10.0\n"
+"Project-Id-Version: LogicWeft Salon – Booking, Front Desk & Day Close for WooCommerce 1.10.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/logicweft-salon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T11:10:58+00:00\n"
+"POT-Creation-Date: 2026-12-06T17:36:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: logicweft-salon\n"
@@ -392,209 +392,199 @@ msgstr ""
 msgid "The file is empty."
 msgstr ""
 
-#: src/Admin/LocationPage.php:53
-#: src/Admin/Menu.php:30
-#: src/Admin/SetupPage.php:60
-#: src/Admin/SetupPage.php:275
-#: src/Operator/App.php:578
-#: src/Operator/App.php:602
-#: src/Registration/SiteRegistration.php:148
-msgid "LogicWeft Salon"
-msgstr ""
-
-#: src/Admin/LocationPage.php:54
+#: src/Admin/LocationPage.php:55
 #: src/Admin/ProPage.php:107
 #: src/Admin/SettingsPage.php:332
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/LocationPage.php:145
+#: src/Admin/LocationPage.php:146
 #: src/Admin/SetupPage.php:713
 msgid "Enter the salon name."
 msgstr ""
 
-#: src/Admin/LocationPage.php:149
+#: src/Admin/LocationPage.php:150
 #: src/Admin/SetupPage.php:714
 msgid "Choose a time zone from the list."
 msgstr ""
 
-#: src/Admin/LocationPage.php:153
+#: src/Admin/LocationPage.php:154
 msgid "Choose a tax class from the list."
 msgstr ""
 
-#: src/Admin/LocationPage.php:187
+#: src/Admin/LocationPage.php:188
 msgid "Check the hours, closures and holidays: each time is HH:MM, each range ends after it starts and does not overlap another, and each date is a real date."
 msgstr ""
 
-#: src/Admin/LocationPage.php:208
+#: src/Admin/LocationPage.php:209
 #: src/Admin/SettingsPage.php:595
 msgid "You are not allowed to change the salon settings."
 msgstr ""
 
-#: src/Admin/LocationPage.php:222
+#: src/Admin/LocationPage.php:223
 #: src/Admin/SetupPage.php:720
 msgid "Some fields were not valid. Check them and save again."
 msgstr ""
 
-#: src/Admin/LocationPage.php:235
+#: src/Admin/LocationPage.php:236
 msgid "The settings could not be saved. Try again."
 msgstr ""
 
-#: src/Admin/LocationPage.php:240
+#: src/Admin/LocationPage.php:241
 #: src/Admin/SettingsPage.php:223
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/LocationPage.php:264
+#: src/Admin/LocationPage.php:265
 #: src/Admin/SettingsPage.php:569
 #: src/Admin/SetupPage.php:451
 msgid "Sunday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:265
+#: src/Admin/LocationPage.php:266
 #: src/Admin/SettingsPage.php:563
 #: src/Admin/SetupPage.php:451
 msgid "Monday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:266
+#: src/Admin/LocationPage.php:267
 #: src/Admin/SettingsPage.php:564
 #: src/Admin/SetupPage.php:451
 msgid "Tuesday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:267
+#: src/Admin/LocationPage.php:268
 #: src/Admin/SettingsPage.php:565
 #: src/Admin/SetupPage.php:451
 msgid "Wednesday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:268
+#: src/Admin/LocationPage.php:269
 #: src/Admin/SettingsPage.php:566
 #: src/Admin/SetupPage.php:451
 msgid "Thursday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:269
+#: src/Admin/LocationPage.php:270
 #: src/Admin/SettingsPage.php:567
 #: src/Admin/SetupPage.php:451
 msgid "Friday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:270
+#: src/Admin/LocationPage.php:271
 #: src/Admin/SettingsPage.php:568
 #: src/Admin/SetupPage.php:451
 msgid "Saturday"
 msgstr ""
 
-#: src/Admin/LocationPage.php:291
+#: src/Admin/LocationPage.php:292
 #: src/Admin/SetupPage.php:128
 msgid "Salon"
 msgstr ""
 
-#: src/Admin/LocationPage.php:294
+#: src/Admin/LocationPage.php:295
 #: src/Admin/SetupPage.php:356
 msgid "Salon name"
 msgstr ""
 
-#: src/Admin/LocationPage.php:298
+#: src/Admin/LocationPage.php:299
 #: src/Admin/SetupPage.php:357
 msgid "Address"
 msgstr ""
 
-#: src/Admin/LocationPage.php:302
+#: src/Admin/LocationPage.php:303
 #: src/Admin/SetupPage.php:359
 msgid "Time zone"
 msgstr ""
 
 #. translators: %s: the site's time zone.
-#: src/Admin/LocationPage.php:305
+#: src/Admin/LocationPage.php:306
 #, php-format
 msgid "Site time zone (%s)"
 msgstr ""
 
-#: src/Admin/LocationPage.php:310
+#: src/Admin/LocationPage.php:311
 msgid "Times are stored in UTC and shown in this time zone."
 msgstr ""
 
-#: src/Admin/LocationPage.php:314
+#: src/Admin/LocationPage.php:315
 msgid "Tax class"
 msgstr ""
 
-#: src/Admin/LocationPage.php:317
+#: src/Admin/LocationPage.php:318
 msgid "Standard"
 msgstr ""
 
-#: src/Admin/LocationPage.php:326
+#: src/Admin/LocationPage.php:327
 msgid "Business hours"
 msgstr ""
 
-#: src/Admin/LocationPage.php:327
+#: src/Admin/LocationPage.php:328
 msgid "Leave a day empty to close it. Add a second range for a midday break."
 msgstr ""
 
 #. translators: %s: weekday.
-#: src/Admin/LocationPage.php:341
+#: src/Admin/LocationPage.php:342
 #, php-format
 msgid "%s opens"
 msgstr ""
 
 #. translators: %s: weekday.
-#: src/Admin/LocationPage.php:343
+#: src/Admin/LocationPage.php:344
 #, php-format
 msgid "%s closes"
 msgstr ""
 
-#: src/Admin/LocationPage.php:351
+#: src/Admin/LocationPage.php:352
 msgid "Closures"
 msgstr ""
 
-#: src/Admin/LocationPage.php:352
+#: src/Admin/LocationPage.php:353
 msgid "Whole days the salon is closed, for example a refit or a staff trip. Clear the first date to remove one."
 msgstr ""
 
-#: src/Admin/LocationPage.php:354
-#: src/Admin/LocationPage.php:361
+#: src/Admin/LocationPage.php:355
+#: src/Admin/LocationPage.php:362
 #: src/Admin/SetupPage.php:454
 #: src/Admin/StaffScreen.php:696
 #: src/Admin/StaffScreen.php:725
 msgid "From"
 msgstr ""
 
-#: src/Admin/LocationPage.php:354
-#: src/Admin/LocationPage.php:362
+#: src/Admin/LocationPage.php:355
+#: src/Admin/LocationPage.php:363
 #: src/Admin/SetupPage.php:454
 #: src/Admin/StaffScreen.php:696
 #: src/Admin/StaffScreen.php:726
 msgid "To"
 msgstr ""
 
-#: src/Admin/LocationPage.php:354
-#: src/Admin/LocationPage.php:363
+#: src/Admin/LocationPage.php:355
+#: src/Admin/LocationPage.php:364
 #: src/Admin/StaffScreen.php:696
 #: src/Admin/StaffScreen.php:728
 #: src/Operator/App.php:395
 msgid "Reason"
 msgstr ""
 
-#: src/Admin/LocationPage.php:369
+#: src/Admin/LocationPage.php:370
 msgid "Public holidays"
 msgstr ""
 
-#: src/Admin/LocationPage.php:370
+#: src/Admin/LocationPage.php:371
 msgid "The salon is closed on these dates. Clear the date to remove one."
 msgstr ""
 
-#: src/Admin/LocationPage.php:372
-#: src/Admin/LocationPage.php:379
+#: src/Admin/LocationPage.php:373
+#: src/Admin/LocationPage.php:380
 #: src/Clients/ClientPrivacy.php:105
 #: templates/myaccount/appointments.php:114
 #: templates/myaccount/appointments.php:124
 msgid "Date"
 msgstr ""
 
-#: src/Admin/LocationPage.php:372
-#: src/Admin/LocationPage.php:380
+#: src/Admin/LocationPage.php:373
+#: src/Admin/LocationPage.php:381
 #: src/Admin/ServicesListTable.php:49
 #: src/Admin/SetupPage.php:491
 #: src/Admin/StaffListTable.php:50
@@ -604,32 +594,41 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: src/Admin/LocationPage.php:372
-#: src/Admin/LocationPage.php:381
+#: src/Admin/LocationPage.php:373
+#: src/Admin/LocationPage.php:382
 msgid "Every year"
 msgstr ""
 
-#: src/Admin/LocationPage.php:387
+#: src/Admin/LocationPage.php:388
 #: src/Admin/SettingsPage.php:417
 msgid "Save settings"
 msgstr ""
 
-#: src/Admin/LocationPage.php:389
+#: src/Admin/LocationPage.php:390
 msgid "Formats and currency"
 msgstr ""
 
 #. translators: 1: link to WordPress General settings, 2: link to WooCommerce General settings.
-#: src/Admin/LocationPage.php:395
+#: src/Admin/LocationPage.php:396
 #, php-format
 msgid "Date and time formats and the week start come from %1$s. Currency and tax display come from %2$s."
 msgstr ""
 
-#: src/Admin/LocationPage.php:396
+#: src/Admin/LocationPage.php:397
 msgid "Settings → General"
 msgstr ""
 
-#: src/Admin/LocationPage.php:397
+#: src/Admin/LocationPage.php:398
 msgid "WooCommerce → Settings"
+msgstr ""
+
+#: src/Admin/Menu.php:30
+#: src/Admin/SetupPage.php:60
+#: src/Admin/SetupPage.php:275
+#: src/Operator/App.php:578
+#: src/Operator/App.php:602
+#: src/Registration/SiteRegistration.php:148
+msgid "LogicWeft Salon"
 msgstr ""
 
 #: src/Admin/OperatorAppLink.php:37
